@@ -23,6 +23,7 @@ eğitim/değerlendirme mantığı değişmedi.
 import copy
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -44,8 +45,12 @@ from model import Model
 from temporal_sampler import TemporalHeteroLoader
 from text_embedder import GloveTextEmbedding
 
-DATASET = "rel-f1"
-TASK = "driver-top3"
+# Faz 6 (2026-09-02): RDL_DATASET/RDL_TASK ortam değişkenleriyle parametrize edildi
+# -- çoklu-veri-seti genişlemesi için (bkz. plan.md Faz 6). Değişken set edilmezse
+# rel-f1/driver-top3'e (Faz 1-3.5'in orijinal görevi) düşer, geriye dönük uyumluluk
+# korunur.
+DATASET = os.environ.get("RDL_DATASET", "rel-f1")
+TASK = os.environ.get("RDL_TASK", "driver-top3")
 SEEDS = [1, 2, 3, 4, 5]
 
 LR = 0.005
@@ -58,6 +63,8 @@ NUM_NEIGHBORS = 128
 TEMPORAL_STRATEGY = "uniform"
 MAX_STEPS_PER_EPOCH = 2000
 
+# rel-f1/driver-top3'e özgü -- yalnızca o görev için anlamlı, diğer veri
+# setlerinde raporlanmaz (bkz. main()).
 PUBLISHED_AUROC = 0.7554
 PUBLISHED_SOURCE = (
     "RelBench makalesi (Robinson et al. 2024, arXiv:2407.20060), RDL/GNN, "
@@ -74,7 +81,11 @@ device = get_device()
 
 dataset: Dataset = load_dataset(DATASET)
 task: EntityTask = dataset.load_task(TASK)
-assert task.task_type == TaskType.BINARY_CLASSIFICATION
+assert task.task_type == TaskType.BINARY_CLASSIFICATION, (
+    f"{DATASET}/{TASK} BINARY_CLASSIFICATION değil ({task.task_type}) -- "
+    "pipeline yalnızca ikili sınıflandırma görevlerini destekliyor (AUROC metriği,"
+    " D7'nin korelasyon tanımı)."
+)
 db = dataset.get_db()
 
 col_to_stype_dict = get_stype_proposal(db)

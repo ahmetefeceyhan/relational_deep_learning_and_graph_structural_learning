@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -122,7 +123,8 @@ def inject_with_score_cache(db, k: int, filter_name: str, m: int, anchors: list[
     """
     SCORE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     key = _cache_key(k, filter_name, anchors)
-    cache_path = SCORE_CACHE_DIR / f"scores_k{k}_{filter_name}_{key}.npz"
+    ds_name = os.environ.get("RDL_DATASET", "rel-f1")
+    cache_path = SCORE_CACHE_DIR / f"scores_{ds_name}_k{k}_{filter_name}_{key}.npz"
 
     if cache_path.exists():
         print(f"  [cache] Skorlar okunuyor: {cache_path.name}")

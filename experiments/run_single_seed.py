@@ -40,11 +40,14 @@ def main() -> None:
     p.add_argument("--k", type=int, default=None)
     p.add_argument("--filter", type=str, default=None)
     p.add_argument("--m", type=int, default=None)
+    p.add_argument("--max-anchors", type=int, default=1000)
+    p.add_argument("--anchor-seed", type=int, default=0)
     args = p.parse_args()
 
     rb.BATCH_SIZE = args.batch_size
 
     if args.filter is not None:
+        from anchor_utils import select_anchors
         from effective_resistance import DATASET_SPEC, build_homogeneous_graph
         from graph_with_shortcuts import add_shortcuts_to_data
         from relbench import load_dataset
@@ -53,15 +56,16 @@ def main() -> None:
 
         db = load_dataset(DATASET_SPEC).get_db()
         full_graph = build_homogeneous_graph(db)
-        driver_offset = full_graph.offsets["drivers"]
-        n_drivers = int((full_graph.table_of == "drivers").sum())
-        all_drivers = [driver_offset + i for i in range(n_drivers)]
+        entity_table = rb.task.entity_table  # "drivers" yerine görev-bağımsız (Faz 6)
+        all_drivers = select_anchors(full_graph, entity_table, args.max_anchors, args.anchor_seed)
 
         edges, _log = inject_with_score_cache(
             db, k=args.k, filter_name=args.filter, m=args.m, anchors=all_drivers
         )
         data, col_stats_dict = build_fresh_data(db)
-        add_shortcuts_to_data(data, edges, full_graph.table_of, full_graph.offsets, k=args.k)
+        add_shortcuts_to_data(
+            data, edges, full_graph.table_of, full_graph.offsets, k=args.k, src_table=entity_table
+        )
         rb.data = data
         rb.col_stats_dict = col_stats_dict
 

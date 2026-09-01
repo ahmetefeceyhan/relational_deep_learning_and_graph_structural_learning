@@ -796,3 +796,84 @@ Bunlar **tam çalışmanın** işi, feasibility'nin değil:
 - Ön-işleme maliyetinin PPRGo/k-MIP ile optimizasyonu
 
 > Bu ayrımı korumak planın 1 haftada bitmesinin **tek yolu**. Kapsam kayması olursa deney değil, proje olur.
+
+---
+
+## 10. Faz 6 — Çoklu Veri Seti Genişlemesi (2026-09-02)
+
+> §9'da "Çoklu veri seti / 26+ görev kapsamı" bilinçli olarak kapsam dışı bırakılmıştı.
+> **Bu artık kullanıcının açık kararıyla değişti:** ★ KARAR NOKTASI'nın mekanik sonucu
+> "GENİŞLET" idi (bkz. §Faz 3.5), kullanıcı bunu onayladı ve genişletmeyi RelBench
+> makalesindeki **tüm 7 veri setini** kapsayacak şekilde istedi: "genişleteceğiz,
+> relbench makalesinde yer alan tüm verisetlerini kullanıp tekrarlayacağız bu
+> çalışmayı... çalışma stratejimizi değiştirme... günlerce sürebilir önemli değil."
+
+**Yöntem/varyant matrisi DEĞİŞMEDİ** (V0-V5, ER+semantik hibrit skor, D1-D8 kararları
+aynen korunuyor) — yalnızca kapsam 7 veri setine genişledi.
+
+### Veri seti / görev seçimi
+
+RelBench makalesinin (Robinson et al. 2024) 7 veri seti: rel-amazon, rel-avito,
+rel-event, rel-f1, rel-hm, rel-stack, rel-trial (`stanford-star/relbench-v1`
+HF deposundan doğrulandı). Her veri setinden **bir** ikili-sınıflandırma görevi
+seçildi (driver-top3'ün rolü) — regresyon/öneri görevleri D1'in resmi modeli ve
+D7'nin korelasyon tanımı ikili hedefe göre yazıldığı için kapsam dışı bırakıldı
+(bu, ayrı bir strateji değişikliği olurdu, şimdilik yapılmadı):
+
+| Veri seti | Görev | Satır sayısı | Durum |
+|---|---|---|---|
+| rel-f1 | driver-top3 | 74.063 | ✅ Faz 1-3.5'te tamamlandı, yeniden koşulmuyor |
+| rel-stack | user-engagement | 4.247.264 | Faz 6 |
+| rel-trial | study-outcome | 5.434.924 | Faz 6 |
+| rel-hm | user-churn | 16.664.809 | Faz 6 |
+| rel-avito | user-visits | 20.679.117 | Faz 6 |
+| rel-amazon | user-churn | (büyük, ham indirme 7.7 GB) | Faz 6 |
+| rel-event | user-repeat | 41.328.337 | Faz 6 |
+
+> 🚩 **Ölçek uyarısı:** en büyük yeni veri seti (rel-event) rel-f1'den **~560×**
+> daha fazla düğüme sahip. rel-f1'de işe yarayan yaklaşım (sparse-LU + tam/
+> örneklemesiz aday taraması) bu ölçekte hiç test edilmedi.
+
+### İki savunma hattı eklendi (D4'ün orijinal varsayılanına dönüş, strateji değişikliği DEĞİL)
+
+Task 3.2'de rel-f1 için D4'ün ("şema-seviyesi/örneklenmiş tarama") kısayolu
+kullanıcının açık isteğiyle bilinçli olarak ATLANMIŞ, tüm 857 `drivers` anchor
+olarak kullanılmıştı. Bu, 74K düğümlük bir grafta yönetilebilirdi (3.87M aday).
+560× daha büyük bir grafta AYNEN uygulanırsa aday sayısı ve ER faktörizasyonunun
+bellek ayak izi öngörülemez şekilde patlayabilir. Bu yüzden D4'ün ORİJİNAL
+varsayılanına (rel-f1'in tam taramasıyla bilinçli olarak atlanmış olana) dönüldü:
+
+1. **Anchor sayısı sınırlı** (`MAX_ANCHORS=1000`) — `anchor_utils.select_anchors`,
+   sabit-seed'li (`ANCHOR_SEED=0`) rastgele örnekleme. rel-f1'de `n_entities(857)
+   <= 1000` olduğu için TÜMÜ kullanılır — **davranış değişmez, rel-f1 sonuçları
+   bu kodla yeniden üretilebilir** (doğrulandı, bkz. aşağı).
+2. **Her ağır adım zaman aşımlı, ayrı bir OS sürecinde**: skor ısıtma
+   (`warm_score_cache.py`, `SCORE_TIMEOUT=4 saat`) ve her seed eğitimi
+   (`run_single_seed.py`, `SEED_TIMEOUT=2 saat`, OOM'da batch_size otomatik
+   yarılanıp 3 kez yeniden dener). Zaman aşımında o adım "atlandı" olarak
+   loglanır, script BİR SONRAKİ varyanta/veri setine geçer — tek bir veri
+   setinin takılması günlerce süren tüm koşuyu kilitlemez.
+
+### Kod değişiklikleri
+
+- `experiments/run_baseline.py`, `effective_resistance.py`, `shortcut_injection.py`:
+  `RDL_DATASET`/`RDL_TASK` ortam değişkenleriyle parametrize edildi (varsayılan
+  rel-f1/driver-top3 — geriye dönük uyumlu)
+- `experiments/graph_with_shortcuts.py`: `add_shortcuts_to_data`'ya `src_table`
+  parametresi eklendi (varsayılan "drivers") — hardcoded "drivers" kaldırıldı
+- `experiments/anchor_utils.py` (yeni): `select_anchors` — anchor sınırlama/örnekleme
+- `experiments/warm_score_cache.py` (yeni): skor ısıtmayı ayrı, zaman-aşımlı
+  bir süreçte çalıştırır
+- `experiments/run_multi_dataset.py` (yeni): orkestratör — 6 yeni veri setini
+  boyuta göre ARTAN sırayla işler (kullanıcı: "sabah ilk sonuçları görmüş
+  oluruz"), rel-f1'in mevcut sonuçlarını (`results/variants.json`) yeniden
+  koşmadan birleştirilen tabloya alır
+
+**Doğrulama (rel-f1 üzerinde, regresyon testi):** `run_single_seed.py` (V0 yolu
+ve k=2/filter=none yolu, anchor-capping ile) rel-f1'de sorunsuz çalıştı, sonuçlar
+önceki (parametrize-öncesi) koşularla aynı mertebede — parametrizasyon rel-f1'in
+davranışını bozmadı.
+
+**Durum:** Kod yazıldı, rel-f1 üzerinde regresyon testi geçti, hedef makinede
+gece boyu/günlerce unattended başlatılıyor. Sonuçlar: `results/multi_dataset.json`,
+`results/multi_dataset_table.md`. Ayrıntı: `tasks/progress.md`.

@@ -27,6 +27,7 @@ effective resistance saf topolojik bir skordur).
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 from typing import NamedTuple
@@ -38,7 +39,9 @@ from scipy.sparse.linalg import splu
 
 from relbench import load_dataset
 
-DATASET_SPEC = "stanford-star/relbench-v1/rel-f1"
+# RDL_DATASET ile parametrize (Faz 6, 2026-09-02, çoklu-veri-seti genişlemesi) --
+# set edilmezse rel-f1'e düşer (geriye dönük uyumlu).
+DATASET_SPEC = f"stanford-star/relbench-v1/{os.environ.get('RDL_DATASET', 'rel-f1')}"
 
 
 class HomogeneousGraph(NamedTuple):

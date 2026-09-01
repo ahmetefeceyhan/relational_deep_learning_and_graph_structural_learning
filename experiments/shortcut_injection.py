@@ -42,6 +42,7 @@ istenirse (ablasyon) bu metadata doğrudan kullanılabilir.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Optional
@@ -59,8 +60,12 @@ from relbench import load_dataset
 
 FilterName = Literal["none", "er_topm", "semantic_topm", "hybrid_topm"]
 
+# RDL_DATASET/RDL_TASK ile parametrize (Faz 6, 2026-09-02) -- set edilmezse
+# rel-f1/driver-top3'e düşer (geriye dönük uyumlu).
+TASK_NAME = os.environ.get("RDL_TASK", "driver-top3")
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CACHE_DIR = REPO_ROOT / ".cache" / "relbench_examples" / "rel-f1" / "materialized"
+CACHE_DIR = REPO_ROOT / ".cache" / "relbench_examples" / os.environ.get("RDL_DATASET", "rel-f1") / "materialized"
 
 
 @dataclass
@@ -163,7 +168,7 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from text_embedder import GloveTextEmbedding  # noqa: E402
 
-    task = load_dataset(DATASET_SPEC).load_task("driver-top3")
+    task = load_dataset(DATASET_SPEC).load_task(TASK_NAME)
     col_to_stype_dict = get_stype_proposal(db)
     data, col_stats_dict = make_pkey_fkey_graph(
         db,
@@ -204,16 +209,16 @@ def compute_type_correlations(
     docstring'i ve `tests/test_injection.py::test_no_leakage`).
     """
     ds = load_dataset(DATASET_SPEC)
-    task = ds.load_task("driver-top3")
+    task = ds.load_task(TASK_NAME)
     train_df = task.get_table("train").df if train_only else task.get_table("train").df
-    # driver_id -> ortalama train etiketi (aynı sürücü birden çok kez görünebilir)
+    # entity_id -> ortalama train etiketi (aynı entity birden çok kez görünebilir)
     driver_label = train_df.groupby(task.entity_col)[task.target_col].mean()
 
-    driver_offset = offsets["drivers"]
+    driver_offset = offsets[task.entity_table]
     out: dict[str, tuple[Optional[str], float]] = {}
 
     for t in table_order:
-        if t == "drivers":
+        if t == task.entity_table:
             continue
         numeric_cols = [
             c
