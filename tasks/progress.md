@@ -498,3 +498,90 @@ tetiklenmedi (30 koşu da ilk denemede geçti). **★ Karar Noktası'nın nihai 
   mekanizması ~10 dakikalık bir üst sınıra tabi — bundan uzun sürmesi beklenen işler için
   baştan `PowerShell Start-Process` (tam ayrık OS süreci) kullanılmalı, `run_in_background`
   yalnızca kısa/orta süreli işler için güvenilir.
+
+---
+
+## 2026-09-01 — Faz 3.5: Confound doğrulama görevleri planlandı ve kodlandı (M2, koşu YOK)
+
+**Durum:** ⬜ Kod hazır, **hedef makinede koşulmayı bekliyor**
+
+### Bağlam
+
+Kullanıcı, hedef makinede tamamlanan Faz 1-3 sonuçlarının bağımsız bir incelemesini istedi.
+Tüm kod tabanı (2.699 satır) ve tüm `results/` çıktıları okundu.
+
+### Mühendislik değerlendirmesi — sağlam
+
+- **Task 2.1 (ER):** `permc_spec="MMD_AT_PLUS_A"` bulgusu (460× fill-in → 110×, 773× hızlanma)
+  ve Foster teoremi doğrulaması (1.38×10⁻¹⁵ bağıl hata) bu projenin en güçlü iki teknik sonucu.
+- **Task 1.1 (baseline):** Yanlış referans (leaderboard'un tek koşusu) tespit edilip makale
+  değeriyle değiştirilmesi doğru bir bilimsel refleksti.
+- Testler (5/5 ER, 7/7 injection), sızıntı koruması, hataya dayanıklılık mekanizmaları yerinde.
+
+### 🚩 Üç bulgu — "DUR" hükmünün dayanağını zayıflatıyor
+
+1. **Hiçbir fark istatistiksel olarak anlamlı değil.** 6 varyant 0.7745–0.8034 arasında,
+   std'ler 0.020–0.038. V5−V1 = −0.0271 < havuzlanmış std 0.0347. Bu "filtreleme zarar
+   veriyor" değil, **"hiçbir varyant ayırt edilemiyor"** demek. R3 gerçekleşmiş.
+2. **batch_size confound'u karar tablosunun eşiğini vuruyor.** V1 bs=16 → 850 gradyan
+   güncellemesi; V0/V3/V4/V5 bs=512 → 30 güncelleme (**28 kat**). V1 tam da "V5 < V1 → DUR"
+   satırının eşiği. Bu, Task 3.2'de "kayıt için not" olarak kapatılmıştı — ancak kapatılmış
+   olması hakemin sormayacağı anlamına gelmiyor.
+3. **m=250 bütçesi karşılaştırmayı adil olmaktan çıkarıyor.** V1: 30.584 kenar, V3–V5: 250.
+   74K düğümlü grafta 250 kenar topolojik olarak görünmez — ölçülen "filtreleme kötü" değil,
+   **"bütçe çok küçük"** olabilir.
+
+### Yapılanlar
+
+1. **`tasks/plan.md`:** Yeni **Faz 3.5** bölümü (Task 3.4 + 3.5), üç bulgunun gerekçesi,
+   koşudan ÖNCE sabitlenmiş yorum tabloları. Karar Noktası **askıya alındı**. Task 3.2'nin
+   "kapatıldı" notu, gerekçesiyle **yeniden açıldı**. Riskler tablosuna **R10** (confound'lu
+   karşılaştırma) ve **R11** (istatistiksel güç yetersizliği) eklendi — ikisi de "GERÇEKLEŞTİ".
+2. **`tasks/todo.md`:** Faz 3.5 görevleri, askıya alınmış Karar Noktası. **H1 ve H2, ❌'ten
+   ⚠️ AÇIK'a çevrildi** — ikisi de confound'lu bir karşılaştırmadan okunmuştu; bir hipotezi
+   yanlış sebeple reddetmek, kabul etmek kadar hatalıdır.
+3. **`experiments/verify_confounds.py` (yeni, 460 satır):**
+   - **Task 3.4:** V0 @ bs=16 — C1'i tek başına izole eder
+   - **Task 3.5:** V5 @ m=30.584, bs=16 — C1 ve C2'yi **aynı anda** kapatır (ayrı ayrı
+     kapatmak D5'i yine ihlal ederdi)
+   - **Skor cache'i (`results/_scores/*.npz`):** Puanlama tüm 3.87M adayı tarıyor ama top-m
+     kesimi SONRA geliyor → m'i büyütmek puanlama maliyetini artırmıyor. Cache anahtarı
+     (k, filtre, anchor kümesi) hash'i. `.npz` formatı bilinçli: tuple listesi 0.57 GB,
+     NumPy dizileri ~62 MB.
+   - `argpartition` ile kısmi top-m (3.87M tam argsort yerine)
+   - Yorum tabloları **mekanik olarak** uygulanıyor; belirsiz sonuç (iki referansın ortasına
+     düşme) ayrıca işaretleniyor
+   - `run_variants.py`'nin hata sözleşmesi korundu: OOM retry, ara-kayıt, dosya silme yok
+4. **`experiments/graph_with_shortcuts.py`:** Aynı `(k, dst_type)` için ikinci enjeksiyon
+   artık **sessizce üzerine yazmak yerine hata veriyor** — Task 3.3'ün m-sweep'i `data`'yı
+   yeniden kullanırsa bu sessiz bir veri kaybı olurdu.
+
+### Doğrulama (M2'de, ağır bağımlılık gerektirmeyen mantık parçaları)
+
+- Top-m seçimi: m ∈ {1, 250, 30584, N, N+10, None} için uzunluk/sıralama/doğruluk/çift-eşleşmesi ✅
+- Cache anahtarı: anchor içeriği/uzunluğu/k/filtre değişince anahtar değişiyor ✅
+- Yorum tabloları: 5 + 4 senaryo, hepsi beklenen hükmü veriyor ✅
+- Rapor üretimi: tam başarı + kısmi başarısızlık senaryoları ✅
+- `py_compile` ✅
+
+**Koşulmadı** — bu makine M2, deneyler hedef makinede (Windows/ROCm) yapılıyor.
+
+### Hedef makinedeki agent için çalıştırma talimatı
+
+```powershell
+Start-Process -FilePath ".venv\Scripts\python.exe" `
+    -ArgumentList "experiments\verify_confounds.py" `
+    -RedirectStandardOutput "confound_run.log" `
+    -RedirectStandardError "confound_run.err" -NoNewWindow
+```
+
+⚠️ `run_in_background` KULLANMAYIN — Task 3.2'de ~10 dk'da sessizce öldürdüğü öğrenildi.
+Beklenen süre: ~1.5 saat (skor cache'i varsa) / ~4.5 saat (yoksa).
+
+### Açık kalan
+
+- **Task 3.4 ve 3.5 koşulmalı.** Sonuçları `results/confound_check.{json,md}`'ye yazılacak,
+  yorum tabloları otomatik uygulanacak.
+- Task 3.3'ün sweep aralığı, Task 3.5'in bulgusuna göre üst uca genişletilmeli (m=250 çok küçük).
+- `compute_type_correlations` içindeki tekrarlı `find_k_hop_candidates` çağrısı hâlâ duruyor
+  (~18 sn × tablo sayısı) — cache sayesinde artık yalnızca ilk puanlamada ödeniyor.

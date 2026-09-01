@@ -417,6 +417,14 @@ Bu, **yaklaşıklaştırma değildir** — kesin sonuç verir (float hassasiyeti
 **Karar tablosunun (plan.md §Karar Noktası) mekanik uygulaması:** Ölçülen `V5 (0.7763) < V1 (0.8034)` — tablonun **"V5 < V1 → DUR ve yeniden düşün, skorlama kriteri yanlış olabilir"** satırına düşüyor. `H2` kontrolü de (V5 > V2 olmalıydı) sağlanmıyor: V5≈V2 (0.7763 vs 0.7773). Nihai stratejik karar (dur/pivot/genişlet) insan kararına bırakıldı — bu ayrı bir karar noktası, Task 3.2'nin kendisi yalnızca ölçümü tamamlamakla yükümlü.
 
 > **Kayıt için not (tartışılmadı, kullanıcı kararıyla kapatıldı):** V1 (bs=16, epoch başına 85 batch) ve V2 (bs=64, 22 batch), bugünkü OOM krizleri yüzünden V0/V3/V4/V5'in kullandığı bs=512'den (epoch başına ~3 batch) çok farklı bir batch_size'da eğitildi — bu, D5'in ("her fazda tek değişken değişir") ihlali. Model geliştiren, bunun sonucu etkileyebileceğini düşünmüyor; kullanıcı bunu bilerek kabul etti ve sonuçları bu haliyle nihai kabul etti (2026-09-01). İleride bu confound'un gerçekten etkisiz olduğu doğrulanmak istenirse, V0/V3/V4/V5'i de aynı küçük batch_size'larda tekrar koşup skorların değişip değişmediğine bakılabilir.
+>
+> 🚩 **YENİDEN AÇILDI (2026-09-01, aynı gün, bağımsız inceleme sonrası):** Yukarıdaki not
+> "kapatıldı" olarak işaretlenmişti, ancak sayısal olarak bakıldığında fark 28 kat gradyan
+> güncellemesine denk geliyor (V1: 850, diğerleri: 30) ve **V1 tam da karar tablosunun
+> eşiği** — yani bu confound, doğrudan "DUR" hükmünün dayanağını etkiliyor. Kullanıcı
+> yeniden koşturmayı onayladı. Bkz. **Faz 3.5 / Task 3.4**. Bu, kullanıcının önceki
+> kararının geri alınması değil; o karar "sonuçları bu haliyle kabul et" idi, yeni karar
+> ise "karar noktasına geçmeden önce bu tek koşuyu da yap" — ikisi çelişmiyor.
 
 **Kabul kriterleri:**
 - [x] 6 varyant × 5 seed = 30 koşu tamamlandı
@@ -482,9 +490,130 @@ Bu, **yaklaşıklaştırma değildir** — kesin sonuç verir (float hassasiyeti
 
 > Bu görev **makalenin en güçlü figürünü** üretir: "filtreleme, shortcut bütçesini daha verimli kullanır" iddiasının görsel kanıtı.
 
+> ⚠️ **Task 3.4'ün bulgusu bu görevi doğrudan etkiliyor:** m=250'nin, V1'in eklediği 30.584
+> kenarın yanında topolojik olarak neredeyse görünmez olduğu tespit edildi. Sweep aralığı bu
+> yüzden `{50,100,250,500,1000}`'de bırakılmayıp **üst uca doğru genişletilmelidir** — bkz.
+> Task 3.5. Task 3.3 ve 3.5 tek bir sweep koşusunda birleştirilebilir.
+
+---
+
+## ⚠️ Faz 3.5: CONFOUND DOĞRULAMA — Karar Noktası'ndan ÖNCE
+
+> **Neden var:** Task 3.2'nin ölçümleri tamamlandı ve karar tablosu mekanik olarak "DUR"
+> satırına düşüyor. Ancak sonuçların bağımsız bir incelemesi (2026-09-01), "DUR" hükmünün
+> dayandığı karşılaştırmanın **üç yapısal confound** tarafından bozulmuş olabileceğini
+> gösterdi. Karar tablosu "duygusal karar vermemek" için önceden sabitlendi — ama **yanlış
+> sebeple verilen doğru-görünen bir karar da duygusal karar kadar kötüdür.** Bu faz,
+> "DUR"u iptal etmek için değil, kararın **doğru sebeple** verildiğinden emin olmak içindir.
+>
+> **Hiçbir hipotez bu koşular olmadan kapatılmamalıdır.**
+
+### Bağımsız incelemenin üç bulgusu
+
+**Bulgu 1 — Hiçbir fark istatistiksel olarak anlamlı değil.**
+Altı varyantın tamamı 0.7745–0.8034 aralığında, std'ler 0.020–0.038. V5−V1 = −0.0271,
+havuzlanmış std 0.0347. Bu, "filtreleme zarar veriyor" demek için yeterli istatistiksel güç
+sağlamıyor; daha çok **"bu kurulumda hiçbir varyant birbirinden ayırt edilemiyor"** demek.
+R3 riski (`driver-top3`'ün küçüklüğü — 231 pozitif örnek) tam olarak gerçekleşmiş görünüyor.
+
+**Bulgu 2 — batch_size confound'u, karar tablosunun eşiğini doğrudan vuruyor.**
+V1 `bs=16` → epoch başına 85 gradyan adımı; V0/V3/V4/V5 `bs=512` → epoch başına ~3 adım.
+10 epoch boyunca V1 **850**, diğerleri **30** güncelleme alıyor — **28 kat fark**. V1'in "en
+yüksek" çıkması shortcut mekanizmasından değil, basitçe daha fazla optimizasyondan
+kaynaklanıyor olabilir. Bu, Task 3.2'de "kayıt için not" olarak düşülüp kullanıcı kararıyla
+kapatılmıştı; ancak **V1 tam da karar tablosunun eşiği olduğu için** ("V5 < V1 → DUR"), bu
+confound "DUR" hükmünün dayanağını doğrudan zayıflatıyor. Kapatılmış olması, hakemin bunu
+sormayacağı anlamına gelmiyor — aksine, bir hakemin ilk soracağı şey budur.
+
+**Bulgu 3 — m=250 bütçesi, karşılaştırmayı adil olmaktan çıkarıyor.**
+V1 grafa **30.584** kenar ekliyor, V3–V5 yalnızca **250**. 74K düğümlü bir grafta 250 kenar
+topolojik olarak neredeyse görünmez — V3/V5'in V0'a bu kadar yakın çıkması şaşırtıcı değil.
+Yani ölçülen şey "filtreleme kötü" değil, **"bütçe çok küçük"** olabilir. V5 ile V1'i
+karşılaştırmak, 250 kenarı 30.584 kenarla karşılaştırmaktır.
+
+---
+
+#### Task 3.4: batch_size confound'unu kapat (V0 @ bs=16)
+
+**Açıklama:** V0 baseline'ı, V1'in kullandığı `batch_size=16` ile yeniden koş. Tek değişen
+şey batch_size — shortcut yok, model yok, veri yok. Bu, D5'in ("her fazda tek değişken
+değişir") bu tek koşuda geri getirilmesidir.
+
+**Neden bu, en yüksek bilgi/maliyet oranına sahip adım:** Tek bir koşu, karar tablosunun
+eşiğini (V1) ya doğruluyor ya da tamamen çürütüyor.
+
+**Yorum kuralı — koşudan ÖNCE sabitlendi (duygusal yorum yapmamak için):**
+
+| Gözlem | Anlamı | Sonuç |
+|---|---|---|
+| V0@16 ≈ 0.80 (V1'e yakın) | V1'in üstünlüğü batch_size'dan geliyor, shortcut'tan değil | **"V5 < V1 → DUR" hükmü GEÇERSİZ.** Karar tablosu V5 vs V0@16 ile yeniden uygulanmalı |
+| V0@16 ≈ 0.785 (V0@512'ye yakın) | batch_size etkisiz, V1'in üstünlüğü gerçek | **"DUR" hükmü ayakta kalır**, confound kapanır |
+| V0@16 belirgin şekilde düşük | Küçük batch bu görevde zarar veriyor | V1'in skoru shortcut'a rağmen düşük demektir — ayrıca incelenmeli |
+
+**Kabul kriterleri:**
+- [ ] V0, `batch_size=16` ile 5 seed (1-5) koşuldu — başka hiçbir parametre değişmedi
+- [ ] Sonuç `results/confound_check.json`'a yazıldı
+- [ ] Yukarıdaki yorum tablosu mekanik olarak uygulandı ve sonucu raporda belirtildi
+
+**Doğrulama:**
+- [ ] Koşulan graf gerçekten shortcut'suz (V0 ile aynı `data`) — kod düzeyinde doğrulanabilir
+- [ ] Aynı seed seti (1-5), aynı epoch sayısı (10), aynı hiperparametreler
+
+**Tahmini süre:** ~50 dk (5 seed × ~600 sn; V1'in bs=16'daki süresiyle aynı mertebede)
+**Bağımlılık:** 3.2
+**Dosyalar:** `experiments/verify_confounds.py`, `results/confound_check.json`
+**Boyut:** S
+
+> 🚩 Bu görev **Karar Noktası'nın ön koşuludur.** Sonucu ne olursa olsun rapora girer —
+> "DUR" kararı verilecekse bile, bu kontrolün yapılmış olması kararı savunulabilir kılar.
+
+---
+
+#### Task 3.5: Kenar-bütçesi eşitlenmiş adil karşılaştırma (V5 @ m=30.584)
+
+**Açıklama:** V5'i (hibrit filtre), V1'in eklediği kenar sayısıyla **tam olarak eşit**
+bütçede koş: `m = 30.584`. Böylece "filtreli seçim mi, filtresiz kütle mi daha iyi?"
+sorusu, kenar sayısı sabit tutularak ilk kez gerçekten sorulmuş olur.
+
+**Maliyet notu — bu görev sanıldığı kadar pahalı değil:** ER + semantik puanlama zaten
+**tüm 3.87M adayı** tarıyor (Task 3.2'de ölçüldü: V5 setup = 11.580 sn). Top-m kesme noktası
+puanlamadan SONRA geliyor, yani `m`'i büyütmek **puanlama maliyetini hiç artırmıyor** —
+sadece eğitim maliyeti artıyor. Skorlar bir kez hesaplanıp diske yazılırsa (`results/
+_scores/`), Task 3.3 ve 3.5'in tüm sweep noktaları o cache'ten okunabilir.
+
+**Kabul kriterleri:**
+- [ ] V5, `m=30584` (V1'in kenar sayısı) ile 5 seed koşuldu
+- [ ] Aday skorları diske cache'lendi — sonraki sweep'ler yeniden puanlamıyor
+- [ ] V1 ile aynı `batch_size` kullanıldı (bs=16) — **iki confound aynı anda kapatılmalı,**
+      aksi halde bu koşu da D5'i ihlal eder
+- [ ] Sonuç `results/confound_check.json`'a eklendi
+
+**Doğrulama:**
+- [ ] Eklenen kenar sayısı gerçekten 30.584 (V1'inkiyle birebir)
+- [ ] V5@30584 vs V1: bu, H1/H2'nin **adil** testidir — Task 3.2'nin V5@250 vs V1
+      karşılaştırmasının yerini alır
+
+**Tahmini süre:** ~50 dk eğitim + skor cache'i yoksa ~195 dk puanlama
+**Bağımlılık:** 3.2 (skorlar), 3.4 (batch_size kararı)
+**Dosyalar:** `experiments/verify_confounds.py`, `results/confound_check.json`
+**Boyut:** S
+
+> 🚩 **Bu koşu olmadan H1 ve H2 kapatılamaz.** Task 3.2'nin V5@250 sonucu, bütçe eşitsizliği
+> yüzünden hipotezin geçerli bir testi değil — 250 kenarlık bir müdahalenin 30.584 kenarlık
+> bir müdahaleyi geçmesi zaten beklenmemeliydi.
+
 ---
 
 ### ★ KARAR NOKTASI — Gitmek ya da Gitmemek
+
+> 🚩 **GÜNCELLEME (2026-09-01): Bu karar noktası ASKIYA ALINDI.** Task 3.2'nin ölçümü
+> mekanik olarak "DUR" satırına düşüyor, ancak Faz 3.5'in üç bulgusu (istatistiksel güç
+> yokluğu, batch_size confound'u, kenar-bütçesi eşitsizliği) bu hükmün dayanağını
+> zayıflatıyor. **Karar tablosu, Task 3.4 ve 3.5 tamamlanmadan uygulanmayacaktır.**
+>
+> Tablo uygulanırken kullanılacak karşılaştırma, Task 3.2'nin `V5@250 vs V1@bs16` değil,
+> Task 3.5'in **`V5@30584 vs V1`** (aynı kenar bütçesi, aynı batch_size) karşılaştırmasıdır.
+> Task 3.4 "V0@16 ≈ V1" sonucunu verirse, eşik olarak V1 yerine **V0@16** kullanılır.
 
 **Bu noktada elimizde H1, H2, H3'ün cevapları var. Karar tablosu:**
 
@@ -569,6 +698,8 @@ Bu, **yaklaşıklaştırma değildir** — kesin sonuç verir (float hassasiyeti
 | R7 | Sonuçlar seed'e aşırı duyarlı | 🟡 Orta | Aynı seed setini tüm varyantlarda kullan (eşleştirilmiş karşılaştırma) |
 | R8 | **Korelasyon skorundan veri sızıntısı** | 🔴 Yüksek | Yalnızca eğitim penceresi; Task 3.1'de zorunlu sızıntı testi. *Fark edilmezse tüm kazanç sahte çıkar* |
 | R9 | Kod M2'de yazılıp hedef makinede kırılır | 🟢 Düşük | Cihaz seçimi parametrik (D8); CUDA-özel çağrı yok |
+| **R10** | **Confound'lu karşılaştırma → yanlış sebeple doğru-görünen karar** | 🔴 **Yüksek — GERÇEKLEŞTİ** | Task 3.2'de OOM yüzünden batch_size varyantlar arası değişti (D5 ihlali) ve kenar bütçesi eşitsiz kaldı (V1: 30.584 vs V5: 250). **Azaltma: Faz 3.5 (Task 3.4 + 3.5) — Karar Noktası bu koşular tamamlanmadan uygulanmaz.** *Hakemin ilk soracağı şey budur; içeride yakalanması dışarıda yakalanmasından ucuzdur.* |
+| **R11** | **İstatistiksel güç yetersiz — hiçbir fark anlamlı çıkmıyor** | 🔴 **Yüksek — GERÇEKLEŞTİ** | Task 3.2'de 6 varyantın tamamı 0.7745–0.8034 arasında, std'ler 0.020–0.038; V5−V1 farkı havuzlanmış std'nin altında. Bu, R3'ün somutlaşmış hali. **Azaltma: R3'ün kendi planı — "gerekirse 10 seed'e çık". Faz 3.5 sonrası hâlâ hiçbir fark anlamlı değilse, karar tablosunun "V5 ≈ V1 ≈ V0 → GENİŞLET" satırı, "V5 < V1 → DUR" satırından daha doğru bir okuma olur.** |
 
 ---
 

@@ -39,6 +39,16 @@ def add_shortcuts_to_data(
         dst = torch.tensor([p[1] for p in pairs], dtype=torch.long)
         fwd_et = ("drivers", f"shortcut_k{k}_to_{dst_type}", dst_type)
         rev_et = (dst_type, f"rev_shortcut_k{k}_to_{dst_type}", "drivers")
+        # Aynı (k, dst_type) için ikinci bir çağrı, ilkinin kenarlarını SESSİZCE
+        # silerdi. Task 3.2'de her varyant taze `data` ile başladığı için sorun
+        # çıkmadı, ama Task 3.3'ün m-sweep'i `data`'yı yeniden kullanırsa bu
+        # sessiz bir veri kaybı olurdu — açık hata vermek doğrusu.
+        if fwd_et in data.edge_types or rev_et in data.edge_types:
+            raise ValueError(
+                f"{fwd_et} zaten mevcut — `data` üzerine ikinci kez shortcut "
+                f"enjekte ediliyor. Her varyant için TAZE bir `data` inşa edin "
+                f"(bkz. run_variants.build_fresh_data)."
+            )
         data[fwd_et].edge_index = torch.stack([src, dst])
         data[rev_et].edge_index = torch.stack([dst, src])
 

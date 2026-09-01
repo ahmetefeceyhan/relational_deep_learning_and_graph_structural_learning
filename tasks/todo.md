@@ -112,14 +112,44 @@
     `results/variants.json`, `results/variants_table.md` üretildi
 - [ ] **3.3** Ters-U eğrisi — `m ∈ {50,100,250,500,1000}`, V2 vs V5
   - Makalenin en güçlü figürü
-  - Not: ★ Karar Noktası'nın sonucuna bağlı olarak bu görev gerekmeyebilir (bkz. aşağı)
+  - ⚠️ Task 3.5'in bulgusu: m=250 zaten çok küçük (V1'in 30.584 kenarının yanında görünmez)
+    → sweep aralığı üst uca genişletilmeli, 3.3 ve 3.5 tek koşuda birleştirilebilir
 
 ---
 
-## ★ KARAR NOKTASI
+## ⚠️ Faz 3.5: CONFOUND DOĞRULAMA — Karar Noktası'ndan ÖNCE
 
-- [x] Karar tablosunu uygula (plan.md §Karar Noktası) — mekanik olarak uygulandı, **nihai
-      stratejik karar (dur/pivot/devam) insan onayı bekliyor**
+> Bağımsız inceleme (2026-09-01), "DUR" hükmünün dayandığı karşılaştırmanın üç yapısal
+> confound tarafından bozulmuş olabileceğini gösterdi. Detay: `plan.md` §Faz 3.5.
+> **Bu koşular tamamlanmadan hiçbir hipotez kapatılmayacak.**
+
+**Üç bulgu:**
+1. 🚩 **Hiçbir fark anlamlı değil** — 6 varyant 0.7745–0.8034 arasında, std'ler 0.020–0.038.
+   V5−V1 = −0.0271 < havuzlanmış std 0.0347. R3 (görev küçüklüğü) gerçekleşmiş.
+2. 🚩 **batch_size confound'u** — V1 bs=16 → 850 gradyan güncellemesi; V0/V3/V4/V5 bs=512 →
+   30 güncelleme. **28 kat fark**, ve V1 tam da karar tablosunun eşiği.
+3. 🚩 **Kenar bütçesi eşitsiz** — V1: 30.584 kenar, V3–V5: 250 kenar. 74K düğümlü grafta 250
+   kenar topolojik olarak görünmez. Ölçülen "filtreleme kötü" değil, **"bütçe çok küçük"**
+   olabilir.
+
+- [ ] **3.4** batch_size confound'unu kapat — **V0 @ bs=16**, 5 seed, başka hiçbir değişiklik yok
+  - Yorum kuralı (koşudan ÖNCE sabitlendi):
+    - V0@16 ≈ 0.80 → V1'in üstünlüğü batch_size'dan, **"DUR" hükmü geçersiz**
+    - V0@16 ≈ 0.785 → batch_size etkisiz, **"DUR" ayakta**, confound kapanır
+    - V0@16 belirgin düşük → küçük batch zarar veriyor, ayrıca incelenmeli
+  - ⏱️ ~50 dk · `experiments/verify_confounds.py` → `results/confound_check.json`
+- [ ] **3.5** Kenar-bütçesi eşitlenmiş adil karşılaştırma — **V5 @ m=30.584** (V1 ile birebir), bs=16
+  - 🚩 **İki confound aynı anda kapatılmalı** (m VE batch_size), aksi halde bu koşu da D5'i ihlal eder
+  - Skorlar diske cache'lenmeli — puanlama maliyeti m'den bağımsız, sweep'ler cache'ten okur
+  - **H1 ve H2'nin adil testi budur**; Task 3.2'nin V5@250 vs V1 karşılaştırmasının yerini alır
+  - ⏱️ ~50 dk eğitim (+ cache yoksa ~195 dk puanlama)
+
+---
+
+## ★ KARAR NOKTASI — 🚩 ASKIYA ALINDI
+
+- [x] Karar tablosu mekanik olarak uygulandı (Task 3.2 ölçümleriyle) → "DUR" satırı
+- [ ] **🚩 ASKIDA: Task 3.4 ve 3.5 tamamlanmadan nihai karar VERİLMEYECEK**
 
 | Gözlem | Karar |
 |---|---|
@@ -128,9 +158,12 @@
 | V5 ≈ V1 ≈ V0 | **GENİŞLET** → 2. görev/veri seti; orada da düzse DUR |
 | **→ V5 < V1** (ölçülen: 0.7763 < 0.8034) | **DUR** → skorlama kriteri yanlış olabilir |
 
-**Ek gözlem:** H2 kontrolü de sağlanmıyor — V5 (0.7763) ≈ V2 (0.7773), yani seçimin (ER+semantik
-filtreleme) filtresiz derinleştirmeye göre bir katkısı ölçülmedi. **Nihai karar kullanıcıya ait
-— bkz. sohbetteki not (batch_size confound'u, "kayıt için" düşülmüş, tartışılmadı).**
+**Tablo uygulanırken kullanılacak karşılaştırma**, Task 3.2'nin `V5@250 vs V1@bs16` değil,
+Task 3.5'in **`V5@30584 vs V1`** (aynı kenar bütçesi, aynı batch_size) karşılaştırmasıdır.
+Task 3.4 "V0@16 ≈ V1" verirse, eşik olarak V1 yerine **V0@16** kullanılır.
+
+**Ek gözlem:** H2 kontrolü de sağlanmıyor — V5 (0.7763) ≈ V2 (0.7773). Ancak bu da m=250
+bütçesiyle ölçüldü; Task 3.5 sonrası yeniden değerlendirilecek.
 
 ---
 
@@ -159,10 +192,14 @@ filtreleme) filtresiz derinleştirmeye göre bir katkısı ölçülmedi. **Nihai
 
 | # | Hipotez | Durum |
 |---|---|---|
-| H1 | Seçilmiş k=3 shortcut'lar hem baseline'ı hem filtresiz k=2'yi geçer | ❌ V5 (0.7763) hem V0'ı (0.7853) hem V1'i (0.8034) geçemedi |
-| H2 | Kazanç k'dan değil **seçim**den gelir (V5 > V2) | ❌ V5 (0.7763) ≈ V2 (0.7773), seçimin ölçülebilir katkısı yok |
-| H3 | Filtreli versiyonda ters-U tepesi daha geç gelir | ⬜ Task 3.3 koşulmadı (★ Karar Noktası'na bağlı) |
+| H1 | Seçilmiş k=3 shortcut'lar hem baseline'ı hem filtresiz k=2'yi geçer | ⚠️ **AÇIK** — V5@250 (0.7763) hem V0'ı (0.7853) hem V1'i (0.8034) geçemedi, **ama karşılaştırma confound'lu** (kenar bütçesi 250 vs 30.584, batch_size 512 vs 16). Adil testi **Task 3.5** yapacak |
+| H2 | Kazanç k'dan değil **seçim**den gelir (V5 > V2) | ⚠️ **AÇIK** — V5@250 (0.7763) ≈ V2 (0.7773), ama bu da m=250 bütçesiyle ölçüldü. Task 3.5 sonrası yeniden değerlendirilecek |
+| H3 | Filtreli versiyonda ters-U tepesi daha geç gelir | ⬜ Task 3.3 koşulmadı — sweep aralığı Task 3.5'in bulgusuyla genişletilmeli |
 | H4 | Tek katman + flatten ≈ veya > k-katmanlı GNN | ⬜ Faz 4 opsiyonel, Karar Noktası'na bağlı |
+
+> 🚩 **H1 ve H2 daha önce ❌ olarak işaretlenmişti; 2026-09-01'de ⚠️ AÇIK'a çevrildi.**
+> Gerekçe: ikisi de confound'lu bir karşılaştırmadan okunmuştu (bkz. Faz 3.5). Bir hipotezi
+> yanlış sebeple reddetmek, kabul etmek kadar hatalıdır.
 
 ---
 
