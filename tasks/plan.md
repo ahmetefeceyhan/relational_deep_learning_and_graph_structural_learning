@@ -533,7 +533,28 @@ karşılaştırmak, 250 kenarı 30.584 kenarla karşılaştırmaktır.
 
 ---
 
-#### Task 3.4: batch_size confound'unu kapat (V0 @ bs=16)
+#### Task 3.4: batch_size confound'unu kapat (V0 @ bs=16) — ✅ TAMAMLANDI (2026-09-01, hedef makine)
+
+**Sonuç: `V0@16 = 0.7994 ± 0.0187`** (5 seed). `|V0@16 − V1(0.8034)| = 0.0039`,
+`|V0@16 − V0@512(0.7853)| = 0.0142` — V0@16, **V1'e V0@512'den 3.6× daha yakın**.
+
+**Hüküm (yorum tablosunun mekanik uygulanışı): `BATCH_SIZE_ACIKLIYOR`.** V1'in
+üstünlüğü shortcut mekanizmasından değil, batch_size'dan (28× daha fazla gradyan
+güncellemesi) geliyor. 🚩 **"V5 < V1 → DUR" hükmü GEÇERSİZ** — karar tablosu eşik
+olarak V1 yerine V0@16 alınarak yeniden uygulanmalı.
+
+> ⚠️ Bu görev 5 kez baştan başlatıldı — sırasıyla: (1-2) `evaluate_task`'ın HF Hub
+> bağımlılığı seed 5'te ağda askıda kaldı → `run_baseline.py` yerel `task.evaluate`'e
+> geçirildi (doğrulandı: aynı tahmin CSV'sinde iki yöntem birebir aynı sonucu verdi);
+> (3) bu araştırma sırasında zaten commit'lenmiş `verify_confounds.py` yanlışlıkla
+> üzerine yazıldı, `git checkout` ile geri getirildi; (4) `gc.collect()`/
+> `torch.cuda.empty_cache()` seed'ler arası eklendi ama yine seed 5'te ~4 GB'lık ani
+> bir bellek sıçramasıyla donuyordu; kullanıcı talimatıyla seed=5 İZOLE test edildi ve
+> sorunsuz tamamlandı (159.6 sn) — sorunun seed'in verisinde değil, önceki seed'lerin
+> süreçte bıraktığı birikimde olduğu kanıtlandı; (5) kalıcı çözüm: her seed artık AYRI
+> bir OS sürecinde (`run_single_seed.py` + `subprocess.run`), bu koşuda ek olarak bir
+> Windows kod sayfası hatası (`cp1254` decode, UTF-8 çıktı) bulunup düzeltildi.
+> Ayrıntı: `tasks/progress.md`.
 
 **Açıklama:** V0 baseline'ı, V1'in kullandığı `batch_size=16` ile yeniden koş. Tek değişen
 şey batch_size — shortcut yok, model yok, veri yok. Bu, D5'in ("her fazda tek değişken
@@ -569,7 +590,24 @@ eşiğini (V1) ya doğruluyor ya da tamamen çürütüyor.
 
 ---
 
-#### Task 3.5: Kenar-bütçesi eşitlenmiş adil karşılaştırma (V5 @ m=30.584)
+#### Task 3.5: Kenar-bütçesi eşitlenmiş adil karşılaştırma (V5 @ m=30.584) — ✅ TAMAMLANDI (2026-09-01, hedef makine)
+
+**Sonuç: `V5@30.584, bs=16 = 0.7983 ± 0.0246`** (5 seed) vs **`V1 = 0.8034 ± 0.0203`**
+(Task 3.2). Fark: **−0.0050** (havuzlanmış std: 0.0319) — **fark havuzlanmış std'nin
+çok altında, istatistiksel olarak anlamlı DEĞİL.**
+
+- **H1** (V5 > V0 ve V5 > V1): ❌ SAĞLANMADI (V5@30584 < V1, ama fark anlamsız)
+- **H2** (V5 > V2): ✅ SAĞLANDI (0.7983 > V2'nin 0.7773'ü)
+
+**Sonuç yorumu:** Kenar bütçesi VE batch_size eşitlendiğinde, V5 (hibrit filtre) ile
+V1 (Cheng & Luo taklidi) **istatistiksel olarak ayırt edilemiyor** — ikisi de
+~0.80 civarında, farkları gürültü içinde kayboluyor. 🚩 Bu, karar tablosunun
+**"V5 < V1 → DUR"** satırından çok **"V5 ≈ V1 ≈ V0 → GENİŞLET"** satırına işaret
+ediyor (bkz. plan.md R11) — Task 3.2'nin ham (confound'lu) ölçümü "DUR" gösteriyordu,
+ama adil karşılaştırma "hiçbiri diğerinden ayırt edilemiyor" gösteriyor. Skor cache'i
+`results/_scores/scores_k3_hybrid_topm_d60cadfc47b8d05d.npz`'ye yazıldı (10.549 sn ≈
+176 dk puanlama) — Task 3.3'ün m-sweep'i bu cache'i kullanıp saniyeler içinde farklı
+`m` değerlerini deneyebilir.
 
 **Açıklama:** V5'i (hibrit filtre), V1'in eklediği kenar sayısıyla **tam olarak eşit**
 bütçede koş: `m = 30.584`. Böylece "filtreli seçim mi, filtresiz kütle mi daha iyi?"
@@ -606,14 +644,26 @@ _scores/`), Task 3.3 ve 3.5'in tüm sweep noktaları o cache'ten okunabilir.
 
 ### ★ KARAR NOKTASI — Gitmek ya da Gitmemek
 
-> 🚩 **GÜNCELLEME (2026-09-01): Bu karar noktası ASKIYA ALINDI.** Task 3.2'nin ölçümü
-> mekanik olarak "DUR" satırına düşüyor, ancak Faz 3.5'in üç bulgusu (istatistiksel güç
-> yokluğu, batch_size confound'u, kenar-bütçesi eşitsizliği) bu hükmün dayanağını
-> zayıflatıyor. **Karar tablosu, Task 3.4 ve 3.5 tamamlanmadan uygulanmayacaktır.**
+> ✅ **GÜNCELLEME (2026-09-01): Faz 3.5 (Task 3.4 + 3.5) tamamlandı — karar tablosu
+> artık adil verilerle uygulanabilir.**
 >
-> Tablo uygulanırken kullanılacak karşılaştırma, Task 3.2'nin `V5@250 vs V1@bs16` değil,
-> Task 3.5'in **`V5@30584 vs V1`** (aynı kenar bütçesi, aynı batch_size) karşılaştırmasıdır.
-> Task 3.4 "V0@16 ≈ V1" sonucunu verirse, eşik olarak V1 yerine **V0@16** kullanılır.
+> **Task 3.4 sonucu:** `V0@16 ≈ V1` doğrulandı (`BATCH_SIZE_ACIKLIYOR`) — eşik olarak
+> V1 yerine **V0@16 (0.7994)** kullanılıyor (plan'ın kendi kuralı gereği).
+>
+> **Task 3.5 sonucu (adil karşılaştırma — aynı kenar bütçesi 30.584, aynı bs=16):**
+> `V5@30.584 = 0.7983±0.0246` vs `V0@16 = 0.7994±0.0187` vs `V1 = 0.8034±0.0203` —
+> **üçü de birbirinden istatistiksel olarak ayırt edilemiyor** (tüm farklar havuzlanmış
+> std'nin çok altında). `V2 = 0.7773±0.0310` (filtresiz k=3) da aynı aralıkta.
+>
+> **Mekanik sonuç: "V5 ≈ V1 ≈ V0" satırı — "V5 < V1 → DUR" satırı DEĞİL.** Task 3.2'nin
+> ham ölçümü confound'lar yüzünden yanlış satıra düşürmüştü; adil karşılaştırma
+> "filtreleme zarar veriyor" değil, **"bu görevde (5 seed, 231 pozitif örnek) hiçbir
+> varyant birbirinden ayırt edilemiyor"** gösteriyor (R3/R11'in öngördüğü istatistiksel
+> güç sorunu tam olarak gerçekleşti). Ayrıntı: `results/confound_check.{json,md}`.
+>
+> Nihai stratejik karar (TAM GAZ/PİVOT/GENİŞLET/DUR) insan kararına bırakılmıştır —
+> aşağıdaki tablo mekanik olarak "GENİŞLET" satırına işaret ediyor, ama bu bir öneri,
+> otomatik karar değil.
 
 **Bu noktada elimizde H1, H2, H3'ün cevapları var. Karar tablosu:**
 

@@ -1,0 +1,144 @@
+{
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "v1_edge_count": 30584,
+  "v1_reference": {
+    "test_auroc_mean": 0.8033627717391305,
+    "test_auroc_std": 0.020333426009509478,
+    "batch_size": 16
+  },
+  "v0_bs512_reference": 0.7852646843645485,
+  "v2_reference": 0.7772927989130436,
+  "results": [
+    {
+      "name": "V0_bs16",
+      "task": "3.4",
+      "k": null,
+      "filter": null,
+      "m": null,
+      "batch_size": 16,
+      "n_candidates_before_filter": 0,
+      "n_edges_added": 0,
+      "setup_seconds": 1.0999938240274787e-06,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.7763881672071813,
+          "test_auroc": 0.7864822846989966,
+          "train_seconds": 143.5141566000093,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.7740230420526419,
+          "test_auroc": 0.7860250313545152,
+          "train_seconds": 144.1107725000038,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.7720700220386663,
+          "test_auroc": 0.7812304034280936,
+          "train_seconds": 145.391941400012,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.7960617082653957,
+          "test_auroc": 0.8156289193143812,
+          "train_seconds": 144.70585270000447,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.7515543530845175,
+          "test_auroc": 0.8278833089464883,
+          "train_seconds": 144.67764700000407,
+          "actual_batch_size": 16
+        }
+      ],
+      "test_auroc_mean": 0.799449989548495,
+      "test_auroc_std": 0.018711256560318527,
+      "mean_train_seconds_per_seed": 144.48007404000674
+    },
+    {
+      "name": "V5_fair_budget",
+      "task": "3.5",
+      "k": 3,
+      "filter": "hybrid_topm",
+      "m": 30584,
+      "batch_size": 16,
+      "n_candidates_before_filter": 3867463,
+      "n_edges_added": 30584,
+      "setup_seconds": 10549.058573000002,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.7625736861908943,
+          "test_auroc": 0.7633583298494984,
+          "train_seconds": 178.37816900000325,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.7498163444482271,
+          "test_auroc": 0.8194829117892977,
+          "train_seconds": 180.2581121000112,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.7455519521241332,
+          "test_auroc": 0.8269165447324416,
+          "train_seconds": 180.48492670000996,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.789665119779255,
+          "test_auroc": 0.7761091659698997,
+          "train_seconds": 180.74015160001,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.7746501585708911,
+          "test_auroc": 0.8056999895484951,
+          "train_seconds": 180.82198789998074,
+          "actual_batch_size": 16
+        }
+      ],
+      "test_auroc_mean": 0.7983133883779263,
+      "test_auroc_std": 0.02464035211286329,
+      "mean_train_seconds_per_seed": 180.13666946000302
+    }
+  ],
+  "task_3_4_interpretation": {
+    "verdict": "BATCH_SIZE_ACIKLIYOR",
+    "ambiguous": false,
+    "ambiguity_note": null,
+    "meaning": "V0@16, V1'e V0@512'den daha yak\u0131n \u2014 V1'in \u00fcst\u00fcnl\u00fc\u011f\u00fc shortcut mekanizmas\u0131ndan de\u011fil, batch_size'dan (28\u00d7 daha fazla gradyan g\u00fcncellemesi) geliyor.",
+    "decision_impact": "\ud83d\udea9 'V5 < V1 \u2192 DUR' h\u00fckm\u00fc GE\u00c7ERS\u0130Z. Karar tablosu, e\u015fik olarak V1 yerine V0@16 al\u0131narak yeniden uygulanmal\u0131.",
+    "v0_bs16_mean": 0.799449989548495,
+    "v0_bs512_mean": 0.7852646843645485,
+    "v1_mean": 0.8033627717391305,
+    "distance_to_v1": 0.003912782190635511,
+    "distance_to_v0_512": 0.01418530518394645
+  },
+  "task_3_5_interpretation": {
+    "v5_fair_mean": 0.7983133883779263,
+    "v5_fair_std": 0.02464035211286329,
+    "v1_mean": 0.8033627717391305,
+    "diff_v5_vs_v1": -0.005049383361204196,
+    "pooled_std": 0.03194675516433684,
+    "statistically_significant": false,
+    "H1_verdict": "\u274c SA\u011eLANMADI",
+    "H2_verdict": "\u2705 SA\u011eLANDI",
+    "note": "\ud83d\udea9 Fark havuzlanm\u0131\u015f std'nin ALTINDA \u2014 istatistiksel olarak anlaml\u0131 de\u011fil. Bu durumda karar tablosunun 'V5 \u2248 V1 \u2248 V0 \u2192 GEN\u0130\u015eLET' sat\u0131r\u0131, 'V5 < V1 \u2192 DUR' sat\u0131r\u0131ndan daha do\u011fru bir okumad\u0131r (bkz. plan.md R11)."
+  }
+}

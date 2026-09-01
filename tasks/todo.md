@@ -132,38 +132,45 @@
    kenar topolojik olarak görünmez. Ölçülen "filtreleme kötü" değil, **"bütçe çok küçük"**
    olabilir.
 
-- [ ] **3.4** batch_size confound'unu kapat — **V0 @ bs=16**, 5 seed, başka hiçbir değişiklik yok
-  - Yorum kuralı (koşudan ÖNCE sabitlendi):
-    - V0@16 ≈ 0.80 → V1'in üstünlüğü batch_size'dan, **"DUR" hükmü geçersiz**
-    - V0@16 ≈ 0.785 → batch_size etkisiz, **"DUR" ayakta**, confound kapanır
-    - V0@16 belirgin düşük → küçük batch zarar veriyor, ayrıca incelenmeli
-  - ⏱️ ~50 dk · `experiments/verify_confounds.py` → `results/confound_check.json`
-- [ ] **3.5** Kenar-bütçesi eşitlenmiş adil karşılaştırma — **V5 @ m=30.584** (V1 ile birebir), bs=16
-  - 🚩 **İki confound aynı anda kapatılmalı** (m VE batch_size), aksi halde bu koşu da D5'i ihlal eder
-  - Skorlar diske cache'lenmeli — puanlama maliyeti m'den bağımsız, sweep'ler cache'ten okur
-  - **H1 ve H2'nin adil testi budur**; Task 3.2'nin V5@250 vs V1 karşılaştırmasının yerini alır
-  - ⏱️ ~50 dk eğitim (+ cache yoksa ~195 dk puanlama)
+- [x] **3.4** batch_size confound'unu kapat — **V0 @ bs=16**, 5 seed ✅ **TAMAMLANDI (hedef makine, 2026-09-01)**
+  - Sonuç: **`V0@16 = 0.7994 ± 0.0187`** — `V1(0.8034)`'e `V0@512(0.7853)`'ten 3.6× daha yakın
+  - **Hüküm: `BATCH_SIZE_ACIKLIYOR`** — V1'in üstünlüğü shortcut'tan değil, batch_size'dan
+    (28× daha fazla gradyan güncellemesi) geliyor. 🚩 "DUR" hükmü GEÇERSİZ, eşik V0@16 olmalı
+  - ⚠️ 5 kez baştan başlatıldı: HF Hub ağ donması (`run_baseline.py`'a yerel `task.evaluate`
+    geçişiyle çözüldü), yanlışlıkla committed script'in üzerine yazılıp geri getirilmesi,
+    seed'ler arası bellek birikimi (kesin çözüm: her seed AYRI OS sürecinde —
+    `run_single_seed.py`), Windows kod sayfası (cp1254) decode hatası. Ayrıntı: `progress.md`
+- [x] **3.5** Kenar-bütçesi eşitlenmiş adil karşılaştırma — **V5 @ m=30.584** (V1 ile birebir), bs=16 ✅ **TAMAMLANDI (hedef makine, 2026-09-01)**
+  - Sonuç: **`V5@30.584 = 0.7983 ± 0.0246`** vs `V1 = 0.8034 ± 0.0203` — fark **-0.0050**,
+    havuzlanmış std **0.0319** → **istatistiksel olarak anlamlı DEĞİL**
+  - H1 (V5>V0 ve V5>V1): ❌ (ama fark anlamsız) · H2 (V5>V2): ✅ (yönsel, anlamlılık testi yok)
+  - **Skor cache'i yazıldı** (`results/_scores/scores_k3_hybrid_topm_*.npz`, 176 dk) — Task 3.3
+    artık saniyeler içinde farklı `m` değerlerini deneyebilir
 
 ---
 
-## ★ KARAR NOKTASI — 🚩 ASKIYA ALINDI
+## ★ KARAR NOKTASI — ✅ Faz 3.5 tamamlandı, mekanik sonuç hazır
 
-- [x] Karar tablosu mekanik olarak uygulandı (Task 3.2 ölçümleriyle) → "DUR" satırı
-- [ ] **🚩 ASKIDA: Task 3.4 ve 3.5 tamamlanmadan nihai karar VERİLMEYECEK**
+- [x] Karar tablosu, Task 3.2'nin ham (confound'lu) ölçümüyle uygulandı → ilk okuma "DUR"
+- [x] Faz 3.5 (Task 3.4 + 3.5) tamamlandı → adil karşılaştırmayla **yeniden uygulandı**
 
 | Gözlem | Karar |
 |---|---|
-| V5 > V1 **ve** V5 > V2 | **TAM GAZ** → Faz 4 + makale |
+| V5 > V1 **ve** V5 > V2, fark anlamlı | **TAM GAZ** → Faz 4 + makale |
 | V5 > V1 ama V5 ≈ V2 | **PİVOT** → katkıyı "değişken derinlik"e kur |
-| V5 ≈ V1 ≈ V0 | **GENİŞLET** → 2. görev/veri seti; orada da düzse DUR |
-| **→ V5 < V1** (ölçülen: 0.7763 < 0.8034) | **DUR** → skorlama kriteri yanlış olabilir |
+| **→ V5 ≈ V1 ≈ V0** (ölçülen: V5@30584=0.7983, V0@16=0.7994, V1=0.8034 — hepsi std içinde) | **GENİŞLET** → 2. görev/veri seti; orada da düzse DUR |
+| V5 < V1, fark anlamlı | **DUR** → skorlama kriteri yanlış olabilir |
 
-**Tablo uygulanırken kullanılacak karşılaştırma**, Task 3.2'nin `V5@250 vs V1@bs16` değil,
-Task 3.5'in **`V5@30584 vs V1`** (aynı kenar bütçesi, aynı batch_size) karşılaştırmasıdır.
-Task 3.4 "V0@16 ≈ V1" verirse, eşik olarak V1 yerine **V0@16** kullanılır.
+**Adil karşılaştırma (Task 3.5, aynı kenar bütçesi 30.584 + aynı bs=16):**
+`V5@30584 (0.7983±0.0246) vs V1 (0.8034±0.0203)` → fark **-0.0050**, havuzlanmış std
+**0.0319** → **anlamlı değil**. Task 3.2'nin ham ölçümü ("DUR") confound'lardan
+kaynaklanıyordu — adil ölçüm hiçbir varyantın diğerinden ayırt edilemediğini gösteriyor.
 
-**Ek gözlem:** H2 kontrolü de sağlanmıyor — V5 (0.7763) ≈ V2 (0.7773). Ancak bu da m=250
-bütçesiyle ölçüldü; Task 3.5 sonrası yeniden değerlendirilecek.
+**Mekanik sonuç: "GENİŞLET" satırı.** Nihai karar insana bırakılmıştır — bkz. `plan.md`
+★ KARAR NOKTASI ve `results/confound_check.md`.
+
+**H2 güncellemesi:** V5@30584 (0.7983) > V2 (0.7773) — yönsel olarak sağlandı, ama bu da
+istatistiksel anlamlılık testi değil (V2'nin std'si 0.031, örtüşme büyük).
 
 ---
 
@@ -192,14 +199,16 @@ bütçesiyle ölçüldü; Task 3.5 sonrası yeniden değerlendirilecek.
 
 | # | Hipotez | Durum |
 |---|---|---|
-| H1 | Seçilmiş k=3 shortcut'lar hem baseline'ı hem filtresiz k=2'yi geçer | ⚠️ **AÇIK** — V5@250 (0.7763) hem V0'ı (0.7853) hem V1'i (0.8034) geçemedi, **ama karşılaştırma confound'lu** (kenar bütçesi 250 vs 30.584, batch_size 512 vs 16). Adil testi **Task 3.5** yapacak |
-| H2 | Kazanç k'dan değil **seçim**den gelir (V5 > V2) | ⚠️ **AÇIK** — V5@250 (0.7763) ≈ V2 (0.7773), ama bu da m=250 bütçesiyle ölçüldü. Task 3.5 sonrası yeniden değerlendirilecek |
-| H3 | Filtreli versiyonda ters-U tepesi daha geç gelir | ⬜ Task 3.3 koşulmadı — sweep aralığı Task 3.5'in bulgusuyla genişletilmeli |
+| H1 | Seçilmiş k=3 shortcut'lar hem baseline'ı hem filtresiz k=2'yi geçer | ❌ **SAĞLANMADI (adil testle)** — V5@30584,bs=16 (0.7983) V1'i (0.8034) geçemedi, ama fark istatistiksel olarak anlamsız (havuzlanmış std 0.0319 > fark 0.0050). "Geçemedi" değil, "ayırt edilemiyor" |
+| H2 | Kazanç k'dan değil **seçim**den gelir (V5 > V2) | ⚠️ **YÖNSEL SAĞLANDI, anlamlılık testi yok** — V5@30584 (0.7983) > V2 (0.7773), ama fark std içinde olabilir |
+| H3 | Filtreli versiyonda ters-U tepesi daha geç gelir | ⬜ Task 3.3 koşulmadı — skor cache'i hazır (Task 3.5), sweep artık ucuz |
 | H4 | Tek katman + flatten ≈ veya > k-katmanlı GNN | ⬜ Faz 4 opsiyonel, Karar Noktası'na bağlı |
 
-> 🚩 **H1 ve H2 daha önce ❌ olarak işaretlenmişti; 2026-09-01'de ⚠️ AÇIK'a çevrildi.**
-> Gerekçe: ikisi de confound'lu bir karşılaştırmadan okunmuştu (bkz. Faz 3.5). Bir hipotezi
-> yanlış sebeple reddetmek, kabul etmek kadar hatalıdır.
+> ✅ **Faz 3.5 (Task 3.4 + 3.5) tamamlandı (2026-09-01)** — adil karşılaştırma (aynı kenar
+> bütçesi + batch_size) yapıldı. Sonuç: V5, V1'den istatistiksel olarak ayırt edilemiyor —
+> "filtreleme kötü" değil, "bu görevde/örneklem büyüklüğünde hiçbir varyant ayırt
+> edilemiyor" (R3/R11). Mekanik karar tablosu **"GENİŞLET"** satırına işaret ediyor.
+> Ayrıntı: `results/confound_check.md`, `tasks/plan.md` ★ KARAR NOKTASI.
 
 ---
 

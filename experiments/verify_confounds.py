@@ -57,18 +57,20 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 import time
 import traceback
 from pathlib import Path
 
 import numpy as np
-import run_baseline as rb
 import torch
 from effective_resistance import DATASET_SPEC, build_homogeneous_graph
-from graph_with_shortcuts import add_shortcuts_to_data
 from relbench import load_dataset
-from run_variants import build_fresh_data, run_seed_with_oom_retry
 from shortcut_injection import inject_shortcuts
+
+EXP_DIR = Path(__file__).resolve().parent
+SEED_TIMEOUT_SECONDS = 1800
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SEEDS = [1, 2, 3, 4, 5]
@@ -180,31 +182,80 @@ def inject_with_score_cache(db, k: int, filter_name: str, m: int, anchors: list[
     return edges_out, log_out
 
 
+def run_seed_isolated(
+    seed: int, batch_size: int, k: int = None, filter_name: str = None, m: int = None,
+    max_retries: int = 2,
+) -> dict:
+    """Seed'i `run_single_seed.py` alt sürecinde çalıştırır -- TAM süreç
+    izolasyonu (bkz. modül docstring'i, Faz 3.5 bulgusu 2026-09-01: art arda 5
+    seed AYNI süreçte çalışınca 5. seed'de sistem RAM/commit tükenip süreç
+    CPU'suz şekilde donuyordu; `gc.collect()`/`torch.cuda.empty_cache()` bunu
+    çözmedi; seed=5 İZOLE çalıştırıldığında 159.6 sn'de sorunsuz tamamlandı --
+    kanıt: sorun seed'in verisinde değil, önceki seed'lerin süreçte bıraktığı,
+    Python/CUDA GC'sinin göremediği birikimde). Her seed kendi taze OS
+    sürecinde çalışır, süreç bitince işletim sistemi TÜM belleği garanti geri
+    alır.
+
+    Alt süreç zaman aşımına uğrarsa veya başarısız olursa (`max_retries` kez),
+    `batch_size` yarıya indirilip yeniden denenir -- `run_variants.py`'nin
+    OOM-retry sözleşmesiyle aynı ruhta."""
+    bs = batch_size
+    for attempt in range(max_retries + 1):
+        cmd = [sys.executable, "run_single_seed.py", "--seed", str(seed), "--batch-size", str(bs)]
+        if filter_name is not None:
+            cmd += ["--k", str(k), "--filter", filter_name, "--m", str(m)]
+        try:
+            proc = subprocess.run(
+                cmd, cwd=str(EXP_DIR), capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+                timeout=SEED_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired:
+            print(f"  [timeout] seed={seed} bs={bs} -- {SEED_TIMEOUT_SECONDS}s içinde bitmedi")
+            if attempt == max_retries:
+                raise RuntimeError(f"seed {seed}: {max_retries + 1} denemede de zaman aşımına uğradı")
+            bs = max(1, bs // 2)
+            continue
+        if proc.returncode != 0:
+            tail = proc.stderr[-3000:]
+            print(f"  [fail] seed={seed} bs={bs} -- alt süreç başarısız (exit {proc.returncode}):\n{tail}")
+            if attempt == max_retries:
+                raise RuntimeError(f"seed {seed}: {max_retries + 1} denemede de başarısız:\n{tail}")
+            bs = max(1, bs // 2)
+            continue
+        line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT_JSON:")), None)
+        if line is None:
+            raise RuntimeError(f"seed {seed}: RESULT_JSON bulunamadı, stdout:\n{proc.stdout[-2000:]}")
+        return json.loads(line[len("RESULT_JSON:"):])
+    raise RuntimeError("unreachable")
+
+
 def run_configuration(db, full_graph, all_drivers, spec: dict) -> dict:
-    """Tek bir konfigürasyonu 5 seed ile koşar.
+    """Tek bir konfigürasyonu 5 seed ile koşar -- her seed AYRI bir OS
+    sürecinde (bkz. `run_seed_isolated`).
 
     `spec["filter"] is None` -> shortcut YOK (V0 rejimi, Task 3.4).
     """
     t0 = time.perf_counter()
 
     if spec["filter"] is None:
-        edges, log = [], {"n_candidates_before_filter": 0, "n_edges_added": 0}
-        data, col_stats_dict = build_fresh_data(db)
+        log = {"n_candidates_before_filter": 0, "n_edges_added": 0}
     else:
-        edges, log = inject_with_score_cache(
+        # Yalnızca skor cache'ini ısıtmak (yoksa hesaplamak, ~193 dk) ve `log`
+        # bilgisini almak için -- `data`/shortcut enjeksiyonu artık burada
+        # DEĞİL, her seed'in kendi izole alt sürecinde yapılıyor
+        # (`run_single_seed.py`), cache sayesinde bu saniyeler sürüyor.
+        _edges, log = inject_with_score_cache(
             db, k=spec["k"], filter_name=spec["filter"], m=spec["m"], anchors=all_drivers
         )
-        data, col_stats_dict = build_fresh_data(db)
-        add_shortcuts_to_data(data, edges, full_graph.table_of, full_graph.offsets, k=spec["k"])
 
     setup_seconds = time.perf_counter() - t0
 
-    rb.data = data
-    rb.col_stats_dict = col_stats_dict
-
     runs = []
     for seed in SEEDS:
-        result = run_seed_with_oom_retry(seed, spec["batch_size"])
+        result = run_seed_isolated(
+            seed, spec["batch_size"], k=spec["k"], filter_name=spec["filter"], m=spec["m"]
+        )
         runs.append(result)
         print(f"  seed={seed} test_auroc={result['test_auroc']:.4f}")
 

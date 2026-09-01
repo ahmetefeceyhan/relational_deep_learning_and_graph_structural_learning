@@ -37,7 +37,7 @@ from relbench import load_dataset
 from relbench.base import Dataset, EntityTask, TaskType
 from relbench.modeling.graph import get_node_train_table_input, make_pkey_fkey_graph
 from relbench.modeling.utils import get_stype_proposal
-from relbench.submit import evaluate_task, write_prediction_table
+from relbench.submit import write_prediction_table
 
 from device import get_device
 from model import Model
@@ -186,7 +186,17 @@ def run_seed(seed: int) -> dict:
     PRED_DIR.mkdir(parents=True, exist_ok=True)
     pred_path = PRED_DIR / f"{DATASET}__{TASK}__seed{seed}.csv"
     write_prediction_table(task, test_pred, str(pred_path))
-    test_metrics = evaluate_task(f"{DATASET}/{TASK}", str(pred_path))
+    # `relbench.submit.evaluate_task` her cagrida barindirilan (HF Hub) test
+    # setini agdan yeniden dogruluyor -- Faz 3.5'te (2026-09-01) tekrar tekrar
+    # (ayni noktada, 5. seed'de) askida kaldigi tespit edildi, HF_HUB_OFFLINE=1
+    # bile engellemedi. Yerine `val_metrics` icin zaten kullanilan ayni yerel
+    # yontem: `task.evaluate(pred, target_table)` -- ayni `db`'den, ag
+    # gerektirmez. mask_input_cols=False ile test tablosunun gercek etiketleri
+    # aliniyor (yalnizca burada, sizinti riski yok -- ayni sekilde
+    # evaluate_task de bunu yapardi, sadece Hub'dan barindirilan bir kopya
+    # uzerinden).
+    test_table = task.get_table("test", mask_input_cols=False)
+    test_metrics = task.evaluate(test_pred, test_table)
 
     print(f"[seed {seed}] best_val_auroc={best_val_auroc:.4f} test_auroc={test_metrics['roc_auc']:.4f} "
           f"({train_seconds:.1f}s)")

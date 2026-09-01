@@ -44,6 +44,7 @@ ANINDA yazılır (script ortada kesilirse bile o ana kadarki sonuçlar kaybolmaz
 
 from __future__ import annotations
 
+import gc
 import json
 import time
 import traceback
@@ -81,7 +82,19 @@ VARIANTS = [
 def run_seed_with_oom_retry(seed: int, initial_batch_size: int, max_retries: int = 3) -> dict:
     """`rb.run_seed(seed)`'i çalıştırır; GPU OOM olursa `rb.BATCH_SIZE`'ı yarıya
     indirip yeniden dener (en fazla `max_retries` kez) — unattended gece koşusu
-    tek bir OOM'da tamamen durmasın diye (kullanıcı onayıyla, 2026-08-31)."""
+    tek bir OOM'da tamamen durmasın diye (kullanıcı onayıyla, 2026-08-31).
+
+    Her denemeden sonra (başarılı ya da OOM) `model`/`optimizer`/`loader_dict`
+    `rb.run_seed` döndüğünde yerel kapsamdan çıkıyor, ama CPython'un referans
+    sayımı döngüsel referanslar (autograd graph, DataLoader callback'leri) için
+    yetersiz kalabilir -- bunlar yalnızca periyodik döngüsel GC taramasında
+    toplanır. Faz 3.5'te (2026-09-01) art arda 5 seed'in AYNI süreç içinde
+    çalıştığı görüldü ve tam olarak 5. seed'de sistem commit'i (RAM+pagefile)
+    tükenip süreç donmuş halde bulundu (0.67/31.93 GB boş, sürecin kendi
+    ayak izi 8 GB'a çıkmıştı) -- süreç öldürülünce boş RAM 1.43->8.23 GB'a
+    sıçradı, yani birikim gerçekten BU sürecin GC'siz kalan nesnelerindendi.
+    Bu yüzden her seed sonrası ZORUNLU `gc.collect()` + `torch.cuda.empty_cache()`
+    eklendi (kullanıcı talimatı)."""
     bs = initial_batch_size
     for attempt in range(max_retries + 1):
         try:
@@ -95,6 +108,9 @@ def run_seed_with_oom_retry(seed: int, initial_batch_size: int, max_retries: int
                 raise
             bs = max(1, bs // 2)
             print(f"  [OOM] seed={seed} batch_size={bs*2} -> yeniden deneniyor batch_size={bs}")
+        finally:
+            gc.collect()
+            torch.cuda.empty_cache()
     raise RuntimeError("unreachable")
 
 

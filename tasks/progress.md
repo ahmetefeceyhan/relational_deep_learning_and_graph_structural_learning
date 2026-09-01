@@ -585,3 +585,118 @@ Beklenen süre: ~1.5 saat (skor cache'i varsa) / ~4.5 saat (yoksa).
 - Task 3.3'ün sweep aralığı, Task 3.5'in bulgusuna göre üst uca genişletilmeli (m=250 çok küçük).
 - `compute_type_correlations` içindeki tekrarlı `find_k_hop_candidates` çağrısı hâlâ duruyor
   (~18 sn × tablo sayısı) — cache sayesinde artık yalnızca ilk puanlamada ödeniyor.
+
+---
+
+## 2026-09-01 (devam) — Faz 3.5: Task 3.4 + 3.5 hedef makinede koşuluyor
+
+**Durum:** ✅ TAMAMLANDI (2026-09-01, hedef makine) — sonuçlar aşağıda
+
+### 🚩 Bulunan hata — `evaluate_task`'ın HF Hub bağımlılığı tekrarlanan biçimde askıda kalıyor
+
+İlk üç çalıştırma denemesinin **hepsinde**, tam olarak seed 5'te (her denemede aynı nokta)
+süreç sessizce donuyor: CPU kullanımı 0'a düşüyor, `evaluate_task()` (relbench.submit),
+tahmin CSV'sini yazdıktan sonra RelBench'in HuggingFace Hub'da barındırılan test setini
+**her seed çağrısında yeniden** ağdan doğruluyor (`_fetch_eval_files` → `snapshot_download`).
+İlk denemede bağlantı `CloseWait` durumunda asılı bulundu (`netstat`/`Get-NetTCPConnection`
+ile doğrulandı); `HF_HUB_OFFLINE=1` ortam değişkeni bile ikinci denemede sorunu çözmedi
+(muhtemelen kütüphane offline modda bile bir ağ/lock kontrolüne düşüyor). Üçüncü denemede
+`evaluate_task()`'ın kendisi CPU'suz beklemede yakalandı (tahmin CSV'si zaten diske yazılmıştı).
+
+**Kalıcı düzeltme (`experiments/run_baseline.py`):** `write_prediction_table` + Hub-tabanlı
+`evaluate_task()` roundtrip'i kaldırıldı, yerine doğrulama kümesi için zaten kullanılan
+**yerel** yöntem kondu: `task.get_table("test", mask_input_cols=False)` +
+`task.evaluate(test_pred, test_table)` — tamamen yerel `db`'den, ağ gerektirmez.
+**Doğrulama:** Aynı tahmin CSV'si üzerinde iki yöntem karşılaştırıldı — **birebir aynı**
+sonuç (`roc_auc=0.7910025606187291`, iki ondalık basamağa kadar değil, tam kayan-nokta
+eşitliği). Değişiklik güvenli; bundan sonraki tüm `run_seed()` çağrıları (Task 3.4, 3.5 ve
+gelecekteki Task 3.3 sweep'i dahil) artık bu ağ bağımlılığından etkilenmiyor.
+
+### 🚩 Kendi hatam — mevcut (commit'lenmiş) `verify_confounds.py`'ın üzerine yazıldım
+
+`evaluate_task` sorununu araştırırken, `experiments/verify_confounds.py`'ın **zaten var
+olduğunu kontrol etmeden** kendi (daha basit, cache-key hash'lemesi ve argpartition
+optimizasyonu olmayan) bir sürümünü `Write` ile yazdım. Bu dosya aslında bu oturumun
+sıkıştırılmadan önceki bir bölümünde tasarlanıp `4bdffe5` commit'iyle zaten kaydedilmişti
+(460 satır — bkz. yukarıdaki "Yapılanlar" bölümü). Yaklaşık 1 seed'lik (~2.5 dk) hesaplama
+kaybı dışında veri kaybı olmadı — `git checkout 4bdffe5 -- experiments/verify_confounds.py`
+ile orijinal geri getirildi. **Ders:** var olması muhtemel bir dosyayı `Write` ile
+oluşturmadan önce `git log -- <dosya>` veya bir `Read` denemesiyle kontrol et, özellikle
+uzun bir oturumda (context sıkıştırması, önceki turlarda yapılan işi gizleyebilir).
+
+### Kronoloji (bu koşu için)
+
+1. Deneme 1: seed 1-4 tamam, seed 5'te ağ bağlantısı `CloseWait`'te asılı — süreç
+   sonlandırılıp yeniden başlatıldı.
+2. Deneme 2 (`HF_HUB_OFFLINE=1` ile): aynı noktada yine asılı kaldı — sorun ortam
+   değişkeniyle çözülemedi.
+3. Kök neden bulundu ve `run_baseline.py` düzeltildi (yukarıda), doğrulandı.
+4. Düzeltmeyi test ederken yanlışlıkla `verify_confounds.py`'ın üzerine yazıldım (yukarıda) —
+   fark edilip orijinal commit'ten geri getirildi.
+5. Doğru script + düzeltilmiş `run_baseline.py` ile yeniden başlatıldı — 5. denemede de aynı
+   noktada (seed 5) donma tekrarlandı; bu kez `gc.collect()`/`torch.cuda.empty_cache()` seed'ler
+   arasına eklendi (`run_variants.run_seed_with_oom_retry`), RAM seed 2→4 arası sabit kaldı ama
+   seed 5 yine ~4 GB'lık ani bir sıçramayla dondu.
+6. **Kullanıcı talimatıyla izolasyon testi:** seed=5, önceki 4 seed OLMADAN taze bir süreçte
+   çalıştırıldı → **159.6 sn'de sorunsuz tamamlandı** (test_auroc=0.8024). Bu, sorunun seed'in
+   kendi verisinde/örneklemesinde DEĞİL, önceki seed'lerin süreçte bıraktığı (Python/CUDA
+   GC'sinin göremediği) birikimde olduğunu kanıtladı.
+7. **Kalıcı çözüm — her seed AYRI bir OS sürecinde:** `experiments/run_single_seed.py` (yeni)
+   tek bir seed'i çalıştırıp `RESULT_JSON:{...}` satırı basıyor; `verify_confounds.py`'nin
+   `run_configuration`'ı artık `run_seed_isolated()` ile her seed'i `subprocess.run(...,
+   timeout=1800)` üzerinden ayrı bir Python süreci olarak çağırıyor (zaman aşımı/başarısızlıkta
+   batch_size yarılanıp yeniden dener, `run_variants.py`'nin OOM-retry sözleşmesiyle aynı ruhta).
+   `build_fresh_data`/`add_shortcuts_to_data`/`rb.data` ataması artık ana süreçte DEĞİL, her
+   alt süreç kendi `data`'sını kuruyor (~15 sn ek yük/seed, kabul edilebilir).
+8. **İkinci hata — Windows kod sayfası uyumsuzluğu:** `subprocess.run(text=True)` varsayılan
+   olarak sistem yerel kod sayfasını (`cp1254`, Türkçe Windows) kullanıyor; alt sürecin UTF-8
+   çıktısı (emoji, tqdm ilerleme çubukları) `UnicodeDecodeError`'a yol açtı (bir arka plan
+   okuyucu iş parçacığında, sessizce — ana süreç görünürde devam ediyor gibiydi ama çıktı
+   kayboluyordu). `encoding="utf-8", errors="replace"` eklenerek düzeltildi.
+9. **Task 3.4 ve 3.5 ikisi de başarıyla tamamlandı (2026-09-01):** Alt süreç izolasyonu
+   çözümü her iki konfigürasyonda da (10 seed toplam) sorunsuz çalıştı, hiç donma olmadı.
+
+### Sonuçlar
+
+| Konf. | Test AUROC (ort±std) | Eğitim/seed | Not |
+|---|---|---|---|
+| V0_bs16 (Task 3.4) | 0.7994 ± 0.0187 | 144.5 sn | 5/5 seed izole süreçte, sorunsuz |
+| V5_fair_budget (Task 3.5) | 0.7983 ± 0.0246 | 180.1 sn | m=30.584, bs=16 — V1 ile birebir bütçe |
+
+- **Task 3.4 hükmü: `BATCH_SIZE_ACIKLIYOR`.** `V0@16` (0.7994), `V1`e (0.8034)
+  `V0@512`den (0.7853) **3.6× daha yakın** — V1'in Task 3.2'deki üstünlüğü shortcut
+  mekanizmasından değil, batch_size'dan (28× fazla gradyan güncellemesi) geliyormuş.
+  🚩 "V5 < V1 → DUR" hükmü GEÇERSİZ, eşik V1 yerine V0@16 alınmalı.
+- **Task 3.5 (adil karşılaştırma, m VE bs eşit):** `V5@30584 (0.7983±0.0246)` vs
+  `V1 (0.8034±0.0203)` → fark **-0.0050**, havuzlanmış std **0.0319** →
+  **istatistiksel olarak anlamlı DEĞİL**. H1 ❌ (ama anlamsız fark), H2 ✅ (yönsel,
+  V2'nin 0.7773'ünü geçiyor, anlamlılık testi yok).
+- **Mekanik sonuç: plan.md'nin karar tablosunun "V5 ≈ V1 ≈ V0 → GENİŞLET" satırı** —
+  "V5 < V1 → DUR" satırı DEĞİL. Task 3.2'nin ham (confound'lu) ölçümü yanlış satıra
+  düşürmüştü; adil ölçüm "filtreleme kötü" değil, **"5 seed/231 pozitif örnekle hiçbir
+  varyant istatistiksel olarak ayırt edilemiyor"** gösteriyor (R3/R11'in öngördüğü güç
+  sorunu gerçekleşti). `tasks/plan.md` (★ KARAR NOKTASI) ve `tasks/todo.md` bu sonuca
+  göre güncellendi. Nihai stratejik karar (TAM GAZ/PİVOT/GENİŞLET/DUR) kullanıcıya
+  bırakıldı — bu yalnızca tabloların mekanik uygulanışı.
+- Skor cache'i yazıldı (`results/_scores/scores_k3_hybrid_topm_*.npz`, 176 dk puanlama) —
+  Task 3.3'ün m-sweep'i artık saniyeler içinde farklı `m` değerlerini deneyebilir.
+
+### Değiştirilen / oluşturulan dosyalar
+
+- `experiments/run_baseline.py`: `evaluate_task` (HF Hub) → yerel `task.evaluate` (ağ
+  bağımlılığı kaldırıldı, doğrulandı: birebir aynı sonuç)
+- `experiments/run_single_seed.py` (yeni): tek seed'i ayrı süreçte çalıştırır
+- `experiments/verify_confounds.py`: seed döngüsü artık `run_seed_isolated()`
+  (subprocess-tabanlı) kullanıyor; `encoding="utf-8"` eklendi
+- `experiments/run_variants.py`: `run_seed_with_oom_retry`'ye `gc.collect()` eklendi
+  (yeterli olmadı ama zararsız, gelecekte `run_variants.py` da subprocess-tabanlı
+  hale getirilebilir — bkz. Açık kalan)
+- `results/confound_check.json`, `results/confound_check.md`: nihai sonuçlar
+
+### Açık kalan
+
+- `run_variants.py` (Task 3.2'nin kod tabanı) hâlâ in-process seed döngüsü kullanıyor —
+  Task 3.2 zaten 30/30 seed'de başarıyla tamamlandığı için dokunulmadı, ama Task 3.3'ün
+  m-sweep'i (birden fazla `m` × birden fazla seed) bu yolu kullanırsa aynı birikim riskini
+  taşıyabilir. Task 3.3'e başlamadan önce `run_seed_isolated` deseni oraya da taşınmalı.
+- Nihai stratejik karar (★ KARAR NOKTASI) kullanıcıdan bekleniyor.
