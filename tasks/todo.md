@@ -10,11 +10,13 @@
 
 ## Faz 0: Ortam ve Veri (1 gün)
 
-- [ ] **0.1** Hedef makinede ROCm + PyG kur, `rel-f1` indir *(yalnızca hedef makinede yapılabilir — henüz koşulmadı)*
-  - Wheel: [`Looong01/pyg-rocm-build`](https://github.com/Looong01/pyg-rocm-build) (torch 2.13 / ROCm 7.14)
-  - 🚩 **GPU sağlık kontrolü zorunlu:** `python experiments/device.py` çalıştır — `torch.cuda.is_available()` + `get_device_name()` + `rocm-smi` — sessiz CPU düşüşü en sinsi tuzak
-  - ⏱️ 3 saat limiti; `torch_sparse` takılırsa onsuz devam etmeyi dene
-  - `experiments/device.py` yazıldı (M2'de test edildi, MPS'de çalışıyor) — hedef makinede aynı script `cuda`/ROCm'i otomatik seçecek
+- [x] **0.1** Hedef makinede ROCm + PyG kur, `rel-f1` indir ✅ **TAMAMLANDI (hedef makine, 2026-08-30)**
+  - ⚠️ Wheel yolu değişti: hedef makine **Windows** çıktı (Linux değil) → `Looong01/pyg-rocm-build` uygulanamaz. Yerine native Windows ROCm 7.2.1 (`repo.radeon.com`, torch 2.9.1) kullanıldı — ayrıntı `results/env_setup.md`
+  - 🚩 **GPU sağlık kontrolü:** `python experiments/device.py` → `torch.cuda.is_available()=True`, `get_device_name()="AMD Radeon RX 9060 XT"`, GPU matmul CPU'dan **~420× hızlı** ✅ sessiz CPU düşüşü yok
+  - ⏱️ ~30 dk sürdü (3 saat limitinin çok altında); tek blocker Windows Long Path (admin onayıyla çözüldü)
+  - `rocm-smi` Windows'ta yok → yerine `Get-Counter '\GPU Engine(*)\Utilization Percentage'` doğrulandı, Task 1.1'de kullanılacak
+  - `requirements.txt` gerçek kurulu sürümlerle güncellendi (torch>=2.13 → 2.9.1+rocm7.2.1, ROCm wheel URL'leri not düşüldü)
+  - `experiments/setup.py` yazıldı (kurulum adımlarının belgesi)
 - [x] **0.2** Şema grafını doğrula — `drivers`'tan min-hop tablosu, **`circuits` 3-hop'ta mı?**, k=1..4 aday sayıları ✅ **TAMAMLANDI (M2, 2026-08-28)**
   - Sonuç: `circuits` tam 3-hop'ta; k=3'te aday sayısı 816'ya patlıyor (k=2: 37.6) → sinyal güçlü, **devam**
   - `experiments/schema_analysis.py` + `results/hop_distribution.md`
@@ -23,66 +25,112 @@
 
 ### ✅ Checkpoint A
 - [x] Veri yükleniyor, şema doğrulandı, 3-hop'ta gerçekten bilgi var
-- [ ] **İnsan onayı alındı** *(0.1 hedef makinede koşulmadan Checkpoint A tam kapanmaz)*
+- [ ] **İnsan onayı alındı**
 
 ---
 
 ## Faz 1: Baseline (1 gün)
 
-- [ ] **1.1** RelBench resmi GNN baseline — `driver-top3`, 5 seed, AUROC ort±std
-  - 🚩 Yayınlanmış skordan >0.05 saparsa **durup nedenini bul**
-  - Tek koşu süresini kaydet (sonraki fazların bütçesi)
+- [x] **1.1** RelBench resmi GNN baseline — `driver-top3`, 5 seed, AUROC ort±std ✅ **TAMAMLANDI (hedef makine, 2026-08-31)**
+  - Test AUROC: **0.7853 ± 0.0233** (5 seed: 1-5), tek koşu ~26 sn (GPU)
+  - 🚩→✅ **İlk karşılaştırma yanlış referansla yapılmıştı.** Canlı leaderboard'un tek-koşulu
+    (0.6801) ile +0.105 sapma görüldü, ±0.05 eşiğini aşıyordu. Kullanıcı isteğiyle araştırıldı:
+    leaderboard'un `driver-top3.csv`'si (726 satır) seed/config bilgisi olmayan **tek bir koşu**;
+    orijinal RelBench makalesi (Robinson et al. 2024) RDL/GNN'i **0.7554±0.0063** (çoklu-seed)
+    raporluyor, Wydmuch et al. 2024 bağımsız olarak teyit ediyor. **Doğru referansla sapma sadece
+    +0.030** — eşiğin içinde. Zamansal sızıntı yok, split sayıları plan.md §11 ile birebir
+    eşleşiyor, resmi model/eğitim kodu değiştirilmedi. Bu koşu sonraki fazlar için **kendi
+    referansımız (V0)** — artık literatürle de doğrulanmış. Ayrıntı: `results/baseline.json` →
+    `deviation_decision`.
+  - ⚠️ **Plandan sapma — resmi `NeighborLoader` çalışmadı:** `pyg-lib`/`torch-sparse` ikisi de
+    ROCm Windows torch derlemesiyle ABI uyumsuz (`c10::ValueError` linker/yükleme hatası, hem hazır
+    wheel hem kaynaktan derleme). Yerine saf PyTorch ile vektörize bir zaman-farkındalıklı komşu
+    örnekleyici yazıldı (`experiments/temporal_sampler.py`) — aynı semantik (disjoint alt-graf,
+    seed-bazlı zaman kesimi, tekdüze rastgele fanout), model/eğitim kodu resmi kaldı (D1 korundu).
+  - `experiments/run_baseline.py`, `experiments/model.py`, `experiments/text_embedder.py`,
+    `experiments/temporal_sampler.py` yazıldı; `results/baseline.json` üretildi
 
 ---
 
 ## Faz 2: ER Skorlama ⚠️ EN YÜKSEK RİSK (1.5 gün)
 
-- [ ] **2.1** KESİN effective resistance — sparse Cholesky/LU çözücü (`Lx=b`, `L⁺` hiç dense materyalize edilmez) — bellek <8 GB, <30 dk
-  - Doğrulama: ≤500 düğümlü alt-grafta naif hesapla **tam eşleşme** (rtol<1e-6, yaklaşıklık testi değil)
-  - ⚠️ **Plan B kararı en geç 3. gün:** çözücü çok yavaşsa disk-memmap blok hesabına (RAM yerine disk), o da yetmezse JL+kesinleştirme hibritine (top-K'yı kesinleştir) veya PPR proxy'sine geç
-- [ ] **2.2** Biharmonik mesafe + shortcut skoru `ΔR_tot = n·B_uv²/(1+R_uv)`
-  - Skor histogramı + en iyi 10 shortcut'ın manuel semantik incelemesi
+- [x] **2.1** KESİN effective resistance — sparse LU çözücü (`Lx=b`, `L⁺` hiç dense materyalize edilmez) ✅ **TAMAMLANDI (hedef makine, 2026-08-31)**
+  - Doğrulama: 500 düğümlü bağlı alt-grafta naif hesapla **tam eşleşme** (rtol<1e-6) — `tests/test_er.py`, 4/4 test geçti
+  - Tam graf (73.989 düğümlük en büyük bağlı bileşen, 74 izole düğüm dışlandı): faktörizasyon **0.41 sn**, bellek 0.25 GB, sorgu başına **2.07 ms**
+  - 🚩→✅ **Plan B tetiklendi, ucuz bir varyantla çözüldü:** SuperLU'nun varsayılan sıralaması hub düğümlerden (races/drivers/constructors) dolayı 460× fill-in üretti (317 sn faktörizasyon, 392 ms/sorgu — pratik değildi). Disk-memmap'e geçmeden `permc_spec="MMD_AT_PLUS_A"` denendi: fill-in 110× azaldı, 773× hızlanma. Plan C (JL) hiç gerekmedi.
+  - ✅ **Foster teoremi doğrulaması** (kullanıcı isteğiyle, "çok hızlı/az kaynak, emin misin?" sorusuna karşılık): 169.421 kenarın effective resistance toplamı, beklenen `n-1`'e makine hassasiyetinde (1.38×10⁻¹⁵ bağıl hata) eşleşti.
+  - `experiments/effective_resistance.py`, `tests/test_er.py`, `results/er_validation.md` yazıldı
+- [x] **2.2** Biharmonik mesafe + shortcut skoru `ΔR_tot = n·B_uv²/(1+R_uv)` ✅ **TAMAMLANDI (hedef makine, 2026-08-31)**
+  - 1107 aday (807 sürücü-merkezli BFS 2-4 hop + 300 rastgele), skorlar [243.7, 73580.6], hepsi pozitif/sonlu
+  - 🚩→✅ **Plandaki "hub'lara giden shortcut yüksek skorlansın" sağlık kontrolü YANLIŞTI, düzeltildi:** gerçek korelasyon negatif (-0.31) çıktı ama bu hata değil — ΔR_tot teorik olarak zaten iyi-bağlı hub'ları değil, çevresel/yapısal-uzak bölgeler arası köprüleri önceliklendiriyor (oversquashing mitigasyonunun amacı). En yüksek 10 skorun 7'si aynı az-yarışmış 1950'ler sürücüsü etrafında kümelendi — anlamlı. Doğru kontrol (skor vs. hop-mesafesi, +0.17) eklendi.
+  - `experiments/shortcut_scoring.py`, `results/shortcut_scores.md` yazıldı; `tests/test_er.py`'ye B_uv²/ΔR_tot testi eklendi
 
 ### ✅ Checkpoint B
-- [ ] ER (veya proxy) doğrulandı, skorlar anlamlı, baseline hazır
-- [ ] **İnsan onayı: ana deneye geç?**
+- [x] ER (ve şimdi skorlama) doğrulandı, skorlar anlamlı, baseline hazır
+- [x] **İnsan onayı: ana deneye (Faz 3) geç?** — onaylandı, 2026-08-31
 
 ---
 
 ## Faz 3: ANA DENEY (2 gün)
 
-- [ ] **3.1** Shortcut enjeksiyon fonksiyonu — k∈{2,3}, filtre∈{none, er_topm, semantic_topm, hybrid_topm}
-  - Kenarda **yol çokluğu + ilişki-tipi kompozisyonu** kodlanmalı
-  - **Semantik skor (D7):** kosinüs benzerliği + hedefle korelasyon, ikisi normalize edilip birleştirilir; ağırlık ayarı sonraya
-  - 🚨 **Sızıntı testi zorunlu:** korelasyon **yalnızca eğitim penceresinden** hesaplanmalı — val/test etiketi sızarsa tüm kazanç sahte
-  - Birim test: `k=2, filtre=none` ≡ Cheng & Luo Denklem 7
-- [ ] **3.2** Varyant matrisi — 6 varyant × 5 seed = 30 koşu
+- [x] **3.1** Shortcut enjeksiyon fonksiyonu — k∈{2,3}, filtre∈{none, er_topm, semantic_topm, hybrid_topm} ✅ **TAMAMLANDI (hedef makine, 2026-08-31)**
+  - Kenarda **yol çokluğu + ilişki-tipi kompozisyonu** metadata olarak kodlanıyor (§11.3 belgede yoktu, kullanıcıyla netleştirildi: GNN'e beslenmiyor, "ablasyon en son")
+  - **Semantik skor (D7):** kosinüs (untrained HeteroEncoder çıktısı) + tip-seviyesi train-korelasyonu, kullanıcıyla netleştirilen tanımla uygulandı
+  - 🚨 **Sızıntı testi geçti:** `test_no_leakage_correlation_uses_train_only` — korelasyon kodu yalnızca `get_table("train")` çağırıyor, val/test hiç yok
+  - Birim test: `k=2, filtre=none` ≡ Cheng & Luo Denklem 7 (arXiv:2606.08491, kaynak bulundu) — **tam eşleşme**, geçti
+  - 🚩 **Ölçek bulgusu:** k=2/none = 30.584 aday (V1), k=3/none = **3.867.463 aday** (V2) — R5 riski somutlaştı, Task 3.2'de dikkat gerekir
+  - `experiments/shortcut_injection.py`, `tests/test_injection.py` yazıldı (7/7 test geçiyor)
+- [x] **3.2** Varyant matrisi — 6 varyant × 5 seed = 30 koşu — **✅ TAMAMLANDI (gece, 2026-08-31→09-01, unattended, ~8.7 saat)**
 
-  | # | Varyant | k | Filtre | Amaç |
-  |---|---|---|---|---|
-  | V0 | Baseline | — | — | Referans |
-  | V1 | Cheng & Luo taklidi | 2 | none | **Rakip** |
-  | V2 | Naif derinleştirme | 3 | none | **H2 kontrolü** |
-  | V3 | ER-filtreli | 3 | er_topm | Topolojik katkı |
-  | V4 | Semantik-filtreli | 3 | semantic_topm | Semantik katkı |
-  | V5 | **Hibrit** | 3 | hybrid_topm | **Ana iddia** |
+  | # | Varyant | k | Filtre | Test AUROC (ort±std) | Amaç |
+  |---|---|---|---|---|---|
+  | V0 | Baseline | — | — | 0.7853 ± 0.0233 | Referans |
+  | V1 | Cheng & Luo taklidi | 2 | none | **0.8034 ± 0.0203** ⭐ en yüksek | **Rakip** |
+  | V2 | Naif derinleştirme | 3 | none | 0.7773 ± 0.0310 | **H2 kontrolü** |
+  | V3 | ER-filtreli | 3 | er_topm (m=250) | 0.7899 ± 0.0278 | Topolojik katkı |
+  | V4 | Semantik-filtreli | 3 | semantic_topm (m=250) | 0.7745 ± 0.0378 | Semantik katkı |
+  | V5 | **Hibrit** | 3 | hybrid_topm (m=250) | 0.7763 ± 0.0282 | **Ana iddia** |
 
-  - İstatistiksel kontrol: V5 vs V1 farkı std'lere göre anlamlı mı?
+  - İstatistiksel kontrol: V5 vs V1 farkı **-0.0271** (havuzlanmış std 0.0347) — **anlamlı değil**
+  - 🚩 **Sonuç plan.md'nin karar tablosunda "V5 < V1 → DUR" satırına düşüyor** — bkz. aşağıdaki
+    ★ KARAR NOKTASI
+  - 🚩 **V1 ve V2 varsayılan batch_size=512'de GPU OOM verdi** (shortcut'lar hub tiplerine
+    bağlanınca disjoint örnekleme patlıyor — V1: 3.04M düğüm/batch, V2: 918K düğüm/batch).
+    Ölçülüp düzeltildi: V1→bs=16, V2→bs=64. Kayıt için not: bu, D5'i ("her fazda tek değişken
+    değişir") ihlal ediyor — kullanıcı bunun sonucu etkilemediğini düşünüyor, sonuçlar bu
+    haliyle nihai kabul edildi (2026-09-01). Ayrıntı: `tasks/plan.md` Task 3.2 notu.
+  - 🚩 **ER/semantik filtreleme tüm 3.87M adayı puanladı (~150-195 dk/varyant, V3+V5)** —
+    D4'ün örnekleme kısayolu kullanıcı isteğiyle bilinçli olarak ATLANDI ("mutlak peak
+    noktasını bir kez görelim"). Vektörize etme denendi, işe yaramadı (dense RHS matrisi
+    daha yavaş çıktı).
+  - 🚩 **Arka plan görev mekanizması ~10 dk'da sessizce süreci öldürdü** — `Start-Process` ile
+    tamamen ayrık bir OS süreci olarak yeniden başlatılıp başarıyla tamamlandı.
+  - Hataya dayanıklılık: OOM'da otomatik batch_size yarılama + yeniden deneme (3x), varyant
+    başarısız olursa bir sonrakine geçme, her varyant sonrası ara-kayıt (`variants_partial.json`)
+    — hiçbiri tetiklenmedi, 30/30 koşu ilk denemede başarılı oldu
+  - `experiments/graph_with_shortcuts.py`, `experiments/run_variants.py` yazıldı;
+    `results/variants.json`, `results/variants_table.md` üretildi
 - [ ] **3.3** Ters-U eğrisi — `m ∈ {50,100,250,500,1000}`, V2 vs V5
   - Makalenin en güçlü figürü
+  - Not: ★ Karar Noktası'nın sonucuna bağlı olarak bu görev gerekmeyebilir (bkz. aşağı)
 
 ---
 
 ## ★ KARAR NOKTASI
 
-- [ ] Karar tablosunu uygula (plan.md §Karar Noktası) ve kararı yaz
+- [x] Karar tablosunu uygula (plan.md §Karar Noktası) — mekanik olarak uygulandı, **nihai
+      stratejik karar (dur/pivot/devam) insan onayı bekliyor**
 
 | Gözlem | Karar |
 |---|---|
 | V5 > V1 **ve** V5 > V2 | **TAM GAZ** → Faz 4 + makale |
 | V5 > V1 ama V5 ≈ V2 | **PİVOT** → katkıyı "değişken derinlik"e kur |
 | V5 ≈ V1 ≈ V0 | **GENİŞLET** → 2. görev/veri seti; orada da düzse DUR |
-| V5 < V1 | **DUR** → skorlama kriteri yanlış olabilir |
+| **→ V5 < V1** (ölçülen: 0.7763 < 0.8034) | **DUR** → skorlama kriteri yanlış olabilir |
+
+**Ek gözlem:** H2 kontrolü de sağlanmıyor — V5 (0.7763) ≈ V2 (0.7773), yani seçimin (ER+semantik
+filtreleme) filtresiz derinleştirmeye göre bir katkısı ölçülmedi. **Nihai karar kullanıcıya ait
+— bkz. sohbetteki not (batch_size confound'u, "kayıt için" düşülmüş, tartışılmadı).**
 
 ---
 
@@ -111,10 +159,10 @@
 
 | # | Hipotez | Durum |
 |---|---|---|
-| H1 | Seçilmiş k=3 shortcut'lar hem baseline'ı hem filtresiz k=2'yi geçer | ⬜ |
-| H2 | Kazanç k'dan değil **seçim**den gelir (V5 > V2) | ⬜ |
-| H3 | Filtreli versiyonda ters-U tepesi daha geç gelir | ⬜ |
-| H4 | Tek katman + flatten ≈ veya > k-katmanlı GNN | ⬜ |
+| H1 | Seçilmiş k=3 shortcut'lar hem baseline'ı hem filtresiz k=2'yi geçer | ❌ V5 (0.7763) hem V0'ı (0.7853) hem V1'i (0.8034) geçemedi |
+| H2 | Kazanç k'dan değil **seçim**den gelir (V5 > V2) | ❌ V5 (0.7763) ≈ V2 (0.7773), seçimin ölçülebilir katkısı yok |
+| H3 | Filtreli versiyonda ters-U tepesi daha geç gelir | ⬜ Task 3.3 koşulmadı (★ Karar Noktası'na bağlı) |
+| H4 | Tek katman + flatten ≈ veya > k-katmanlı GNN | ⬜ Faz 4 opsiyonel, Karar Noktası'na bağlı |
 
 ---
 

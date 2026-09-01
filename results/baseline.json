@@ -1,0 +1,75 @@
+{
+  "dataset": "rel-f1",
+  "task": "driver-top3",
+  "device": "cuda",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "epochs": 10,
+  "hyperparams": {
+    "lr": 0.005,
+    "batch_size": 512,
+    "channels": 128,
+    "aggr": "sum",
+    "num_layers": 2,
+    "num_neighbors": 128,
+    "gnn": "sage"
+  },
+  "runs": [
+    {
+      "seed": 1,
+      "best_val_auroc": 0.7542957481500062,
+      "test_auroc": 0.7795646948160535,
+      "train_seconds": 28.785786300002655
+    },
+    {
+      "seed": 2,
+      "best_val_auroc": 0.7922990091559012,
+      "test_auroc": 0.7586486204013378,
+      "train_seconds": 25.94865259999642
+    },
+    {
+      "seed": 3,
+      "best_val_auroc": 0.6649047678773001,
+      "test_auroc": 0.7718567098662208,
+      "train_seconds": 25.677101599998423
+    },
+    {
+      "seed": 4,
+      "best_val_auroc": 0.6672161401874183,
+      "test_auroc": 0.8274064590301005,
+      "train_seconds": 25.738091199993505
+    },
+    {
+      "seed": 5,
+      "best_val_auroc": 0.7213990073641396,
+      "test_auroc": 0.7888469377090302,
+      "train_seconds": 25.87229490000027
+    }
+  ],
+  "test_auroc_mean": 0.7852646843645485,
+  "test_auroc_std": 0.023278488923814133,
+  "published_gnn_auroc": 0.7554,
+  "published_gnn_auroc_std": 0.0063,
+  "published_source": "RelBench makalesi (Robinson et al. 2024, arXiv:2407.20060) Tablo — RDL/GNN, rel-f1/driver-top3, çoklu-seed ortalaması. Bağımsız olarak teyit edildi: Wydmuch et al. 2024 (arXiv:2411.11829) Tablo 1, aynı 75.54 değerini alıntılıyor.",
+  "published_source_note": "İLK ÖNCE canlı leaderboard'daki (github.com/snap-stanford/relbench/blob/main/leaderboard/leaderboard.json, 'GNN' girdisi) 0.6801 rakamıyla karşılaştırılmıştı — araştırma sonrası bunun TEK bir koşunun tahmin CSV'si olduğu (seed/config bilgisi yok, ensemble değil) doğrulandı; makale rakamı asıl otoriter referans olarak kullanılmalı.",
+  "deviation_from_published": 0.029864684364548496,
+  "mean_train_seconds_per_seed": 26.404385319998255,
+  "deviation_decision": {
+    "date": "2026-08-31",
+    "initial_finding": "İlk karşılaştırma canlı leaderboard'un 0.6801 rakamına göre yapılmıştı, sapma +0.105 ile plan.md'nin ±0.05 eşiğini aşıyordu.",
+    "checks_performed": [
+      "Zamansal sızıntı yok: her örneklenen düğüm.time <= kendi tohumunun seed_time'ı (otomatik doğrulama)",
+      "Split/etiket sayıları plan.md §11 ile birebir eşleşiyor (train: 231 pozitif / 1122 negatif / 1353 toplam)",
+      "Örnekleyicideki bir fanout-sınır hatası bulunup düzeltildi (bkz. temporal_sampler.py) — düzeltme sonucu değiştirmedi (0.7854→0.7853), yani sapmanın nedeni bu değildi",
+      "model.py/eğitim döngüsü resmi RelBench örneğiyle birebir aynı, değiştirilmedi",
+      "Kullanıcı isteğiyle araştırma yapıldı: leaderboard 'GNN' girdisinin indirilen tahmin CSV'si (726 satır, tek olasılık sütunu) tek bir koşunun çıktısı olduğunu doğruladı — seed sayısı/config bilgisi hiç yok",
+      "Orijinal RelBench makalesi (Robinson et al. 2024) driver-top3 için RDL'yi 75.54±0.63 olarak raporluyor (çoklu-seed); Wydmuch et al. 2024 aynı rakamı bağımsız olarak alıntılıyor — leaderboard'un 0.68'i bu ikisiyle uyuşmuyor, muhtemelen düşük uçta tek bir gürültülü koşu"
+    ],
+    "decision": "DOĞRU referansla (makale, 75.54±0.63) karşılaştırıldığında sapma yalnızca +0.030 — plan.md'nin ±0.05 kabul eşiğinin İÇİNDE. İlk 'kabul et ve belgele' kararı (leaderboard'un 0.68'ine göre) artık gereksiz temkinli görünüyor ama zaten doğru davranıştı (şüpheli sonucu araştırmadan kabul etmemek). Bu koşu sonraki tüm fazlar için kendi referansımız (V0) olarak kalıyor; artık literatürle de tutarlı olduğu teyit edildi."
+  }
+}

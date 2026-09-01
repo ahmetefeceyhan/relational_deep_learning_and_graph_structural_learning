@@ -1,0 +1,309 @@
+{
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "default_m": 250,
+  "results": [
+    {
+      "variant": "V0_baseline",
+      "k": null,
+      "filter": null,
+      "m": null,
+      "batch_size": 512,
+      "n_candidates_before_filter": 0,
+      "n_edges_added": 0,
+      "setup_seconds": 0.0,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.7542957481500062,
+          "test_auroc": 0.7795646948160535,
+          "train_seconds": 28.785786300002655
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.7922990091559012,
+          "test_auroc": 0.7586486204013378,
+          "train_seconds": 25.94865259999642
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.6649047678773001,
+          "test_auroc": 0.7718567098662208,
+          "train_seconds": 25.677101599998423
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.6672161401874183,
+          "test_auroc": 0.8274064590301005,
+          "train_seconds": 25.738091199993505
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.7213990073641396,
+          "test_auroc": 0.7888469377090302,
+          "train_seconds": 25.87229490000027
+        }
+      ],
+      "test_auroc_mean": 0.7852646843645485,
+      "test_auroc_std": 0.023278488923814133,
+      "mean_train_seconds_per_seed": 26.404385319998255
+    },
+    {
+      "variant": "V1_cheng_luo",
+      "k": 2,
+      "filter": "none",
+      "m": null,
+      "batch_size": 16,
+      "n_candidates_before_filter": 30584,
+      "n_edges_added": 30584,
+      "setup_seconds": 3.6414108999961172,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.7974592822203508,
+          "test_auroc": 0.8025906668060201,
+          "train_seconds": 596.4765082000013,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.7734855136084284,
+          "test_auroc": 0.7731827445652173,
+          "train_seconds": 597.0326157000018,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.7634695669312501,
+          "test_auroc": 0.8360550794314382,
+          "train_seconds": 590.5956580999991,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.7988031033308847,
+          "test_auroc": 0.7959539611204014,
+          "train_seconds": 589.3613062999939,
+          "actual_batch_size": 16
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.7803479600795543,
+          "test_auroc": 0.8090314067725751,
+          "train_seconds": 589.848021400001,
+          "actual_batch_size": 16
+        }
+      ],
+      "test_auroc_mean": 0.8033627717391305,
+      "test_auroc_std": 0.020333426009509478,
+      "mean_train_seconds_per_seed": 592.6628219399994
+    },
+    {
+      "variant": "V2_naive_k3",
+      "k": 3,
+      "filter": "none",
+      "m": null,
+      "batch_size": 64,
+      "n_candidates_before_filter": 3867463,
+      "n_edges_added": 3867463,
+      "setup_seconds": 37.502651700007846,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.6793642830266435,
+          "test_auroc": 0.7422593540969901,
+          "train_seconds": 841.115581399994,
+          "actual_batch_size": 64
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.6828940531436455,
+          "test_auroc": 0.7378239966555185,
+          "train_seconds": 825.6589253999991,
+          "actual_batch_size": 64
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.6632563473150455,
+          "test_auroc": 0.8064511914715717,
+          "train_seconds": 827.2831647999992,
+          "actual_batch_size": 64
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.6982136138037305,
+          "test_auroc": 0.8079078699832778,
+          "train_seconds": 824.2940823999961,
+          "actual_batch_size": 64
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.6825357008475031,
+          "test_auroc": 0.7920215823578596,
+          "train_seconds": 827.5422524000023,
+          "actual_batch_size": 64
+        }
+      ],
+      "test_auroc_mean": 0.7772927989130436,
+      "test_auroc_std": 0.03095015380355999,
+      "mean_train_seconds_per_seed": 829.1788012799982
+    },
+    {
+      "variant": "V3_er_filtered",
+      "k": 3,
+      "filter": "er_topm",
+      "m": 250,
+      "batch_size": 512,
+      "n_candidates_before_filter": 3867463,
+      "n_edges_added": 250,
+      "setup_seconds": 9753.904288399994,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.7207360556162763,
+          "test_auroc": 0.8245192307692307,
+          "train_seconds": 27.77497180001228,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.6862625647273835,
+          "test_auroc": 0.7412599289297658,
+          "train_seconds": 27.312268900001072,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.7538298901650211,
+          "test_auroc": 0.7884941994147157,
+          "train_seconds": 27.801823799993144,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.7285839709017936,
+          "test_auroc": 0.8068627194816053,
+          "train_seconds": 27.729913299990585,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.7818709573381591,
+          "test_auroc": 0.7883635556020067,
+          "train_seconds": 27.670354999994743,
+          "actual_batch_size": 512
+        }
+      ],
+      "test_auroc_mean": 0.7898999268394647,
+      "test_auroc_std": 0.027771994676757616,
+      "mean_train_seconds_per_seed": 27.657866559998364
+    },
+    {
+      "variant": "V4_semantic_filtered",
+      "k": 3,
+      "filter": "semantic_topm",
+      "m": 250,
+      "batch_size": 512,
+      "n_candidates_before_filter": 3867463,
+      "n_edges_added": 250,
+      "setup_seconds": 2477.3040196000075,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.771281646987153,
+          "test_auroc": 0.7895589464882944,
+          "train_seconds": 29.72059569999692,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.7096450520506711,
+          "test_auroc": 0.7696945547658863,
+          "train_seconds": 29.157186399999773,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.684488720861479,
+          "test_auroc": 0.8226575564381272,
+          "train_seconds": 29.354310399998212,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.7600114672734766,
+          "test_auroc": 0.7831900606187292,
+          "train_seconds": 29.553330499998992,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.6473813405959399,
+          "test_auroc": 0.7075407608695651,
+          "train_seconds": 29.169260399998166,
+          "actual_batch_size": 512
+        }
+      ],
+      "test_auroc_mean": 0.7745283758361204,
+      "test_auroc_std": 0.03775729664017371,
+      "mean_train_seconds_per_seed": 29.39093667999841
+    },
+    {
+      "variant": "V5_hybrid",
+      "k": 3,
+      "filter": "hybrid_topm",
+      "m": 250,
+      "batch_size": 512,
+      "n_candidates_before_filter": 3867463,
+      "n_edges_added": 250,
+      "setup_seconds": 11580.810771400007,
+      "runs": [
+        {
+          "seed": 1,
+          "best_val_auroc": 0.725591729229005,
+          "test_auroc": 0.7665460388795986,
+          "train_seconds": 29.20758059999207,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 2,
+          "best_val_auroc": 0.7839135654261704,
+          "test_auroc": 0.8085414924749165,
+          "train_seconds": 29.118781299999682,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 3,
+          "best_val_auroc": 0.7297844510938704,
+          "test_auroc": 0.7289467495819398,
+          "train_seconds": 29.07223530000192,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 4,
+          "best_val_auroc": 0.7604773252584616,
+          "test_auroc": 0.8006048808528429,
+          "train_seconds": 29.252897100013797,
+          "actual_batch_size": 512
+        },
+        {
+          "seed": 5,
+          "best_val_auroc": 0.7682356524699433,
+          "test_auroc": 0.7768211747491639,
+          "train_seconds": 29.31125840000459,
+          "actual_batch_size": 512
+        }
+      ],
+      "test_auroc_mean": 0.7762920673076923,
+      "test_auroc_std": 0.028170844720937747,
+      "mean_train_seconds_per_seed": 29.19255054000241
+    }
+  ],
+  "v5_vs_v1_diff": -0.02707070443143822,
+  "v5_vs_v1_pooled_std": 0.034742548921680785
+}

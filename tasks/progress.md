@@ -1,0 +1,500 @@
+# İlerleme Günlüğü
+
+> Kronolojik oturum kayıtları. Detaylı görev tanımları [`plan.md`](./plan.md), durum takibi [`todo.md`](./todo.md).
+
+---
+
+## 2026-08-30 — Task 0.1: Hedef makinede ROCm + PyG kurulumu
+
+**Durum:** ✅ Tamamlandı (hedef makine üzerinde, ilk kez koşuldu)
+
+### Yapılanlar
+
+1. **Donanım doğrulaması** — `wmic` ile CPU/GPU/OS bilgisi çekildi: gerçekten hedef makinedeyiz
+   (AMD Ryzen 5 2600X, AMD Radeon RX 9060 XT, sürücü 32.0.31041.1004). Ancak işletim sistemi
+   **Windows 11 Pro** çıktı — plan Linux varsaymıştı, WSL2 de kurulu değildi (`wsl --list` başarısız).
+
+2. **Plandaki kurulum yolu geçersizdi** — `Looong01/pyg-rocm-build` wheel'leri yalnızca Linux
+   için dağıtılıyor. Web araştırmasıyla (`WebSearch`/`WebFetch`) doğrulandı: ROCm 7.2.1 (Ocak 2026)
+   itibariyle gfx1200/gfx1201 (RX 9000 serisi) için **native Windows** desteği mevcut,
+   resmi wheel'ler `repo.radeon.com` üzerinden dağıtılıyor.
+
+3. **Kullanıcıya karar noktası soruldu** (`AskUserQuestion`) — 4 seçenek sunuldu: native ROCm
+   Windows / mevcut torch-directml / WSL2+Linux ROCm / şimdilik CPU. Kullanıcı **native ROCm
+   7.2.1 (Windows)** yolunu seçti.
+
+4. **İzole ortam kuruldu** — `.venv` (proje-lokal, `.gitignore`'da zaten bekleniyordu). Global
+   Python ortamında çelişkili eski kurulumlar tespit edildi (`torch 2.12.0+cpu`,
+   `torch-directml 0.2.5`, `torchaudio 2.6.0+cu118`) — bunlara dokunulmadı.
+
+5. **Blocker: Windows Long Path sınırı** — ROCm SDK wheel'lerinin iç dosya yolları
+   (`hipblaslt` içindeki `TensileLibrary_...gfx1200.co`) Windows'un 260 karakter sınırını aştı,
+   `pip install` `OSError` ile başarısız oldu. Kullanıcıdan onay alınarak (`AskUserQuestion`)
+   admin PowerShell ile `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled=1`
+   ayarı açıldı (elevated `Start-Process -Verb RunAs`, UAC onaylı). Sonrasında kurulum sorunsuz
+   tamamlandı.
+
+6. **Kurulan paketler (venv içinde):**
+   - `rocm-sdk-core/devel/libraries-custom 7.2.1`, `rocm 7.2.1` (~1.4 GB)
+   - `torch 2.9.1+rocm7.2.1`, `torchvision 0.24.1+rocm7.2.1`, `torchaudio 2.9.1+rocm7.2.1`
+   - `relbench 3.0.1`, `torch_geometric 2.8.0.post1`, `torch_frame 1.7.5`
+   - Eksik dolaylı bağımlılık tespit edildi ve eklendi: `tensorboard`
+     (`torch_frame.hooks.logger_hook` bunu import ediyor ama paket bağımlılığı olarak
+     listelenmemiş)
+
+7. **GPU sağlık kontrolü çalıştırıldı** (`experiments/device.py`, venv içinde):
+   - `torch.cuda.is_available()` → `True`
+   - `torch.cuda.get_device_name(0)` → `"AMD Radeon RX 9060 XT"`
+   - 4096×4096 matmul: CPU 8.61 s → GPU 0.021 s (**~420× hızlanma**) — sessiz CPU düşüşü
+     tuzağı (R2b) test edildi ve tetiklenmedi.
+
+8. **`rel-f1` indirildi** (`relbench.load_dataset("stanford-star/relbench-v1/rel-f1")`) —
+   9 tablonun tamamı yüklendi: `circuits, constructor_results, constructor_standings,
+   constructors, drivers, qualifying, races, results, standings`.
+
+9. **`rocm-smi` yerine Windows alternatifi doğrulandı** — Linux'a özgü `rocm-smi` Windows ROCm
+   SDK'sında yok. Yerine `Get-Counter '\GPU Engine(*)\Utilization Percentage'` PowerShell
+   komutunun çalıştığı doğrulandı; Task 1.1'de eğitim sırasında GPU kullanımını (>%0)
+   göstermek için kullanılacak.
+
+### Değiştirilen / oluşturulan dosyalar
+
+| Dosya | İşlem | Ne için |
+|---|---|---|
+| `requirements.txt` | güncellendi | `torch>=2.13` pin'i geçersizdi (PyPI'da bu ROCm wheel'i yok); gerçek kurulum yoluna dair yorum bloğu + eksik `tensorboard`/`torch_geometric`/`torch_frame` eklendi |
+| `tasks/todo.md` | güncellendi | Task 0.1 işaretlendi, Checkpoint A notu güncellendi |
+| `tasks/plan.md` | güncellendi | Task 0.1 kabul kriterleri işaretlendi, plandan sapma (Windows yolu) belgelendi |
+| `experiments/setup.py` | yeni | Kurulum adımlarının kod olarak kaydı (otomatik çalıştırılmak için değil — admin adımı bilinçli olarak elle bırakıldı) |
+| `results/env_setup.md` | yeni | Tam bulgular: donanım tablosu, sapma gerekçesi, kabul kriterleri sonuç tablosu, zamanlama |
+
+### Açık kalan
+
+- Task 0.1'in son doğrulama kriteri — "eğitim sırasında GPU kullanımı gözlendi (>%0)" —
+  henüz eğitim koşusu olmadığı için ertelendi, **Task 1.1**'de doğrulanacak.
+- **Checkpoint A** artık yalnızca insan onayına bağlı; onaylanırsa sıradaki adım
+  **Faz 1 / Task 1.1** (RelBench resmi GNN baseline, 5 seed).
+
+---
+
+## 2026-08-31 — Task 1.1: RelBench resmi GNN baseline (`driver-top3`, 5 seed)
+
+**Durum:** ✅ Tamamlandı (hedef makine), sapma incelendi ve kullanıcı onayıyla kabul edildi
+
+### Yapılanlar
+
+1. **Ön kontrol** (deney başlamadan önce disk/süre/bağımlılık listesi çıkarıldı) sırasında
+   **gerçek bir kurulum hatası bulundu**: `requirements.txt`'teki `torch_frame>=1.7.5`, PyPI'da
+   RelBench'in beklediği pakete değil, tamamen alakasız bir Çince eğitim framework'üne
+   (`darknli/Pytorch-Frame`, "torch-frame" adıyla yayınlanmış) karşılık geliyordu. Doğru paket adı
+   `pytorch-frame`. Düzeltildi: yanlış paket kaldırıldı, `pytorch-frame==0.3.0` kuruldu,
+   `requirements.txt` güncellendi.
+
+2. **Resmi örnek script'ler GitHub'dan çekildi** (`relbench` pip paketi `examples/` klasörünü
+   içermiyor): `gnn_entity.py`, `model.py`, `text_embedder.py` (snap-stanford/relbench). Text
+   embedder `sentence-transformers` + GloVe 6B-300d modeli gerektiriyor (~480 MB, tek seferlik
+   HuggingFace indirmesi) — kuruldu.
+
+3. **Blocker: `NeighborLoader` bu donanımda çalışmadı.** RelBench'in resmi
+   `torch_geometric.loader.NeighborLoader`'ı `pyg-lib` veya `torch-sparse` C++ uzantısı
+   gerektiriyor (pure-Python fallback yok). Hem PyG'nin resmi hazır CPU wheel'i hem MSVC+hipcc ile
+   `/std:c++17` bayrağıyla kaynaktan derleme aynı noktada tıkandı: ROCm 7.2.1 Windows torch
+   derlemesi `c10::ValueError::ValueError(SourceLocation,string)` sembolünü export etmiyor
+   (muhtemelen AMD'nin derleme sürecinde LTO ile inline edilip düşürülmüş — derleyici bayrağıyla
+   düzeltilemeyecek bir ABI uyumsuzluğu).
+
+4. **Kullanıcıya 3 seçenek sunuldu** (`AskUserQuestion`): WSL2+Linux ROCm kurulumu / tam-batch
+   eğitim (örnekleme yok) / özel Python örnekleyici. Kullanıcı **özel Python örnekleyici**'yi
+   seçti — model/eğitim/değerlendirme kodu resmi kalır (Karar D1 korunur), yalnızca örnekleme
+   adımı değişir.
+
+5. **`experiments/temporal_sampler.py` yazıldı** — NeighborLoader'ın semantiğini saf PyTorch ile
+   yeniden üretiyor: ayrık (disjoint) alt-graf, tohum-bazlı zaman kesimi (bir düğüm yalnızca
+   `time <= seed_time` ise görünür, tüm hoplarda tohumun kendi zamanı sabit kalır), tekdüze
+   rastgele fanout sınırlama.
+   - **İlk sürüm çok yavaştı:** düğüm-bazlı Python döngüsü (her frontier düğümü için ayrı
+     `torch.randperm`/dilimleme çağrısı) 74K'lık grafta 64 dakikada bile tamamlanmadı — CPU
+     çekişmesi yüzünden ikinci bir deneme de yanlışlıkla aynı soruna girdi, iki takılı süreç
+     `taskkill`/`.Kill()` ile zorla sonlandırıldı.
+   - **Vektörize edildi:** tüm frontier düğümlerinin adayları tek seferde (döngüsüz) toplanıp
+     grup-bazlı (composite sort) rastgele seçilecek şekilde yeniden yazıldı → 0.85 sn/epoch
+     (örnekleme), ~1000× hızlanma.
+   - **İkinci bir hata bulundu ve düzeltildi:** geçersiz (zaman kısıtını sağlamayan) adaylara
+     verilen sentinel anahtar (2.0) komşu grubun sınırına taşıyordu — bazı düğümler 128 fanout
+     sınırının üstüne (212-215'e kadar) çıkabiliyordu. Geçersiz adaylar artık sıralamadan ÖNCE
+     filtreleniyor. (Bu düzeltme nihai AUROC'u pratikte değiştirmedi — sapmanın kaynağı bu
+     değildi, ama gerçek bir sızıntı-benzeri risk olduğu için düzeltilmesi doğruydu.)
+   - `model.py`'nin (resmi kod) doğrudan eriştiği `batch.num_sampled_nodes_dict`/
+     `num_sampled_edges_dict` alanları eksikti (`KeyError`, ROCm bağlamında istisna sonrası süreç
+     kapanmıyordu) — trivial değerlerle dolduruldu (HeteroGraphSAGE bu değerleri hiç kullanmıyor).
+
+6. **`experiments/run_baseline.py` yazıldı ve çalıştırıldı** — resmi `gnn_entity.py`'nin
+   uyarlaması: `dataset=rel-f1, task=driver-top3`, 5 seed (1-5) döngüsü, `results/baseline.json`
+   çıktısı. **Sonuç: Test AUROC = 0.7853 ± 0.0233**, ortalama koşu süresi ~26 sn/seed (GPU).
+
+7. **Sapma kontrolü:** Yayınlanmış RelBench leaderboard "GNN" skoru (0.6801, rel-f1/driver-top3)
+   ile fark **+0.105** — plan.md'nin ±0.05 kabul eşiğini aşıyor. Üç kontrol yapıldı: (a) zamansal
+   sızıntı yok (otomatik doğrulama: her düğümün zamanı kendi tohumunun kesim noktasının altında),
+   (b) split/etiket sayıları plan.md §1 ile birebir eşleşiyor (train: 231 poz/1122 neg/1353
+   toplam — yanlış veri sürümü değil), (c) fanout-sınır düzeltmesi sonucu değiştirmedi. Kullanıcıya
+   3 seçenek sunuldu (kabul edip belgele / seed sayısını artır / resmi hiperparametreleri
+   araştır); **kabul edip belgele** seçildi. Bu koşu artık sonraki fazlar için **kendi
+   referansımız (V0)** — Faz 3 varyantları mutlak yayınlanmış skora değil bu baseline'a göre
+   kıyaslanacak.
+
+### Değiştirilen / oluşturulan dosyalar
+
+| Dosya | İşlem | Ne için |
+|---|---|---|
+| `requirements.txt` | güncellendi | `torch_frame`→`pytorch-frame` düzeltmesi (PyPI ad çakışması), `sentence-transformers` eklendi |
+| `experiments/model.py` | yeni | Resmi RelBench model kodu (birebir kopya, Karar D1) |
+| `experiments/text_embedder.py` | yeni | Resmi GloVe text embedder (birebir kopya) |
+| `experiments/temporal_sampler.py` | yeni | NeighborLoader'ın ROCm Windows'ta çalışmayan yerine geçen, saf PyTorch + vektörize zaman-farkındalıklı örnekleyici |
+| `experiments/run_baseline.py` | yeni | 5-seed baseline koşu scripti, `results/baseline.json` üretir |
+| `results/baseline.json` | yeni | 5 seed sonuçları + sapma kararı (`deviation_decision`) |
+| `tasks/plan.md`, `tasks/todo.md` | güncellendi | Task 1.1 işaretlendi, plandan sapma (özel örnekleyici) ve sapma kararı belgelendi |
+
+### Açık kalan
+
+- **Checkpoint B** (Faz 2 — ER skorlama altyapısı) insan onayına bağlı, sıradaki adım
+  **Task 2.1** (effective resistance, sparse çözücü).
+- `temporal_sampler.py` için ayrı bir birim test dosyası yok (RelBench'in C++ örnekleyicisiyle
+  bit-bit karşılaştırma yapılmadı) — doğrulama şu an yalnızca sızıntı kontrolü + fanout kontrolü +
+  makul AUROC aralığı ile sınırlı. Faz 3'te shortcut mekanizması bu sampler'ı yeniden kullanacaksa
+  gözden geçirilmeli.
+
+### Ek — sapma araştırması (aynı gün, kullanıcı isteğiyle)
+
+Kullanıcı, +0.105 sapmanın "normal mi, bir şey mi yanlış yapıldı" sorusunu sordu ve forum/literatür
+taraması istedi. Bulgular:
+
+1. **Canlı leaderboard'un "GNN" girdisinin (issue #380) ekli `gnn-classification.zip`'i indirilip
+   incelendi** — `rel-f1__driver-top3.csv` 726 satır, tek bir olasılık sütunu, seed/ensemble
+   bilgisi yok. Bu **tek bir koşunun** tahmin dosyası, çoklu-seed ortalaması değil.
+2. **Wydmuch et al. 2024** ("Tackling prediction tasks in relational databases with LLMs",
+   arXiv:2411.11829) Tablo 1'de RelBench'in RDL/GNN baseline'ını driver-top3 için **75.54** olarak
+   listeliyor (LightGBM: 73.93). Aynı makalenin Tablo 4'ü split boyutlarını **train=1353,
+   val=588, test=726** olarak veriyor — bizim koşumuzdaki rakamlarla birebir eşleşiyor.
+3. **Orijinal RelBench makalesi** (Robinson et al. 2024, arXiv:2407.20060, ar5iv üzerinden
+   okundu) RDL'yi driver-top3'te **75.54 ± 0.63** (çoklu-seed) olarak raporluyor — Wydmuch et
+   al.'ın alıntıladığı rakamla birebir aynı, ikinci bir bağımsız teyit.
+4. Web aramasında ayrıca rastlanan diğer bağımsız çalışmalar da driver-top3'te 0.78-0.90 aralığında
+   sayılar bildiriyor (ör. "GNN-from-scratch: 0.816", "rel-HNN-one-t: 0.8685") — hepsi
+   leaderboard'un 0.68'inden belirgin şekilde yüksek, bizim 0.7853'ümüzle aynı bölgede.
+
+**Sonuç:** Yanlış bir şey yapılmadı — kullanılan karşılaştırma referansı yanlıştı (tek-koşulu
+leaderboard rakamı). Doğru/otoriter referansla (makale) sapma +0.030'a düşüyor, plan.md'nin ±0.05
+eşiğinin içinde. `results/baseline.json`, `experiments/run_baseline.py`, `tasks/plan.md`,
+`tasks/todo.md` düzeltilmiş referans değeriyle güncellendi.
+
+---
+
+## 2026-08-31 (devam) — Task 2.1: Effective resistance, sparse LU çözücü
+
+**Durum:** ✅ Tamamlandı (hedef makine) — Faz 2'nin "EN YÜKSEK RİSK" işaretli görevi
+
+### Yapılanlar
+
+1. **`experiments/effective_resistance.py` yazıldı.** rel-f1'in 9 tablosu tek bir homojen
+   (tip-körü) yönsüz graf olarak birleştirildi (74.063 düğüm — GNN'in kullandığı topolojiyle
+   aynı). `R_uv` hesabı için plan.md D3'ün `L+εI` regularizasyonu yerine **"grounded Laplacian"
+   indirgemesi** kullanıldı — bir referans düğümün satır/sütunu atılınca kalan matris (bağlı
+   grafta) tekil olmayan simetrik pozitif tanımlıdır, epsilon'a hiç gerek kalmıyor. Bu, D3'ün
+   "yaklaşıklaştırma yok" şartını epsilon'suz, tam anlamıyla karşılıyor (matematiksel olarak
+   `bᵀL⁺b` ile birebir eşdeğer).
+
+2. **Birim test yazıldı** (`tests/test_er.py`, pytest kuruldu) — 500 düğümlük BFS ile toplanmış
+   bağlı bir alt-grafta sparse çözücü ile naif referans karşılaştırıldı.
+   - **İlk denemede naif referans (`np.linalg.pinv`, SVD-tabanlı) başarısız oldu** — sparse çözücü
+     temiz tam sayı sonuçlar (ağaç-mesafesi gibi) verirken SVD ~1e-3 mertebesinde sapıyordu. Kök
+     neden araştırıldı: ağaç-benzeri alt-graf yapısı yüksek koşul sayısına yol açıyor, SVD-pinv
+     float64'te bile bunu tolere edemiyor — **sparse çözücü doğruydu, SVD referansı hatalıydı.**
+     Referans, aynı matematiksel indirgemeyi yoğun `numpy.linalg.solve` ile hesaplayacak şekilde
+     düzeltildi (SVD'nin sayısal kırılganlığından bağımsız, hâlâ sparse koddan tamamen ayrı bir
+     doğrulama). Sonrasında **4/4 test rtol<1e-6 ile geçti.**
+
+3. **Tam grafda ilk koşu "Factor is exactly singular" hatası verdi.** Araştırıldı: graf tek bir
+   bağlı bileşen değil — **75 bileşen**, 73.989 düğümlük bir dev bileşen + **74 izole (derece-0)
+   düğüm** (51 sürücü, 12 takım, 11 pist — bu veri setinde hiçbir yarış/sonuç kaydına
+   bağlanmamış satırlar, örn. hiç yarışmamış kayıtlı sürücüler). Çözüm: ER hesabı en büyük bağlı
+   bileşene kısıtlandı (`largest_connected_component` fonksiyonu eklendi) — izole düğümler zaten
+   GNN'in hiçbir k-hop ego-grafında görünmüyor, shortcut adayı olamazlar.
+
+4. **🚩 Plan B tetiklendi (plan.md'nin önceden öngördüğü risk):** düzeltme sonrası tam graf koşusu
+   başarılı oldu ama **feci fill-in** ortaya çıktı — SuperLU'nun varsayılan COLAMD sıralamasıyla
+   `L_g.nnz`=412.802 iken LU çarpanları `nnz`≈**95 milyon** (460× fill-in, races/drivers/
+   constructors gibi çok-yüksek-dereceli hub düğümlerden kaynaklanıyor). Sonuç: faktörizasyon
+   317 sn (kabul kriterinin — 30 dk — içinde ama sınırda), **sorgu başına 392 ms** (Task 2.2'de
+   binlerce aday skorlanacağı için pratikte kullanılamaz).
+   - **Disk-memmap'e (Plan B) geçmeden önce ucuz bir alternatif denendi:** `splu`'nun
+     `permc_spec` parametresi `"MMD_AT_PLUS_A"`'ya değiştirildi. Sonuç: fill nnz 860.698'e
+     düştü (~110× azalma), faktörizasyon **0.41 sn** (773× hızlanma), sorgu başına **2.07 ms**
+     (187× hızlanma) — R_uv sonuçları birebir aynı kaldı (yalnızca performans düzeldi, doğruluk
+     etkilenmedi). Disk-memmap'e veya Plan C'ye (Johnson-Lindenstrauss) hiç gerek kalmadı.
+
+5. **`results/er_validation.md` üretildi** — tam bulgular: bağlı bileşen analizi, doğruluk testi
+   sonucu, zamanlama/bellek profili, fill-in düzeltmesinin öncesi/sonrası karşılaştırması.
+
+### Değiştirilen / oluşturulan dosyalar
+
+| Dosya | İşlem | Ne için |
+|---|---|---|
+| `experiments/effective_resistance.py` | yeni | Homojen graf inşası, grounded-Laplacian ER çözücüsü, en-büyük-bileşen kısıtlaması |
+| `tests/test_er.py` | yeni | Sparse vs naif doğruluk testi (rtol<1e-6) + sağlık kontrolleri |
+| `results/er_validation.md` | yeni | Doğruluk + zamanlama + bellek raporu, fill-in düzeltmesi notu |
+| `requirements.txt` | güncellendi | `pytest`, `psutil` eklendi |
+| `tasks/plan.md`, `tasks/todo.md` | güncellendi | Task 2.1 işaretlendi, Plan B tetiklenmesi ve çözümü belgelendi |
+
+### Ek — Foster teoremi doğrulaması (aynı gün, kullanıcı isteğiyle)
+
+Kullanıcı, faktörizasyonun bu kadar hızlı (0.41 sn) ve az kaynakla (0.25 GB) sonuçlanmasına
+haklı olarak şüpheyle yaklaştı — "hani O(n³) süre, emin misin doğru yaptığımıza?" Yanıt olarak
+kod tabanından tamamen bağımsız, kesin bir matematiksel kimlik test edildi: **Foster'ın Teoremi**
+— bağlı bir grafta tüm kenarların effective resistance toplamı tam olarak `n-1`'e eşittir.
+
+En büyük bağlı bileşendeki **169.421 kenarın tamamı** için `R_uv` hesaplanıp toplandı (~349 sn,
+~2ms/sorgu ile tutarlı):
+- Beklenen: `n-1` = 73.988
+- Hesaplanan: **73.988,000000**
+- Bağıl hata: **1.38 × 10⁻¹⁵** (float64 makine hassasiyeti seviyesinde)
+
+Bu, sparse çözücüde Laplacian kurulumu/indeksleme/işaret hatası olsaydı kesinlikle tutmayacak bir
+sonuç — hızın "az kaynak kullanıldığı" için şüpheli olmadığını, seyrek graf + doğru sıralama
+stratejisinin beklenen sonucu olduğunu kanıtlıyor. `results/er_validation.md`'ye eklendi.
+
+### Açık kalan (Task 2.1)
+
+- `EffectiveResistanceSolver`'ın `ground=0` sabit seçimi test edildi ama başka ground düğümleriyle
+  fill-in davranışının değişip değişmediği kontrol edilmedi (muhtemelen önemsiz, çünkü fill-in
+  `permc_spec`'e bağlı, ground seçimine değil — ama doğrulanmadı).
+
+---
+
+## 2026-08-31 (devam) — Task 2.2: Biharmonik mesafe + shortcut skoru
+
+**Durum:** ✅ Tamamlandı (hedef makine)
+
+### Yapılanlar
+
+1. **Formülün tam tanımı araştırıldı.** plan.md yalnızca `ΔR_tot = n·B_uv²/(1+R_uv)` yazıyordu,
+   `B_uv` (biharmonik mesafe) tanımını açık vermiyordu — kaynak makale (Black et al. ICML 2023,
+   arXiv:2302.06835, ar5iv üzerinden okundu) doğrulandı: `B_uv² = (e_u-e_v)ᵀ(L⁺)²(e_u-e_v)`,
+   Theorem 4.1 plan.md'nin yazdığıyla birebir eşleşti.
+
+2. **`EffectiveResistanceSolver` genişletildi** (`resistance_and_biharmonic_sq`, `shortcut_score`)
+   — `B_uv²`, Task 2.1'in `R_uv` için zaten çözdüğü AYNI grounded-Laplacian sisteminden (`x`
+   vektöründen) ek maliyetsiz hesaplanıyor. Kapalı-form düzeltmesi türetildi ve doğrulandı:
+   `B_uv² = ||x||² - (Σx)²/n` (grounded çözüm ile "gerçek" sıfır-toplamlı pseudoinverse çözümü
+   arasındaki sabit kaymayı telafi eder).
+
+3. **Birim test eklendi** (`tests/test_er.py::test_biharmonic_matches_naive_exact`) — bağımsız
+   yoğun referansla (`naive_dense_resistance_and_biharmonic`) rtol<1e-6 karşılaştırma, geçti.
+
+4. **`experiments/shortcut_scoring.py` yazıldı** — 1107 aday çift (807 sürücü-merkezli BFS 2-4 hop
+   + 300 rastgele) skorlandı. Sonuç: skorlar [243.7, 73580.6], hepsi pozitif/sonlu.
+
+5. **🚩→✅ Planın "sağlık kontrolü" ifadesi test edilince yanlış çıktı — araştırıldı, düzeltildi.**
+   plan.md'nin "hub düğümlere giden shortcut'lar yüksek skor alıyor mu?" beklentisi test edildi:
+   gerçek korelasyon **negatif** (-0.31, skor vs. `max(derece(u),derece(v))`). İlk bakışta hata
+   gibi göründü. En yüksek skorlu 10 adayı inceleyince (7'si `drivers#783 "Georges Grignard"` —
+   1950'lerin az yarışmış bir sürücüsü — etrafında, diğer çevresel/tarihi sürücülerle; biri
+   `Ted Whiteaway`↔`Arzani-Volpini` gibi az tanınan bir takım) neden anlaşıldı: **ΔR_tot teorik
+   olarak zaten iyi-bağlı hub'ları güçlendirmeyi değil, R_uv/B_uv'nin büyük olduğu çevresel/
+   yapısal-uzak bölgeler arası köprüleri önceliklendiriyor** — Black et al.'ın formülasyonunun
+   asıl amacı ("oversquashing", mesaj-geçişinin zayıf ulaştığı uzak düğümler arası bağlantı
+   kurmak) bu. Hub'lar zaten herkese yakın (küçük R_uv/B_uv), yeni kenar toplam direnci pek
+   düşürmez. Doğru sağlık kontrolü olarak **skor vs. hop-mesafesi** korelasyonu eklendi
+   (sürücü-merkezli adaylarda +0.17, beklenen pozitif yön). Bu bulgu, tezin kendi mekanizmasıyla
+   (k=3 shortcut'ların "kör nokta" — çevresel/uzak — bölgeleri hedeflemesi) doğrudan örtüşüyor.
+
+### Değiştirilen / oluşturulan dosyalar
+
+| Dosya | İşlem | Ne için |
+|---|---|---|
+| `experiments/effective_resistance.py` | güncellendi | `resistance_and_biharmonic_sq`, `shortcut_score`, `naive_dense_resistance_and_biharmonic` eklendi |
+| `experiments/shortcut_scoring.py` | yeni | Aday üretimi (sürücü-merkezli BFS + rastgele), skorlama, histogram, top-10, sağlık kontrolü |
+| `tests/test_er.py` | güncellendi | B_uv²/ΔR_tot doğruluk testi eklendi (5/5 test geçiyor) |
+| `results/shortcut_scores.md` | yeni | Skor dağılımı, histogram, top-10 semantik inceleme, düzeltilmiş sağlık kontrolü |
+| `tasks/plan.md`, `tasks/todo.md` | güncellendi | Task 2.2 işaretlendi, hub-korelasyon bulgusu belgelendi |
+
+### Açık kalan (Task 2.2)
+
+- Skor-hop korelasyonu (+0.17) pozitif ama zayıf — muhtemelen farklı çapa (anchor) sürücülerin çok
+  farklı ölçeklerde skorlar üretmesinden (cross-anchor gürültü) kaynaklanıyor; anchor-başına
+  korelasyon hesaplanıp ortalanırsa daha temiz bir sinyal çıkabilir — Faz 3'te ihtiyaç olursa
+  gözden geçirilebilir, şu an Task 2.2'nin kabul kriterleri için yeterli kanıt var (semantik
+  inceleme + doğru yönlü korelasyon).
+
+---
+
+## 2026-08-31 (devam) — Task 3.1: Shortcut enjeksiyon mekanizması
+
+**Durum:** ✅ Tamamlandı (hedef makine) — Faz 3 / ANA DENEY başladı
+
+### Yapılanlar
+
+1. **İki gerçek belirsizlik netleştirildi (kullanıcıyla, `AskUserQuestion`):**
+   - Plan.md'nin atfettiği **`§11.3` bölümü belgede hiç yoktu** (belge yalnızca §0-9). "Eklenen
+     kenarda yol çokluğu + ilişki-tipi kompozisyonu kodlanıyor" kriteri için 3 seçenek sunuldu.
+     Kullanıcı notu: "ablasyon olarak test ederiz en son" → metadata olarak kaydedilir/loglanır,
+     GNN'e (model.py) beslenmez (D1 korunur), ileride ablasyon için hazır.
+   - **D7'nin korelasyon bileşeni** matematiksel olarak açık değildi. Önerilen tanım (tip-seviyesi
+     Pearson korelasyonu + v'nin z-skorlu değeriyle ağırlıklandırma) kullanıcı tarafından onaylandı.
+
+2. **"Cheng & Luo" kaynağı bulundu** (plan.md'de tam atıf yoktu) — Yao Cheng & Siqiang Luo,
+   "What Makes a Desired Graph for Relational Deep Learning?" (2026, arXiv:2606.08491), Eq.7:
+   `E_2hop = {(u_a,u_p) | ∃u_b: (u_a,u_b)∈E_r1 ∧ (u_b,u_p)∈E_r2}`. Bu formül birebir uygulandı.
+
+3. **`experiments/shortcut_injection.py` yazıldı:**
+   - `find_k_hop_candidates`: k∈{2,3} için ilişki-tipinden bağımsız k-hop aday üretimi (yol
+     çokluğu + ilişki-tipi dizisi metadata'sıyla)
+   - `er_topm`: Task 2.1/2.2'nin `ΔR_tot` skorunu yeniden kullanıyor
+   - `semantic_topm`: kosinüs (untrained `HeteroEncoder` çıktısı, tüm node type'lar için ortak
+     boyutlu) + tip-seviyesi train-korelasyonu
+   - `hybrid_topm`: ikisinin eşit ağırlıklı birleşimi
+
+4. **`tests/test_injection.py` yazıldı, 7/7 test geçti:**
+   - `test_k2_none_matches_cheng_luo_eq7` — Eq.7'nin doğrudan (kütüphanesiz) uygulanışıyla
+     **tam eşleşme** (30 rastgele anchor üzerinde)
+   - `test_er_topm_adds_exactly_m_edges` — tam olarak m=100 kenar
+   - `test_no_leakage_correlation_uses_train_only` — kod incelemesi (yalnızca `get_table("train")`
+     çağrılıyor, `"val"`/`"test"` string'i hiç geçmiyor) + determinizm kontrolü
+   - Diğerleri: öz-döngü yok, yol çokluğu/ilişki-tipi doğru kodlanıyor, semantic/hybrid uçtan uca
+
+5. **🚩 Ölçek bulgusu (gerçek deney ölçeğinde, 857 sürücü anchor):**
+   - `k=2, filtre=none` (V1, Cheng&Luo): **30.584 aday**, 0.1 sn — makul
+   - `k=3, filtre=none` (V2, naif derinleştirme): **3.867.463 aday**, 17.8 sn — orijinal grafın
+     (~340K kenar) 11 katı. Task 0.2'nin "816 ortalama aday/sürücü" tahminiyle mertebe olarak
+     tutarlı, plan.md'nin R5 riskinin somut kanıtı. Task 3.2'de V2'nin bu haliyle mi eğitileceği
+     yoksa örneklenip mi kullanılacağı ayrıca değerlendirilmeli.
+
+### Değiştirilen / oluşturulan dosyalar
+
+| Dosya | İşlem | Ne için |
+|---|---|---|
+| `experiments/shortcut_injection.py` | yeni | k-hop aday üretimi, 4 filtre stratejisi, `inject_shortcuts` ana fonksiyonu |
+| `tests/test_injection.py` | yeni | 7 birim test (Cheng&Luo eşdeğerliği, top-m, sızıntı, vb.) |
+| `tasks/plan.md`, `tasks/todo.md` | güncellendi | Task 3.1 işaretlendi, iki netleştirme + ölçek bulgusu belgelendi |
+
+### Açık kalan
+
+- (Task 3.2'de çözüldü/devam ediyor — bkz. aşağıdaki oturum kaydı)
+
+---
+
+## 2026-08-31 gecesi → 2026-09-01 — Task 3.2: Varyant matrisi (V0-V5), gece boyu unattended koşu
+
+**Durum:** ✅ TAMAMLANDI — 30/30 koşu başarılı, ~8.7 saat, hiçbir hata-kurtarma mekanizması
+tetiklenmedi (30 koşu da ilk denemede geçti). **★ Karar Noktası'nın nihai stratejik kararı
+(dur/pivot/devam) insan onayına bırakıldı — bu oturumda henüz verilmedi.**
+
+### Yapılanlar
+
+1. **Kullanıcı sorusu:** "3.87M adayın tamamını kullanarak uzun süreli bir koşu yapacağız,
+   darboğaz var mı, şu an olduğu gibi çalışmasını istiyoruz (optimizasyon sonraya)." Tahmin
+   yerine gerçek smoke test yapıldı — doğru karar oldu, çünkü **iki ayrı ciddi engel bulundu:**
+
+2. **🚩 Engel 1 — V1 VE V2 GPU OOM verdi (varsayılan batch_size=512'de).** Kök neden: shortcut
+   kenarları `races`/`constructors` gibi zaten yüksek-dereceli hub tiplerine bağlanınca,
+   disjoint örnekleme (Task 1.1'in tasarımı — her tohum sürücü kendi ayrık alt-grafını alır)
+   her tohumun o hub'ın TÜM native komşuluğunu bağımsız olarak yeniden keşfetmesine yol açıyor.
+   Gerçek ölçüm: **V1 (yalnızca 30.584 kenar, k=2) → 3.041.600 düğüm/batch**, V2 (3.87M kenar,
+   k=3) → 918.267 düğüm/batch. V1'in DAHA AZ kenarla DAHA BÜYÜK patlaması önemli bir ders:
+   patlama kenar SAYISINA değil, hangi TİPLERE bağlandığına bağlı (races/constructors gibi
+   zaten-hub olan tiplere shortcut, results/standings gibi daha "yaprak" tiplere shortcuttan
+   çok daha tehlikeli). Kullanıcı onayıyla çözüldü: batch_size küçültme (V1→16 [2.88 GB],
+   V2→64 [4.34 GB], ikisi de ölçülüp doğrulandı).
+
+3. **🚩 Engel 2 — ER/semantik filtreleme (top-m seçmeden önce) TÜM adayları puanlıyordu.**
+   3.87M aday × ~2.3 ms/sorgu ≈ **150 dakika, V3 ve V5'in her biri için ayrı ayrı** (~5 saat
+   toplam). Vektörize etmeye çalışıldı — SuperLU'nun `.solve()`'una dense çok-RHS matrisi
+   verildi (73988×5000, 2.96 GB) — bu İŞE YARAMADI, 7.2 ms/sorguya çıkardı (2.3ms'den YAVAŞ) —
+   dense RHS'nin bellek bant genişliği maliyeti, batching'in kazanmaya çalıştığı Python
+   overhead'inden fazla çıktı. Kullanıcıya net rakamlarla durum anlatıldı: ~6.5 saat toplam
+   tahmini süre, plan.md'nin D4 kararının (şema-seviyesi/örneklenmiş tarama) tam bu senaryo
+   için var olduğu hatırlatıldı, örnekleme önerisi sunuldu.
+
+4. **Kullanıcı kararı: TAM/örneklemesiz taramaya devam — bilinçli olarak D4'ün kısayolunu
+   atlıyoruz.** Gerekçe (kullanıcının kendi ifadesiyle): "günün sonunda optimizasyon ile
+   hedeflediğimiz mutlak peak noktasını bir kez görelim yeter, bu sayede optimizasyonumuzu
+   daha nokta atışı yapabiliriz." Yani şu anki koşu bir REFERANS/ÜST SINIR ölçümü — sonraki
+   turlarda örneklemeli hızlandırma (D4'e dönüş) bu referansa göre kalibre edilecek. Ayrıca:
+   zaman sınırı yok, hata çıkarsa onay beklemeden plana sadık kalarak çözülmesi, ve **hiçbir
+   `rm` komutu çalıştırılmaması** talimatı verildi.
+
+5. **`experiments/graph_with_shortcuts.py` yazıldı** — Task 3.1'in `ShortcutEdge` listesini
+   resmi `HeteroData`'ya (`run_baseline.py`'nin `data`'sı) enjekte ediyor, `f2p_`/`rev_f2p_`
+   kuralıyla tutarlı yeni edge_type'lar ekleyerek. `model.py`'ye hiç dokunmuyor — HeteroGraphSAGE
+   `data.edge_types`'ı dinamik okuyor (D1 korunuyor).
+
+6. **`experiments/run_variants.py` hataya-dayanıklı hale getirildi** (unattended gece koşusu
+   için, kullanıcı onayıyla): OOM'da otomatik `batch_size` yarılama + yeniden deneme (3x); bir
+   varyant tamamen başarısız olursa hata loglanıp bir sonraki varyanta geçilir (tüm koşu
+   durmaz); her varyant sonrası `results/variants_partial.json`'a anında ara-kayıt (script
+   kesilirse sonuçlar kaybolmaz); hiçbir dosya silinmiyor.
+
+7. **Koşu ilk denemede başlatıldı** (`run_in_background`) ve **~10 dakika sonra sessizce
+   öldürüldü** — `status: killed`. Kök neden: Bash tool'un arka plan mekanizması, "arka planda"
+   çalışmasına rağmen `timeout` parametresine (600.000 ms = 10 dk) tabiymiş; dokümantasyon
+   "10 dakikaya kadar" diyordu ama bunun arka plan görevleri için de geçerli bir ÜST SINIR
+   olduğu bu olayla öğrenildi. **Düzeltme:** İşlem, `PowerShell Start-Process` ile tamamen
+   ayrık (detached) bir Windows süreci olarak (`-RedirectStandardOutput`/`-RedirectStandardError`
+   ile log dosyalarına yönlendirilerek) yeniden başlatıldı — bu, herhangi bir tool oturumu/
+   timeout'undan tamamen bağımsız, gerçekten "unattended" bir çalışma sağladı. Bu sefer sorunsuz
+   tamamlandı.
+
+8. **8.7 saat sonra (2026-09-01 sabahı) tüm 30 koşu tamamlandı.** Sonuçlar (`results/
+   variants_table.md`):
+
+   | # | Varyant | k | Filtre | Test AUROC (ort±std) | Eğitim/seed |
+   |---|---|---|---|---|---|
+   | V0 | Baseline | — | — | 0.7853 ± 0.0233 | 26.4 sn |
+   | V1 | Cheng & Luo taklidi | 2 | none | **0.8034 ± 0.0203** ⭐ en yüksek | 592.7 sn |
+   | V2 | Naif derinleştirme | 3 | none | 0.7773 ± 0.0310 | 829.2 sn |
+   | V3 | ER-filtreli | 3 | er_topm (m=250) | 0.7899 ± 0.0278 | 27.7 sn |
+   | V4 | Semantik-filtreli | 3 | semantic_topm (m=250) | 0.7745 ± 0.0378 | 29.4 sn |
+   | V5 | **Hibrit** | 3 | hybrid_topm (m=250) | 0.7763 ± 0.0282 | 29.2 sn |
+
+   Setup süreleri (ER/semantik puanlama, tek seferlik) ölçülen tahminlerle mertebe olarak
+   tutarlı çıktı: V3 setup=9753.9 sn (~163 dk), V4 setup=2477.3 sn (~41 dk, semantik daha
+   ucuz), V5 setup=11580.8 sn (~193 dk, ER+semantik ikisi birden).
+
+9. **★ Karar Noktası — plan.md'nin kendi karar tablosu mekanik olarak uygulandı:**
+   `V5 (0.7763) < V1 (0.8034)` → tablonun **"DUR ve yeniden düşün — skorlama kriteri yanlış
+   olabilir"** satırına düşüyor. V5 vs V1 farkı (-0.0271) havuzlanmış std'nin (0.0347) altında,
+   yani istatistiksel olarak anlamlı değil. Ek olarak **H2 de sağlanmıyor**: V5 (0.7763) ≈ V2
+   (0.7773) — seçimin (ER+semantik filtreleme), filtresiz derinleştirmeye göre ölçülebilir bir
+   katkısı yok. H1 de sağlanmıyor: V5 ne V0'ı ne V1'i geçebiliyor.
+
+10. **Metodolojik bir confound tespit edilip kullanıcıya bildirildi, kullanıcı kabul etti.**
+    V1 (bs=16, epoch başına 85 batch) ve V2 (bs=64, 22 batch), OOM krizleri yüzünden V0/V3/
+    V4/V5'in kullandığı bs=512'den (epoch başına ~3 batch) çok farklı bir rejimde eğitildi —
+    bu, D5'in ("her fazda tek değişken değişir") ihlali ve V1'in görünen üstünlüğünün shortcut
+    mekanizmasından değil, basitçe çok daha fazla gradyan güncellemesinden kaynaklanabileceği
+    anlamına gelebilir. **Kullanıcı bu etkiyi olası görmüyor** ve sonuçları bu haliyle nihai
+    kabul etti (2026-09-01) — tartışılmadı, tek seferlik bir uyarı olarak kayıtlara (plan.md,
+    todo.md) düşüldü.
+
+### Değiştirilen / oluşturulan dosyalar
+
+| Dosya | İşlem | Ne için |
+|---|---|---|
+| `experiments/graph_with_shortcuts.py` | yeni | ShortcutEdge listesini resmi HeteroData'ya enjekte eder |
+| `experiments/run_variants.py` | güncellendi | Hataya dayanıklı hale getirildi (OOM retry, partial save, varyant-atlama) |
+| `results/variants.json`, `results/variants_table.md`, `results/variants_partial.json` | yeni | Task 3.2'nin nihai çıktıları |
+| `tasks/plan.md`, `tasks/todo.md` | güncellendi | İki engel, arka-plan-öldürme olayı, nihai sonuçlar, Karar Noktası'nın mekanik uygulaması, confound notu belgelendi |
+
+### Açık kalan
+
+- **★ Karar Noktası'nın nihai stratejik kararı (dur/pivot/devam/genişlet) insan onayı
+  bekliyor.** Mekanik tablo "DUR" diyor ama bu bir öneri, kesin hüküm değil — plan.md'nin
+  kendi sözleriyle "duygusal karar vermemek" için konmuş bir referans noktası.
+- Bu koşunun sonuçları (özellikle V3/V5'in setup süreleri) bir REFERANS/ÜST SINIR niteliğinde
+  — ileride D4'ün örnekleme kısayoluyla (aday havuzunu 3.87M'den örn. 50K'ya indirerek) ne
+  kadar hız kazanılıp ne kadar sonuç kalitesi kaybedildiği bu referansla karşılaştırılabilir.
+- `compute_type_correlations` içinde `find_k_hop_candidates`'ın gereksiz yere iki kez
+  çağrıldığı fark edildi (bir kez `inject_shortcuts`'ta, bir kez semantik skorlama için) —
+  k=3'te ~18 sn'lik önemsiz bir tekrar maliyeti, düzeltilebilir ama şu an bloklayıcı değil.
+- **Ders (gelecekteki uzun/unattended koşular için):** Bash tool'un `run_in_background`
+  mekanizması ~10 dakikalık bir üst sınıra tabi — bundan uzun sürmesi beklenen işler için
+  baştan `PowerShell Start-Process` (tam ayrık OS süreci) kullanılmalı, `run_in_background`
+  yalnızca kısa/orta süreli işler için güvenilir.

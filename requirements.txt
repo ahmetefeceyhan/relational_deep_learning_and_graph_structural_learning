@@ -1,8 +1,33 @@
-torch>=2.13
+# Hedef makine (Windows + ROCm 7.2.1, RX 9060 XT / gfx1200): torch/torchvision/torchaudio
+# PyPI'dan DEĞİL, resmi AMD wheel'lerinden kurulur (bkz. tasks/plan.md Task 0.1):
+#   pip install --no-cache-dir ^
+#     https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl ^
+#     https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_devel-7.2.1-py3-none-win_amd64.whl ^
+#     https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl ^
+#     https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm-7.2.1.tar.gz
+#   pip install --no-cache-dir ^
+#     https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torch-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl ^
+#     https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchaudio-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl ^
+#     https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torchvision-0.24.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl
+# Bu, torch sürümünü 2.9.1'e sabitliyor (aşağıdaki >=2.13 pip'in bu satırı PyPI'da
+# çözmeye çalışmasını önlemek için yorumlandı — CPU/MPS geliştirme makinesinde
+# aşağıdaki satırın yorumu kaldırılıp normal PyPI torch kurulabilir).
+# torch>=2.13
 relbench>=3.0.1
+torch_geometric>=2.8.0
+# ⚠️ PyPI ad çakışması: paket adı "torch_frame" DEĞİL "pytorch-frame"dir (import adı torch_frame
+# olsa da). "pip install torch_frame" PyPI'da alakasız bir Çince paketi (darknli/Pytorch-Frame,
+# "torch-frame" adıyla yayınlanmış) kurar — o paketin de accelerate_trainer.py/hooks/vision gibi
+# modülleri olduğu için ilk bakışta makul görünüyor ama torch_frame.data yok, import'lar patlıyor.
+# Task 1.1 hazırlığında keşfedildi ve düzeltildi (2026-08-31).
+pytorch-frame>=0.3.0
+sentence-transformers  # relbench resmi örnek text embedder'ı (GloVe 6B 300d) için gerekli
+tensorboard
 pandas>=3.0
 numpy>=2.5
 scipy>=1.18  # sparse Cholesky/LU çözücü (splu) — effective resistance için, dense L+ YOK
 # scikit-sparse>=0.4  # opsiyonel: CHOLMOD daha hızlı faktörizasyon verir, SuiteSparse sistem bağımlılığı gerekir
 duckdb>=1.5
 pyarrow>=25.0
+pytest>=9.0  # tests/test_er.py için
+psutil  # effective_resistance.py bellek profili ölçümü için
