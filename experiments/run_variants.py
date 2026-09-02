@@ -121,7 +121,7 @@ def build_fresh_data(db):
     data, col_stats_dict = make_pkey_fkey_graph(
         db,
         col_to_stype_dict=col_to_stype_dict,
-        text_embedder_cfg=TextEmbedderConfig(text_embedder=GloveTextEmbedding(device="cpu"), batch_size=256),
+        text_embedder_cfg=TextEmbedderConfig(text_embedder=GloveTextEmbedding(device="cpu", out_dim=rb.TEXT_DIM), batch_size=256),
         cache_dir=str(rb.CACHE_DIR),
         remove_columns=rb.task.hidden_columns(),
     )

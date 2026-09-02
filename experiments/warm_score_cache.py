@@ -28,8 +28,7 @@ import argparse
 import json
 
 from anchor_utils import select_anchors
-from effective_resistance import DATASET_SPEC, build_homogeneous_graph
-from relbench import load_dataset
+from effective_resistance import build_homogeneous_graph
 
 import run_baseline as rb
 from verify_confounds import inject_with_score_cache
@@ -44,7 +43,9 @@ def main() -> None:
     p.add_argument("--anchor-seed", type=int, default=0)
     args = p.parse_args()
 
-    db = load_dataset(DATASET_SPEC).get_db()
+    # `rb.db` yeniden kullanılıyor -- ikinci bir tam `get_db()` yüklemesi
+    # yapmamak için (bkz. run_single_seed.py'deki aynı düzeltmenin notu).
+    db = rb.db
     full_graph = build_homogeneous_graph(db)
     entity_table = rb.task.entity_table
     anchors = select_anchors(full_graph, entity_table, args.max_anchors, args.anchor_seed)

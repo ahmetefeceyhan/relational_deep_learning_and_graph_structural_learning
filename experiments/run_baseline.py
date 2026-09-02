@@ -59,9 +59,16 @@ BATCH_SIZE = 512
 CHANNELS = 128
 AGGR = "sum"
 NUM_LAYERS = 2
-NUM_NEIGHBORS = 128
+NUM_NEIGHBORS = int(os.environ.get("RDL_NUM_NEIGHBORS", "128"))
 TEMPORAL_STRATEGY = "uniform"
 MAX_STEPS_PER_EPOCH = 2000
+# Faz 6: metin gömme boyutu -- rel-stack gibi metin-ağır büyük veri setlerinde
+# 300d GloVe tek başına ~13 GB RAM'e çıkıp makineyi kilitledi (kullanıcı
+# gözlemi, 2026-09-02). RDL_TEXT_DIM verilirse blok-ortalamasıyla küçültülür
+# (bkz. text_embedder.GloveTextEmbedding). Varsayılan None = tam 300d (rel-f1,
+# davranış değişmez).
+_text_dim_env = os.environ.get("RDL_TEXT_DIM")
+TEXT_DIM = int(_text_dim_env) if _text_dim_env else None
 
 # rel-f1/driver-top3'e özgü -- yalnızca o görev için anlamlı, diğer veri
 # setlerinde raporlanmaz (bkz. main()).
@@ -73,9 +80,42 @@ PUBLISHED_SOURCE = (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CACHE_DIR = REPO_ROOT / ".cache" / "relbench_examples" / DATASET / "materialized"
+_cache_suffix = f"_txt{TEXT_DIM}" if TEXT_DIM else ""
+CACHE_DIR = REPO_ROOT / ".cache" / "relbench_examples" / f"{DATASET}{_cache_suffix}" / "materialized"
 PRED_DIR = REPO_ROOT / "results" / "_preds"
 RESULTS_PATH = REPO_ROOT / "results" / "baseline.json"
+
+def trim_large_text_columns(db, max_len: int) -> None:
+    """`db`'nin TÜM metin (object-dtype) sütunlarını `max_len` karaktere kırpar
+    -- YERİNDE değiştirir. Faz 6 (2026-09-02): kullanıcının makinesi rel-stack'te
+    RAM'den kilitlendi; adım-adım ölçüm `dataset.get_db()`'nin (metin gömme
+    BAŞLAMADAN ÖNCE, salt ham tabloları RAM'e yüklemek) TEK BAŞINA ~4.17 GB
+    tuttuğunu gösterdi -- kök neden GloVe boyutu değil, bazı tabloların çok uzun
+    serbest-metin sütunları (`postHistory.Text`: 1.17M satır × ort. 814 karakter,
+    `posts.Body`: 334K satır × ort. 1286 karakter). Pandas'ın object-dtype
+    sütunlarında her Python string kendi başına bellek nesnesi -- uzun metinler
+    doğrudan orantılı bellek tüketir.
+
+    Kırpma (silme değil) tercih edildi -- her sütun/görev hâlâ MEVCUT, yalnızca
+    ilk `max_len` karakterle sınırlı (NLP'de yaygın bir pratik, `max_seq_length`
+    kesmesine benzer) -- D7'nin kosinüs/korelasyon skorlaması ve GNN'in metin
+    özniteliği hâlâ anlamlı sinyal alıyor, yalnızca en uzun kuyruklar kesiliyor.
+
+    Tablo tablo işlenir, her sütun sonrası eski (kırpılmamış) Seri açıkça
+    silinip `gc.collect()` çağrılır -- transient bellek ikiye katlanmasını
+    tek bir sütunla sınırlamak için (tüm tabloyu ikiye katlamak yerine).
+    """
+    import gc as _gc
+
+    for name, table in db.table_dict.items():
+        df = table.df
+        text_cols = [c for c in df.columns if df[c].dtype == object]
+        for c in text_cols:
+            old = df[c]
+            df[c] = old.map(lambda s: s[:max_len] if isinstance(s, str) and len(s) > max_len else s)
+            del old
+            _gc.collect()
+
 
 device = get_device()
 
@@ -88,13 +128,17 @@ assert task.task_type == TaskType.BINARY_CLASSIFICATION, (
 )
 db = dataset.get_db()
 
+_max_text_len_env = os.environ.get("RDL_MAX_TEXT_LEN")
+if _max_text_len_env:
+    trim_large_text_columns(db, int(_max_text_len_env))
+
 col_to_stype_dict = get_stype_proposal(db)
 
 data, col_stats_dict = make_pkey_fkey_graph(
     db,
     col_to_stype_dict=col_to_stype_dict,
     text_embedder_cfg=TextEmbedderConfig(
-        text_embedder=GloveTextEmbedding(device="cpu"), batch_size=256
+        text_embedder=GloveTextEmbedding(device="cpu", out_dim=TEXT_DIM), batch_size=256
     ),
     cache_dir=str(CACHE_DIR),
     remove_columns=task.hidden_columns(),

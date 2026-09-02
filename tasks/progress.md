@@ -700,3 +700,180 @@ uzun bir oturumda (context sıkıştırması, önceki turlarda yapılan işi giz
   m-sweep'i (birden fazla `m` × birden fazla seed) bu yolu kullanırsa aynı birikim riskini
   taşıyabilir. Task 3.3'e başlamadan önce `run_seed_isolated` deseni oraya da taşınmalı.
 - Nihai stratejik karar (★ KARAR NOKTASI) kullanıcıdan bekleniyor.
+
+---
+
+## 2026-09-02 — Kullanıcı kararı: GENİŞLET → Faz 6 (RelBench'in 7 veri setinin tamamı)
+
+**Durum:** 🔄 Devam ediyor — ilk deneme RAM'den donmuş, kök nedeni bulunup düzeltildi, yeniden başlatılıyor
+
+### Kullanıcı kararı
+
+"genişleteceğiz, relbench makalesinde yer alan tüm verisetlerini kullanıp tekrarlayacağız
+bu çalışmayı... çalışma stratejimizi değiştirme... günlerce sürebilir önemli değil, ilk
+olarak push at ve sonra çalışmaya başla, ardından gece boyu unattended şekilde çalıştırmaya
+başlayacağız". Yöntem/varyant matrisi (V0-V5) DEĞİŞMEDİ, kapsam 7 veri setine genişledi.
+
+### Yapılanlar (ilk tur — kod altyapısı)
+
+1. RelBench'in 7 makale veri seti doğrulandı (`stanford-star/relbench-v1` HF deposu):
+   rel-amazon, rel-avito, rel-event, rel-f1 (✅ zaten tamam), rel-hm, rel-stack, rel-trial.
+   Her biri için driver-top3'ün rolünü oynayacak bir ikili-sınıflandırma görevi seçildi.
+2. **Ölçek uyarısı bulundu:** rel-event 41.3M, rel-avito 20.7M, rel-hm 16.7M satır —
+   rel-f1'den (74K) 220-560× büyük. `run_baseline.py`/`effective_resistance.py`/
+   `shortcut_injection.py` `RDL_DATASET`/`RDL_TASK` ortam değişkenleriyle parametrize
+   edildi; `graph_with_shortcuts.py`'deki hardcoded "drivers" `src_table` parametresine
+   çevrildi.
+3. **`anchor_utils.select_anchors`** eklendi — D4'ün orijinal (rel-f1'in tam taramasıyla
+   bilinçli atlanmış) varsayılanına dönüş: anchor sayısı 1000'e sınırlı, sabit-seed'li
+   örnekleme. rel-f1'de `n=857<=1000` olduğu için TÜMÜ kullanılır (davranış değişmez).
+4. **`warm_score_cache.py`** (yeni) — ER/semantik skor ısıtmasını zaman-aşımlı ayrı bir
+   süreçte çalıştırır (4 saat üst sınır).
+5. **`run_multi_dataset.py`** (yeni, orkestratör) — 6 yeni veri setini boyuta göre ARTAN
+   sırayla işler (kullanıcı: "sabah ilk sonuçları görmüş oluruz"), her seed AYRI bir OS
+   sürecinde (Faz 3.5'in `run_seed_isolated` deseni), rel-f1'in mevcut sonuçlarını
+   yeniden koşmadan birleştirilen tabloya alır.
+6. rel-f1 üzerinde regresyon testi yapıldı (V0 ve k=2/filter=none, anchor-capping ile) —
+   sonuçlar önceki koşularla aynı mertebede, parametrizasyon davranışı bozmadı.
+7. **Commit + push edildi** (`3c3ea34`), ardından `run_multi_dataset.py` `Start-Process`
+   ile arka planda başlatıldı.
+
+### 🚩 Gece boyu makine RAM'den kilitlendi — kullanıcı süreci elle sonlandırdı
+
+Sabah (2026-09-02, 08:02) oturuma başka bir makineden devam edildiğinde hiçbir python
+süreci çalışmıyordu, log dosyaları neredeyse boştu. **Kullanıcı:** "sen dün bunu
+yaptığında gece boyu bilgisayar dondu ve ram kullanımı %100'deydi, hiçbir şey
+göremiyordum, ben de process'i terminate ettim." `results/_preds/` altında rel-stack'in
+**4 seed'inin CSV'si** vardı (02:29-06:44 arası, ~85 dk/seed) ama `multi_dataset_partial.
+json`'a hiçbiri yazılmamıştı — checkpoint yalnızca bir VARYANTIN 5 seed'inin TÜMÜ
+bitince yazılıyordu (tasarım açığı).
+
+**Kök neden araştırıldı (körü körüne yeniden başlatılmadı):** rel-stack'in şeması
+incelendi — metin-ağır tablolar var: `postHistory.Text` (1.17M satır, ort. 814 karakter),
+`posts.Body` (334K satır, ort. 1286 karakter), `comments.Text` (624K satır, ort. 230
+karakter) + çok sayıda küçük metin sütunu. GloVe 300d gömme HER metin sütunu × HER satır
+için 1200 bayt tutuyor — yalnızca bu tabloların gömme tensörleri **~13 GB'a** çıkıyor
+(16 GB'lık makinede, diğer uygulamalarla birlikte pratik olarak imkansız). Anchor
+sınırlaması (adım 3) yalnızca shortcut aday üretimini sınırlıyordu, temel graf
+materyalizasyonunu (TÜM satırlar) DEĞİL — bu yüzden onunla çözülmemişti.
+
+**Düzeltme:**
+- `text_embedder.GloveTextEmbedding`'e `out_dim` parametresi eklendi — 300d çıktı
+  blok-ortalamasıyla (rastgele kesme değil) küçültülüyor. `run_baseline.py`/
+  `run_variants.py`/`shortcut_injection.py`'deki üç `GloveTextEmbedding` çağrısı
+  `RDL_TEXT_DIM` ortam değişkenini okuyacak şekilde güncellendi (varsayılan `None` =
+  tam 300d, rel-f1 etkilenmiyor). Cache dizini de boyuta göre ayrıldı (`_txt{DIM}`
+  soneki) — eski 300d cache'le çakışma/karışma riski yok.
+- `run_multi_dataset.py`: `TEXT_DIM=50` (6× küçültme), `NUM_NEIGHBORS=32` (128'den,
+  örnekleme başına tensör boyutu için ek güvenlik payı) her yeni veri seti için
+  ortam değişkeni olarak geçiliyor.
+- **RAM bekçisi eklendi** (`wait_for_ram`): her alt süreç başlatılmadan önce boş RAM
+  kontrol edilir; `MIN_FREE_RAM_GB=3.0`'ın altındaysa 60 sn bekleyip tekrar dener (en
+  fazla 30 kez). Tek bir sürecin bellek talebini SINIRLAMAZ, yalnızca zaten kritik
+  durumdayken yeni bir süreç eklemeyi engeller — kesin garanti değil, ek güvenlik katmanı.
+- **Ara-kayıt sıklaştırıldı:** `run_variant`'a `on_seed_done` callback eklendi — artık
+  HER seed sonrası `multi_dataset_partial.json`'a yazılıyor (önceki tasarımın açığı
+  kapatıldı — 4 tamamlanmış seed'in kaybolması bir daha olmayacak).
+
+### 🚩 İkinci hata (aynı gün) — PowerShell PATH artık venv'i çözmüyor
+
+Düzeltmeyi doğrulamak için tek-seed RAM testi başlatıldı (`Start-Process -FilePath
+"python"`) — **anında** `ModuleNotFoundError: No module named 'torch_frame'` ile
+düştü. Kök neden: bu oturum başka bir makineden devam ettiği için PowerShell'in PATH'i
+artık `.venv\Scripts`'i içermiyor, `python` bare komutu base Python'a (`Python312\
+python.exe`, torch_frame kurulu değil) çözülüyor. **Düzeltme:** `Start-Process
+-FilePath`'te bundan sonra HER ZAMAN `.venv\Scripts\python.exe`'nin tam yolu
+kullanılacak (PATH'e güvenilmeyecek). `run_multi_dataset.py`'nin kendi içindeki alt
+süreç çağrıları (`sys.executable` ile) zaten güvenli — yalnızca dışarıdan ilk
+başlatma komutu risk taşıyordu.
+
+### Doğrulama (devam ediyor)
+
+Düzeltilmiş ayarlarla (TEXT_DIM=50, NUM_NEIGHBORS=32) tek bir rel-stack seed'i RAM
+izlenerek test ediliyor — sonuç bu bölüme eklenecek.
+
+### 🚩 TEXT_DIM=50 tek başına YETERSİZDİ — adım-adım teşhis, ikinci bir kök neden bulundu
+
+RAM izlenerek koşulan tek-seed testi, 50d'ye rağmen 3 dakikada 7.4→1.07 GB'a düşüp yine
+kritikleşti — elle durduruldu (ikinci acil müdahale). Körü körüne tekrar denemek yerine
+`experiments/diag_memory.py` (yeni, geçici teşhis scripti) ile adım-adım bellek ölçümü
+yapıldı:
+
+| Adım | Süreç belleği (RSS) |
+|---|---|
+| `load_dataset` | 0.50 GB |
+| `get_db()` (metin gömme BAŞLAMADAN ÖNCE, salt ham tablo yükleme) | **4.17 GB** |
+| `get_stype_proposal` | 3.09 GB |
+| `make_pkey_fkey_graph` (TEXT_DIM=50 ile) | sistemde boş RAM 1.38 GB'a düşene kadar BİTMEDİ |
+
+**Gerçek kök neden GloVe boyutu değil, `get_db()`'nin KENDİSİ** — rel-stack'in bazı
+tabloları çok uzun serbest-metin sütunları içeriyor (`postHistory.Text`: 1.17M satır ×
+ort. 814 karakter, `posts.Body`: 334K satır × ort. 1286 karakter). Pandas'ta bu tür
+sütunlar object-dtype (her satır ayrı Python string nesnesi) tutulduğu için ham veri
+TEK BAŞINA GB'larca RAM tutuyor — hiç embedding hesaplanmadan.
+
+**Kullanıcıya bulgu sunuldu, üç seçenek arasından karar istendi** (`AskUserQuestion`):
+ciddi mühendislik (tablo-bazlı/parçalı yükleme) / kapsamı küçük veri setleriyle sınırla /
+daha agresif küçültme dene / durdur-karar-bekle. **Kullanıcı "ciddi mühendislik"i seçti.**
+
+**Uygulanan çözüm — `trim_large_text_columns` (silme değil, KIRPMA):**
+`experiments/run_baseline.py`'ye eklendi — `db.get_db()` döndükten HEMEN sonra, TÜM
+object-dtype (metin) sütunları `RDL_MAX_TEXT_LEN` (varsayılan devre dışı, Faz 6'da 200)
+karaktere kırpılıyor. Silme değil kırpma tercih edildi: her sütun/görev hâlâ mevcut,
+yalnızca ilk N karakterle sınırlı (NLP'de yaygın `max_seq_length` pratiğine benzer) — D7'nin
+kosinüs/korelasyon skorlaması hâlâ anlamlı sinyal alıyor. Tablo tablo işlenip her sütun
+sonrası eski (kırpılmamış) Seri açıkça silinip `gc.collect()` çağrılıyor (transient
+ikiye-katlanmayı tek sütunla sınırlamak için).
+
+**Ek düzeltme — gereksiz ÇİFT `get_db()` yüklemesi bulundu:** `run_single_seed.py` ve
+`warm_score_cache.py`'nin ikisi de `import run_baseline as rb` (kendi `get_db()`'sini
+modül-seviyesinde tetikliyor) YAPTIKTAN SONRA, filtre gerektiğinde AYRICA kendi
+`load_dataset(...).get_db()` çağrılarını yapıyordu — aynı veri setini gereksiz yere İKİ
+KEZ RAM'e yüklüyordu. İkisi de `rb.db`'yi (zaten yüklenmiş VE kırpılmış) yeniden
+kullanacak şekilde düzeltildi.
+
+**Doğrulama — düzeltmeli teşhis (`diag_memory2.log`):**
+
+| Adım | Süreç belleği (RSS) |
+|---|---|
+| `get_db()` | 4.42 GB (beklenen, değişmedi) |
+| `trim_large_text_columns(200)` sonrası | **1.62 GB** (~%63 azalma) |
+| `get_stype_proposal` | 1.35 GB |
+| `make_pkey_fkey_graph` **TAMAMLANDI** | **5.64 GB** — sistemde boş RAM tüm süreç boyunca 3-6 GB aralığında kaldı, hiç kritikleşmedi |
+
+`run_multi_dataset.py`'ye `MAX_TEXT_LEN=200` sabiti ve `RDL_MAX_TEXT_LEN` env değişkeni
+eklendi (`env_for`'a dahil edildi).
+
+### 🚩 Üçüncü hata (aynı gün) — Windows kod sayfası + PATH birlikte
+
+RAM testini başlatırken `Start-Process -FilePath "python"` **anında**
+`ModuleNotFoundError: No module named 'torch_frame'` ile düştü. Kök neden: oturum başka
+bir makineden devam ettiği için PowerShell'in PATH'i artık `.venv\Scripts`'i
+içermiyordu, `python` bare komutu base Python'a çözülüyordu. **Düzeltme:** bundan sonra
+her `Start-Process -FilePath`'te `.venv\Scripts\python.exe`'nin TAM yolu kullanılıyor.
+`run_multi_dataset.py`'nin kendi içindeki alt süreç çağrıları (`sys.executable` ile)
+zaten güvenliydi — yalnızca dışarıdan ilk başlatma komutu risk taşıyordu.
+
+### Doğrulama — tam uçtan-uca test (devam ediyor)
+
+Materyalizasyon doğrulandıktan sonra tam bir seed'in (10 epoch eğitim dahil) RAM'i
+izlenerek çalıştırılması başlatıldı, otomatik kritik-RAM-koruması (1.5 GB altına
+düşerse süreç otomatik sonlandırılır) ile. Sonuç bu bölüme eklenecek.
+
+### Değiştirilen / oluşturulan dosyalar (bu tur)
+
+- `experiments/run_baseline.py`: `trim_large_text_columns` eklendi, `RDL_MAX_TEXT_LEN`
+  env değişkeniyle tetiklenir
+- `experiments/run_single_seed.py`, `experiments/warm_score_cache.py`: çift `get_db()`
+  yüklemesi kaldırıldı, `rb.db` yeniden kullanılıyor
+- `experiments/run_multi_dataset.py`: `MAX_TEXT_LEN=200` eklendi, `env_for`'a dahil edildi
+- `experiments/diag_memory.py` (yeni, geçici teşhis scripti — commit'lenmeyecek/silinebilir)
+
+### Açık kalan
+
+- Tam uçtan-uca (10 epoch) test tamamlanıp doğrulandıktan sonra `run_multi_dataset.py`
+  (venv'in tam yoluyla) yeniden başlatılacak.
+- `wait_for_ram` + `MAX_TEXT_LEN=200` + `TEXT_DIM=50` kombinasyonu rel-stack'te (4.2M
+  satır, en KÜÇÜK kalan veri seti) doğrulandı — rel-event gibi 10× daha büyük veri
+  setlerinde yeterli olup olmadığı ayrıca gözlenmeli, gerekirse `MAX_TEXT_LEN` daha da
+  düşürülebilir (mekanizma zaten hazır, yalnızca sabit değiştirilir).

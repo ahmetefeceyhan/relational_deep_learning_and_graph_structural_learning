@@ -48,13 +48,18 @@ def main() -> None:
 
     if args.filter is not None:
         from anchor_utils import select_anchors
-        from effective_resistance import DATASET_SPEC, build_homogeneous_graph
+        from effective_resistance import build_homogeneous_graph
         from graph_with_shortcuts import add_shortcuts_to_data
-        from relbench import load_dataset
         from run_variants import build_fresh_data
         from verify_confounds import inject_with_score_cache
 
-        db = load_dataset(DATASET_SPEC).get_db()
+        # `rb.db` (run_baseline.py'nin modül-seviyesi yükü) YENİDEN kullanılıyor --
+        # eskiden burada `load_dataset(...).get_db()` ile İKİNCİ bir tam yükleme
+        # yapılıyordu (Faz 6, 2026-09-02'de bulundu: `get_db()` tek başına rel-
+        # stack'te ~4.17 GB tutuyor -- iki kez yapmak gereksiz belleği ikiye
+        # katlıyordu). `rb.db` ayrıca `RDL_MAX_TEXT_LEN` kırpmasından da geçmiş
+        # olur (bkz. run_baseline.py), burada tekrar ETMEZDİ.
+        db = rb.db
         full_graph = build_homogeneous_graph(db)
         entity_table = rb.task.entity_table  # "drivers" yerine görev-bağımsız (Faz 6)
         all_drivers = select_anchors(full_graph, entity_table, args.max_anchors, args.anchor_seed)

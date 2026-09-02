@@ -63,9 +63,12 @@ FilterName = Literal["none", "er_topm", "semantic_topm", "hybrid_topm"]
 # RDL_DATASET/RDL_TASK ile parametrize (Faz 6, 2026-09-02) -- set edilmezse
 # rel-f1/driver-top3'e düşer (geriye dönük uyumlu).
 TASK_NAME = os.environ.get("RDL_TASK", "driver-top3")
+_text_dim_env = os.environ.get("RDL_TEXT_DIM")
+TEXT_DIM = int(_text_dim_env) if _text_dim_env else None
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CACHE_DIR = REPO_ROOT / ".cache" / "relbench_examples" / os.environ.get("RDL_DATASET", "rel-f1") / "materialized"
+_cache_suffix = f"_txt{TEXT_DIM}" if TEXT_DIM else ""
+CACHE_DIR = REPO_ROOT / ".cache" / "relbench_examples" / f"{os.environ.get('RDL_DATASET', 'rel-f1')}{_cache_suffix}" / "materialized"
 
 
 @dataclass
@@ -173,7 +176,7 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
     data, col_stats_dict = make_pkey_fkey_graph(
         db,
         col_to_stype_dict=col_to_stype_dict,
-        text_embedder_cfg=TextEmbedderConfig(text_embedder=GloveTextEmbedding(device="cpu"), batch_size=256),
+        text_embedder_cfg=TextEmbedderConfig(text_embedder=GloveTextEmbedding(device="cpu", out_dim=TEXT_DIM), batch_size=256),
         cache_dir=str(CACHE_DIR),
         remove_columns=task.hidden_columns(),
     )

@@ -98,10 +98,60 @@ VARIANTS = [
 ]
 
 
+# Faz 6, 2026-09-02 -- kullanıcı gözlemi: rel-stack'in metin-ağır tablolarında
+# (postHistory.Text: 1.17M satır, posts.Body: 334K satır vb.) 300d GloVe gömme
+# TEK BAŞINA ~13 GB'a çıkıp makineyi RAM %100'de kilitledi (bkz. plan.md Faz 6
+# güncellemesi). 50d'ye düşürmek (blok-ortalaması, bkz. text_embedder.py)
+# belleği ~6× azaltıyor. NUM_NEIGHBORS de düşürüldü -- örnekleme başına
+# tensör boyutunu küçültmek için ek güvenlik payı.
+TEXT_DIM = 50
+NUM_NEIGHBORS = 32
+# İkinci bulgu (2026-09-02, aynı gün): TEXT_DIM tek başına YETERSİZDİ --
+# `dataset.get_db()` (metin gömme başlamadan ÖNCE) rel-stack'te TEK BAŞINA
+# ~4.17 GB tutuyordu, kök neden bazı tabloların çok uzun serbest-metin
+# sütunları (`postHistory.Text` ort. 814 karakter, `posts.Body` ort. 1286
+# karakter). MAX_TEXT_LEN, TÜM metin sütunlarını bu karakter sayısına kırpar
+# (silmez -- bkz. run_baseline.trim_large_text_columns) -- kısa alanlar
+# (kullanıcı adı, etiket vb.) etkilenmez, yalnızca en uzun kuyruklar kesilir.
+MAX_TEXT_LEN = 200
+MIN_FREE_RAM_GB = 3.0  # bunun altında yeni bir alt süreç BAŞLATILMAZ, beklenir
+RAM_WAIT_SECONDS = 60
+RAM_MAX_WAITS = 30  # 30 × 60s = 30 dk bekleyip yine de dener
+
+
 def env_for(ds: str, task: str) -> dict:
     import os
 
-    return {**os.environ, "RDL_DATASET": ds, "RDL_TASK": task}
+    return {**os.environ, "RDL_DATASET": ds, "RDL_TASK": task,
+            "RDL_TEXT_DIM": str(TEXT_DIM), "RDL_NUM_NEIGHBORS": str(NUM_NEIGHBORS),
+            "RDL_MAX_TEXT_LEN": str(MAX_TEXT_LEN)}
+
+
+def wait_for_ram(min_gb: float = MIN_FREE_RAM_GB) -> None:
+    """Yeni bir alt süreç başlatmadan önce boş RAM'i kontrol eder -- Faz 6'nın
+    çıkardığı derste (kullanıcı: "gece boyu bilgisayar dondu, RAM %100'deydi")
+    tek bir alt sürecin belleği zaten sınırlı olsa da, o an sistemde başka
+    şeyler (tarayıcı, IDE vb.) çalışıyorsa toplam talep yine de sınırı aşabilir.
+    Kritik seviyenin altındaysa BEKLER (öldürmez/atlamaz) -- ölçüm PowerShell
+    üzerinden yapılır (psutil bağımlılığı yok)."""
+    import subprocess as sp
+
+    for attempt in range(RAM_MAX_WAITS):
+        try:
+            out = sp.run(
+                ["powershell", "-NoProfile", "-Command",
+                 "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"],
+                capture_output=True, text=True, timeout=30,
+            )
+            free_gb = float(out.stdout.strip()) / 1024 / 1024
+        except Exception:
+            return  # ölçülemiyorsa engelleme, devam et
+        if free_gb >= min_gb:
+            return
+        print(f"    [ram-wait] boş RAM {free_gb:.2f} GB < {min_gb} GB -- {RAM_WAIT_SECONDS}s bekleniyor "
+              f"({attempt + 1}/{RAM_MAX_WAITS})")
+        time.sleep(RAM_WAIT_SECONDS)
+    print(f"    [ram-wait] {RAM_MAX_WAITS} deneme sonrası hâlâ düşük -- yine de devam ediliyor")
 
 
 def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name=None, m=None) -> dict:
@@ -110,6 +160,7 @@ def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name
     OOM'da batch_size yarılayıp yeniden dener)."""
     bs = batch_size
     for attempt in range(MAX_SEED_RETRIES + 1):
+        wait_for_ram()
         cmd = [sys.executable, "run_single_seed.py", "--seed", str(seed), "--batch-size", str(bs),
                "--max-anchors", str(MAX_ANCHORS), "--anchor-seed", str(ANCHOR_SEED)]
         if filter_name is not None:
@@ -144,6 +195,7 @@ def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name
 def warm_scores(env: dict, k: int, filter_name: str, m: int) -> dict:
     """`warm_score_cache.py`'yi zaman-aşımlı bir alt süreçte çalıştırır. Zaman
     aşımı/başarısızlıkta None döner (çağıran bu varyantı atlar)."""
+    wait_for_ram()
     cmd = [sys.executable, "warm_score_cache.py", "--k", str(k), "--filter", filter_name,
            "--m", str(m), "--max-anchors", str(MAX_ANCHORS), "--anchor-seed", str(ANCHOR_SEED)]
     try:
@@ -161,7 +213,12 @@ def warm_scores(env: dict, k: int, filter_name: str, m: int) -> dict:
     return json.loads(line[len("LOG_JSON:"):]) if line else None
 
 
-def run_variant(env: dict, spec: dict) -> dict:
+def run_variant(env: dict, spec: dict, on_seed_done=None) -> dict:
+    """`on_seed_done(seed, runs_so_far)`: her seed bitince çağrılır -- Faz 6'nın
+    ilk denemesinde (2026-09-02) yalnızca TÜM 5 seed bitince kayıt yapılıyordu;
+    makine seed 5'te/yakınında donunca 4 tamamlanmış seed'in sonucu bile
+    `multi_dataset_partial.json`'a hiç yazılmamıştı (yalnızca `_preds/` CSV'leri
+    kalmıştı). Artık her seed sonrası ANINDA ara-kayıt yapılıyor."""
     t0 = time.perf_counter()
     score_log = None
     if spec["filter"] not in (None, "none"):
@@ -177,6 +234,8 @@ def run_variant(env: dict, spec: dict) -> dict:
                                     filter_name=spec["filter"], m=spec["m"])
         runs.append(result)
         print(f"    seed={seed} test_auroc={result['test_auroc']:.4f}")
+        if on_seed_done is not None:
+            on_seed_done(seed, list(runs))
 
     test_aurocs = np.array([r["test_auroc"] for r in runs])
     return {
@@ -247,10 +306,18 @@ def main() -> None:
         # DEĞİL: run_single_seed.py bu ikisini ayırt eder -- None hiç --filter
         # geçirmez (temiz rb.data), "none" string'i k-hop shortcut'ları FİLTRESİZ
         # ekler (V1/V2'nin anlamı). V0 burada kesinlikle None olmalı.
+        def _make_on_seed_done(spec):
+            def _on_seed_done(seed, runs_so_far):
+                ds_result["_in_progress"] = {"variant": spec["name"], "seed": seed, "runs": runs_so_far}
+                all_results.append(ds_result)
+                save(all_results)
+                all_results.pop()
+            return _on_seed_done
+
         v0_spec = {"name": "V0_baseline", "k": None, "filter": None, "m": None, "batch_size": 512}
         try:
             print(f"  --- {v0_spec['name']} ---")
-            result = run_variant(env, v0_spec)
+            result = run_variant(env, v0_spec, on_seed_done=_make_on_seed_done(v0_spec))
             ds_result["results"].append(result)
             if not result.get("skipped") and result.get("test_auroc_mean") is not None:
                 print(f"  {v0_spec['name']}: AUROC={result['test_auroc_mean']:.4f}±{result['test_auroc_std']:.4f}")
@@ -260,6 +327,7 @@ def main() -> None:
             ds_result["results"].append({**v0_spec, "error": traceback.format_exc(),
                                           "test_auroc_mean": None, "test_auroc_std": None})
         finally:
+            ds_result.pop("_in_progress", None)
             all_results.append(ds_result)
             save(all_results)
             all_results.pop()
@@ -267,7 +335,7 @@ def main() -> None:
         for spec in VARIANTS:
             print(f"  --- {spec['name']} (k={spec['k']}, filter={spec['filter']}, m={spec['m']}) ---")
             try:
-                result = run_variant(env, spec)
+                result = run_variant(env, spec, on_seed_done=_make_on_seed_done(spec))
                 ds_result["results"].append(result)
                 if not result.get("skipped") and result.get("test_auroc_mean") is not None:
                     print(f"  {spec['name']}: AUROC={result['test_auroc_mean']:.4f}±{result['test_auroc_std']:.4f}, "
@@ -278,6 +346,7 @@ def main() -> None:
                 ds_result["results"].append({**spec, "error": traceback.format_exc(),
                                               "test_auroc_mean": None, "test_auroc_std": None})
             finally:
+                ds_result.pop("_in_progress", None)
                 all_results.append(ds_result)
                 save(all_results)
                 all_results.pop()
