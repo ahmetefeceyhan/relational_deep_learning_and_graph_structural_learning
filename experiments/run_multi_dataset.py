@@ -77,23 +77,37 @@ SEED_TIMEOUT = 2 * 3600  # tek seed eğitimi için üst sınır
 MAX_SEED_RETRIES = 3  # OOM'da batch_size yarılama deneme sayısı
 
 # Boyuta göre ARTAN sırayla (kullanıcı: "sabah ilk sonuçları görmüş oluruz")
+#
+# 🚩 KAPSAM DARALTMASI (2026-09-02, aynı gün): rel-stack'te V0'ın (5 seed) tek
+# başına ~5.8 saat sürdüğü ölçüldü -- 6 veri seti × 6 varyant için toplam süre
+# kaba ölçeklendirmeyle ~5-6 HAFTA'ya çıkıyordu (kullanıcının "birkaç gün"
+# beklentisinin çok üzerinde). Kullanıcı kararı: "hem varyant sayısını
+# azaltalım hem de en büyük 3 tane verisetini testten çıkaralım."
+#
+# En büyük 3 (parquet metadata'sından doğrulanan gerçek DB satır sayılarına
+# göre) çıkarıldı: rel-avito (20.68M), rel-amazon (~23.2M -- ham indirme
+# boyutu küçük görünse de asıl DB satır sayısı rel-avito'dan bile büyük
+# çıktı, customer+product+review tabloları toplamı), rel-event (41.33M, en
+# büyük). Kalan 2 yeni veri seti rel-f1'e göre hâlâ büyük (57-73×) ama
+# rel-avito/amazon/event'ten (280-560×) çok daha yönetilebilir.
 DATASETS = [
     {"dataset": "rel-stack", "task": "user-engagement", "n_rows": 4_247_264},
     {"dataset": "rel-trial", "task": "study-outcome", "n_rows": 5_434_924},
     {"dataset": "rel-hm", "task": "user-churn", "n_rows": 16_664_809},
-    {"dataset": "rel-avito", "task": "user-visits", "n_rows": 20_679_117},
-    {"dataset": "rel-amazon", "task": "user-churn", "n_rows": None},
-    {"dataset": "rel-event", "task": "user-repeat", "n_rows": 41_328_337},
 ]
 
 # V1/V2 (filtresiz) için Task 3.2'nin dersiyle tutarlı, temkinli başlangıç
 # batch_size'ı -- shortcut'lar hub tiplerine bağlanınca patlama riski
 # (rel-f1'de V1 varsayılan 512'de 3.04M düğüm/batch'e çıkmıştı).
+#
+# 🚩 V3/V4 (yalnızca ER / yalnızca semantik) ÇIKARILDI (kullanıcı kararı,
+# 2026-09-02) -- bunlar V5'in (hibrit) zaten birleştirdiği bileşenlerin
+# ablasyonu, ana hipotezleri (H1: V5 baseline+V1'i geçer mi, H2: kazanç
+# derinlikten mi seçimden mi gelir) test etmek için ZORUNLU değil. V0/V1/V2/
+# V5 kalan 4 varyant hâlâ H1 VE H2'yi tam test edebiliyor.
 VARIANTS = [
     {"name": "V1_cheng_luo", "k": 2, "filter": "none", "m": None, "batch_size": 64},
     {"name": "V2_naive_k3", "k": 3, "filter": "none", "m": None, "batch_size": 64},
-    {"name": "V3_er_filtered", "k": 3, "filter": "er_topm", "m": DEFAULT_M, "batch_size": 512},
-    {"name": "V4_semantic_filtered", "k": 3, "filter": "semantic_topm", "m": DEFAULT_M, "batch_size": 512},
     {"name": "V5_hybrid", "k": 3, "filter": "hybrid_topm", "m": DEFAULT_M, "batch_size": 512},
 ]
 
