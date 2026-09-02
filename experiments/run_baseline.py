@@ -238,6 +238,7 @@ def predict(model, loader) -> np.ndarray:
 def run_seed(seed: int) -> dict:
     seed_everything(seed)
     loader_dict, entity_table = make_loaders()
+    check_ram_or_raise(f"make_loaders() sonrasi (seed={seed})")
     model = Model(
         data=data,
         col_stats_dict=col_stats_dict,
