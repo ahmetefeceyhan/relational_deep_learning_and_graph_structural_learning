@@ -127,7 +127,20 @@ NUM_NEIGHBORS = 32
 # karakter). MAX_TEXT_LEN, TÜM metin sütunlarını bu karakter sayısına kırpar
 # (silmez -- bkz. run_baseline.trim_large_text_columns) -- kısa alanlar
 # (kullanıcı adı, etiket vb.) etkilenmez, yalnızca en uzun kuyruklar kesilir.
-MAX_TEXT_LEN = 200
+# Üçüncü bulgu (2026-09-02, aynı gün) -- MAX_TEXT_LEN=200 ile bile CANLI koşuda
+# (izole teşhisten farklı olarak: ana süreçlerin kendi ayak izi + subprocess.
+# run(capture_output=True)'ın çocuk çıktısını arabelleğe alması gibi ek yükler
+# var) rel-stack başlar başlamaz boş RAM 1.0-1.7 GB bandına indi -- önceki
+# donmalara yol açan aralığa tehlikeli derecede yakın. İki ek önlem:
+# (1) MAX_TEXT_LEN 200'den 100'e düşürüldü (daha fazla güvenlik payı),
+# (2) RDL_MIN_FREE_RAM_GB eklendi -- run_baseline.check_ram_or_raise ile alt
+# süreç KENDİSİ riskli adımlardan sonra boş RAM'i kontrol edip güvenli
+# değilse TEMİZ bir hatayla kendini durdurur (run_seed_isolated'ın zaten
+# sahip olduğu retry/skip sözleşmesiyle yakalanır) -- wait_for_ram yalnızca
+# YENİ süreç başlatmadan önce koruduğu için (çalışan bir sürecin İÇİNDEKİ
+# sıçramayı yakalayamaz), bu ikinci savunma hattı gerekliydi.
+MAX_TEXT_LEN = 100
+RAM_GUARD_MIN_GB = 2.0  # alt süreç bunun altına düşerse KENDİNİ durdurur
 MIN_FREE_RAM_GB = 3.0  # bunun altında yeni bir alt süreç BAŞLATILMAZ, beklenir
 RAM_WAIT_SECONDS = 60
 RAM_MAX_WAITS = 30  # 30 × 60s = 30 dk bekleyip yine de dener
@@ -138,7 +151,8 @@ def env_for(ds: str, task: str) -> dict:
 
     return {**os.environ, "RDL_DATASET": ds, "RDL_TASK": task,
             "RDL_TEXT_DIM": str(TEXT_DIM), "RDL_NUM_NEIGHBORS": str(NUM_NEIGHBORS),
-            "RDL_MAX_TEXT_LEN": str(MAX_TEXT_LEN)}
+            "RDL_MAX_TEXT_LEN": str(MAX_TEXT_LEN),
+            "RDL_MIN_FREE_RAM_GB": str(RAM_GUARD_MIN_GB)}
 
 
 def wait_for_ram(min_gb: float = MIN_FREE_RAM_GB) -> None:

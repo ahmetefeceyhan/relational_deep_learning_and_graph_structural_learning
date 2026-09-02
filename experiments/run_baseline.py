@@ -117,6 +117,35 @@ def trim_large_text_columns(db, max_len: int) -> None:
             _gc.collect()
 
 
+def check_ram_or_raise(stage: str) -> None:
+    """Faz 6 (2026-09-02, ikinci tur): kullanıcı gözlemi -- rescoped koşuda bile
+    ilk 1 dakikada boş RAM 1.0-1.7 GB bandına indi (`trim_large_text_columns`
+    ile ölçülen izole teşhisteki ~4.4 GB'lık `get_db()` zirvesinden daha büyük
+    bir düşüş -- canlı koşuda ek yükler var: ana süreçlerin kendi ayak izi,
+    `subprocess.run(capture_output=True)`'ın çocuk çıktısını arabelleğe alması
+    vb.). `wait_for_ram` (run_multi_dataset.py) yalnızca YENİ bir alt süreç
+    BAŞLATILMADAN ÖNCE kontrol ediyor -- zaten çalışan bir sürecin İÇİNDEKİ bir
+    sıçramayı yakalayamaz. Bu fonksiyon, riskli adımlardan HEMEN SONRA (transient
+    zirveyi engelleyemez ama devam etmenin güvenli olup olmadığını kontrol eder)
+    çağrılır; güvenli değilse TEMİZ bir `MemoryError` fırlatır -- bu,
+    `run_multi_dataset.run_seed_isolated`'ın zaten sahip olduğu başarısızlık/
+    yeniden deneme sözleşmesiyle yakalanır (sessiz bir işletim sistemi donması
+    yerine loglanmış, kurtarılabilir bir hata).
+    """
+    import psutil
+
+    min_gb_env = os.environ.get("RDL_MIN_FREE_RAM_GB")
+    if not min_gb_env:
+        return
+    min_gb = float(min_gb_env)
+    avail_gb = psutil.virtual_memory().available / 1e9
+    if avail_gb < min_gb:
+        raise MemoryError(
+            f"[ram-guard] {stage}: boş RAM {avail_gb:.2f} GB < {min_gb} GB -- "
+            "güvenli devam edilemiyor, süreç kendini durduruyor (OS donmasın diye)."
+        )
+
+
 device = get_device()
 
 dataset: Dataset = load_dataset(DATASET)
@@ -127,10 +156,12 @@ assert task.task_type == TaskType.BINARY_CLASSIFICATION, (
     " D7'nin korelasyon tanımı)."
 )
 db = dataset.get_db()
+check_ram_or_raise("get_db() sonrasi")
 
 _max_text_len_env = os.environ.get("RDL_MAX_TEXT_LEN")
 if _max_text_len_env:
     trim_large_text_columns(db, int(_max_text_len_env))
+check_ram_or_raise("trim_large_text_columns sonrasi")
 
 col_to_stype_dict = get_stype_proposal(db)
 
@@ -143,6 +174,7 @@ data, col_stats_dict = make_pkey_fkey_graph(
     cache_dir=str(CACHE_DIR),
     remove_columns=task.hidden_columns(),
 )
+check_ram_or_raise("make_pkey_fkey_graph sonrasi")
 
 loss_fn = BCEWithLogitsLoss()
 tune_metric = "roc_auc"
