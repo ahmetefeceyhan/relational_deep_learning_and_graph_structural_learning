@@ -62,6 +62,8 @@ from pathlib import Path
 
 import numpy as np
 
+import pause_control
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXP_DIR = Path(__file__).resolve().parent
 OUT_PATH = REPO_ROOT / "results" / "multi_dataset.json"
@@ -193,6 +195,65 @@ def wait_for_ram(min_gb: float = MIN_FREE_RAM_GB) -> None:
     print(f"    [ram-wait] {RAM_MAX_WAITS} deneme sonrası hâlâ düşük -- yine de devam ediliyor")
 
 
+def wait_if_paused() -> None:
+    """Yeni bir alt süreç başlatmadan önce `results/PAUSE` dosyasını kontrol
+    eder -- varsa silinene kadar bekler (kullanıcı isteği, 2026-09-02:
+    "bilgisayarı kullanma ihtiyacı duyduğumda kullanabilmem")."""
+    if not pause_control.is_paused():
+        return
+    print("    [pause] results/PAUSE bulundu -- yeni alt süreç başlatılmadan önce bekleniyor")
+    while pause_control.is_paused():
+        time.sleep(5)
+    print("    [resume] results/PAUSE kaldırıldı -- devam ediliyor")
+
+
+def _run_subprocess_with_pause(cmd: list[str], env: dict, timeout: float, poll_seconds: float = 5.0):
+    """`subprocess.run(..., timeout=timeout)`'un yerine geçer -- AKTİF ÇALIŞAN
+    süreci de periyodik olarak `results/PAUSE`'a bakıp gerçekten askıya alıp
+    (Windows `NtSuspendProcess`, `psutil.Process.suspend()` üzerinden -- bkz.
+    `pause_control.py`) devam ettirebilir. Kullanıcı isteği (2026-09-02):
+    "bilgisayarı kullanma ihtiyacı duyduğumda kullanabilmem" -- öldürmez,
+    ilerlemeyi kaybetmez, yalnızca CPU/GPU zamanlayıcısından çıkarır.
+
+    Askıda geçen süre zaman aşımı sayacına DAHİL EDİLMEZ (kullanıcının
+    bilgisayarı kullanma süresi eğitim bütçesinden düşülmemeli).
+
+    Döner: (stdout, stderr, returncode, timed_out: bool)
+    """
+    proc = subprocess.Popen(
+        cmd, cwd=str(EXP_DIR), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="replace",
+    )
+    suspended = False
+    active_seconds = 0.0
+    while True:
+        try:
+            stdout, stderr = proc.communicate(timeout=poll_seconds)
+            if suspended:
+                print("    [resume] results/PAUSE kaldırıldı -- devam ediliyor")
+            return stdout, stderr, proc.returncode, False
+        except subprocess.TimeoutExpired:
+            if pause_control.is_paused():
+                if not suspended:
+                    n = pause_control.suspend_tree(proc.pid)
+                    suspended = True
+                    print(f"    [pause] duraklatıldı ({n} süreç askıda) -- "
+                          "results/PAUSE silininceye kadar bekleniyor")
+            else:
+                if suspended:
+                    n = pause_control.resume_tree(proc.pid)
+                    suspended = False
+                    print(f"    [resume] results/PAUSE kaldırıldı -- devam ediliyor ({n} süreç)")
+                active_seconds += poll_seconds
+                if active_seconds > timeout:
+                    proc.kill()
+                    try:
+                        stdout, stderr = proc.communicate(timeout=15)
+                    except Exception:
+                        stdout, stderr = "", ""
+                    return stdout, stderr, proc.returncode, True
+
+
 def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name=None, m=None) -> dict:
     """`run_single_seed.py`'yi ayrı bir OS sürecinde çalıştırır -- Faz 3.5'in
     `run_seed_isolated` deseninin genellemesi (env ile veri seti/görev geçirir,
@@ -200,33 +261,30 @@ def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name
     bs = batch_size
     for attempt in range(MAX_SEED_RETRIES + 1):
         wait_for_ram()
+        wait_if_paused()
         cmd = [sys.executable, "run_single_seed.py", "--seed", str(seed), "--batch-size", str(bs),
                "--max-anchors", str(MAX_ANCHORS), "--anchor-seed", str(ANCHOR_SEED)]
         if filter_name is not None:
             cmd += ["--k", str(k), "--filter", filter_name]
             if m is not None:
                 cmd += ["--m", str(m)]
-        try:
-            proc = subprocess.run(
-                cmd, cwd=str(EXP_DIR), env=env, capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=SEED_TIMEOUT,
-            )
-        except subprocess.TimeoutExpired:
+        stdout, stderr, returncode, timed_out = _run_subprocess_with_pause(cmd, env, SEED_TIMEOUT)
+        if timed_out:
             print(f"    [timeout] seed={seed} bs={bs} -- {SEED_TIMEOUT}s içinde bitmedi")
             if attempt == MAX_SEED_RETRIES:
                 raise RuntimeError(f"seed {seed}: {MAX_SEED_RETRIES + 1} denemede de zaman aşımı")
             bs = max(1, bs // 2)
             continue
-        if proc.returncode != 0:
-            tail = proc.stderr[-2500:]
-            print(f"    [fail] seed={seed} bs={bs} -- alt süreç başarısız (exit {proc.returncode}):\n{tail}")
+        if returncode != 0:
+            tail = stderr[-2500:]
+            print(f"    [fail] seed={seed} bs={bs} -- alt süreç başarısız (exit {returncode}):\n{tail}")
             if attempt == MAX_SEED_RETRIES:
                 raise RuntimeError(f"seed {seed}: {MAX_SEED_RETRIES + 1} denemede de başarısız:\n{tail}")
             bs = max(1, bs // 2)
             continue
-        line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT_JSON:")), None)
+        line = next((ln for ln in stdout.splitlines() if ln.startswith("RESULT_JSON:")), None)
         if line is None:
-            raise RuntimeError(f"seed {seed}: RESULT_JSON bulunamadı, stdout kuyruğu:\n{proc.stdout[-1500:]}")
+            raise RuntimeError(f"seed {seed}: RESULT_JSON bulunamadı, stdout kuyruğu:\n{stdout[-1500:]}")
         return json.loads(line[len("RESULT_JSON:"):])
     raise RuntimeError("unreachable")
 
@@ -235,20 +293,17 @@ def warm_scores(env: dict, k: int, filter_name: str, m: int) -> dict:
     """`warm_score_cache.py`'yi zaman-aşımlı bir alt süreçte çalıştırır. Zaman
     aşımı/başarısızlıkta None döner (çağıran bu varyantı atlar)."""
     wait_for_ram()
+    wait_if_paused()
     cmd = [sys.executable, "warm_score_cache.py", "--k", str(k), "--filter", filter_name,
            "--m", str(m), "--max-anchors", str(MAX_ANCHORS), "--anchor-seed", str(ANCHOR_SEED)]
-    try:
-        proc = subprocess.run(
-            cmd, cwd=str(EXP_DIR), env=env, capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=SCORE_TIMEOUT,
-        )
-    except subprocess.TimeoutExpired:
+    stdout, stderr, returncode, timed_out = _run_subprocess_with_pause(cmd, env, SCORE_TIMEOUT)
+    if timed_out:
         print(f"    [timeout] skor ısıtma ({filter_name}) -- {SCORE_TIMEOUT}s içinde bitmedi")
         return None
-    if proc.returncode != 0:
-        print(f"    [fail] skor ısıtma ({filter_name}) başarısız (exit {proc.returncode}):\n{proc.stderr[-2500:]}")
+    if returncode != 0:
+        print(f"    [fail] skor ısıtma ({filter_name}) başarısız (exit {returncode}):\n{stderr[-2500:]}")
         return None
-    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("LOG_JSON:")), None)
+    line = next((ln for ln in stdout.splitlines() if ln.startswith("LOG_JSON:")), None)
     return json.loads(line[len("LOG_JSON:"):]) if line else None
 
 
