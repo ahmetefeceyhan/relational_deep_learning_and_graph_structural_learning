@@ -140,7 +140,18 @@ NUM_NEIGHBORS = 32
 # YENİ süreç başlatmadan önce koruduğu için (çalışan bir sürecin İÇİNDEKİ
 # sıçramayı yakalayamaz), bu ikinci savunma hattı gerekliydi.
 MAX_TEXT_LEN = 100
-RAM_GUARD_MIN_GB = 2.0  # alt süreç bunun altına düşerse KENDİNİ durdurur
+# Dördüncü bulgu (2026-09-02, aynı gün): RAM_GUARD_MIN_GB=2.0 ÇOK YÜKSEK çıktı --
+# seed 1 (V0, rel-stack) bu eşiğin altındaki 1.6-2.0 GB bandında SORUNSUZ
+# tamamlandı (test_auroc=0.9047), ama sonraki her seed guard'a takılıp
+# başarısız oldu -- batch_size'ı 512'den 8'e kadar düşürmek de yardımcı
+# OLMADI (darboğaz batch_size'dan bağımsız, muhtemelen grafın CSR yapısı).
+# Bu, sistemin GERÇEK güvenli işletim noktasının ~1.6-2.0 GB bandı olduğunu,
+# 2.0 GB eşiğinin bu platonun TAM ortasına denk gelip meşru çalışmaları da
+# öldürdüğünü gösteriyor. Eşik, gerçek donmaların yaşandığı seviyenin
+# (0.67-1.38 GB, Faz 3.5 ve Faz 6'nın ilk günü) biraz üstüne, 1.0 GB'a
+# çekildi -- gözlemlenen güvenli platonun altında, gerçek felaket
+# noktasının üstünde bir orta nokta.
+RAM_GUARD_MIN_GB = 1.0  # alt süreç bunun altına düşerse KENDİNİ durdurur
 MIN_FREE_RAM_GB = 3.0  # bunun altında yeni bir alt süreç BAŞLATILMAZ, beklenir
 RAM_WAIT_SECONDS = 60
 RAM_MAX_WAITS = 30  # 30 × 60s = 30 dk bekleyip yine de dener
