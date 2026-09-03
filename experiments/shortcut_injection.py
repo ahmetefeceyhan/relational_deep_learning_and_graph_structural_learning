@@ -151,14 +151,42 @@ def cheng_luo_2hop_reference(typed_adj: dict[int, list[tuple[int, str]]], all_no
     return edges
 
 
+def _check_ram_or_raise(stage: str) -> None:
+    """`run_baseline.check_ram_or_raise` ile aynı sözleşme, döngüsel import'tan
+    kaçınmak için burada YEREL bir kopya (Faz 6, 2026-09-03): `warm_score_cache.py`
+    üzerinden çağrılan `compute_initial_embeddings` -- kendi AYRI
+    `make_pkey_fkey_graph` çağrısı (`rb.data`'dan BAĞIMSIZ, TAM İKİNCİ bir
+    materyalizasyon) -- RAM'i 0.01-0.6 GB bandına düşürüp guard'ın hiç
+    yakalayamadığı sıçramalara neden oluyordu (`warm_score_cache.py`'de hiç
+    RAM kontrolü yoktu)."""
+    import os as _os
+
+    import psutil
+
+    min_gb_env = _os.environ.get("RDL_MIN_FREE_RAM_GB")
+    if not min_gb_env:
+        return
+    min_gb = float(min_gb_env)
+    avail_gb = psutil.virtual_memory().available / 1e9
+    if avail_gb < min_gb:
+        raise MemoryError(
+            f"[ram-guard] {stage}: boş RAM {avail_gb:.2f} GB < {min_gb} GB -- "
+            "güvenli devam edilemiyor, süreç kendini durduruyor (OS donmasın diye)."
+        )
+
+
 def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int, channels: int = 32, seed: int = 0) -> np.ndarray:
     """HeteroEncoder'ın (UNTRAİNED, rastgele başlatılmış) çıktısı — tüm node
     type'lar için ORTAK `channels`-boyutlu, karşılaştırılabilir "başlangıç
     öznitelik vektörleri" (D7, kosinüs bileşeni). Eğitim gerektirmez.
 
     `run_baseline.py` ile AYNI cache dizinini kullanır — GloVe metin gömme
-    zaten hesaplanmışsa yeniden indirilmez/hesaplanmaz.
+    zaten hesaplanmışsa yeniden indirilmez/hesaplanmaz. NOT: bu, `rb.data`'dan
+    TAMAMEN BAĞIMSIZ, İKİNCİ bir `make_pkey_fkey_graph` çağrısı yapıyor --
+    grafın TÜM tensor temsilini bellekte bir kez daha materyalize ediyor
+    (Faz 6, 2026-09-03'te bulunan büyük bir RAM tüketicisi).
     """
+    import gc as _gc
     import sys
 
     import torch
@@ -171,6 +199,7 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from text_embedder import GloveTextEmbedding  # noqa: E402
 
+    _check_ram_or_raise("compute_initial_embeddings baslamadan once")
     task = load_dataset(DATASET_SPEC).load_task(TASK_NAME)
     col_to_stype_dict = get_stype_proposal(db)
     data, col_stats_dict = make_pkey_fkey_graph(
@@ -180,6 +209,7 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
         cache_dir=str(CACHE_DIR),
         remove_columns=task.hidden_columns(),
     )
+    _check_ram_or_raise("compute_initial_embeddings: ikinci make_pkey_fkey_graph sonrasi")
 
     torch.manual_seed(seed)
     encoder = HeteroEncoder(
@@ -196,6 +226,9 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
         start = offsets[t]
         vec = x_dict[t].numpy()
         emb[start : start + len(vec)] = vec
+
+    del data, col_stats_dict, encoder, x_dict
+    _gc.collect()
     return emb
 
 

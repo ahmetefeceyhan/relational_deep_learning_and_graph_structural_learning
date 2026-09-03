@@ -46,13 +46,16 @@ def main() -> None:
     # `rb.db` yeniden kullanılıyor -- ikinci bir tam `get_db()` yüklemesi
     # yapmamak için (bkz. run_single_seed.py'deki aynı düzeltmenin notu).
     db = rb.db
+    rb.check_ram_or_raise("warm_score_cache: rb.db sonrasi")
     full_graph = build_homogeneous_graph(db)
+    rb.check_ram_or_raise("warm_score_cache: build_homogeneous_graph sonrasi")
     entity_table = rb.task.entity_table
     anchors = select_anchors(full_graph, entity_table, args.max_anchors, args.anchor_seed)
 
     _edges, log = inject_with_score_cache(
         db, k=args.k, filter_name=args.filter, m=args.m, anchors=anchors
     )
+    rb.check_ram_or_raise("warm_score_cache: inject_with_score_cache sonrasi")
     print("LOG_JSON:" + json.dumps({**log, "n_anchors_used": len(anchors)}))
 
 
