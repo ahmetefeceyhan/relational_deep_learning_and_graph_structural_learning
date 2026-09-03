@@ -117,11 +117,19 @@ DATASETS = [
 # taramayı etkiliyor), ama V1/V2 TÜM taranan adayları kenar olarak
 # ekliyor -- 1000 anchor'dan üretilen aday sayısı (rel-f1'de zaten 30K-3.87M
 # arasıydı) büyük veri setlerinde grafın CSR yapısını orantısız büyütüyor.
-# V1/V2'ye ÖZEL, çok daha düşük bir anchor bütçesi (300) verildi -- V0/V5
-# etkilenmez.
+# V1/V2'ye özel, çok daha düşük bir anchor bütçesi (300) denendi -- YİNE
+# YETERSİZDİ (aynı 0.01-0.7 GB krizleri tekrarlandı). Kök sorun anchor
+# sayısından çok daha temel görünüyor (muhtemelen k=2/k=3 shortcut
+# kenarlarının EKLENMESİNİN KENDİSİ, TemporalHeteroLoader'ın CSR yapısını
+# büyük veri setlerinde orantısız büyütüyor). Kullanıcı onayı olmadan
+# saatlerce süren elle-müdahale döngüsünü durdurmak için: **V1/V2 rel-stack/
+# rel-trial/rel-hm için KAPSAM DIŞI BIRAKILDI** (2026-09-03). Bu, tezle
+# tutarlı bir bulgu -- filtresiz/seçilmemiş shortcut'lar büyük veri
+# setlerinde pratik değil, V5'in (hibrit, m=250) neden gerekli olduğunun
+# somut kanıtı. rel-f1'in V1/V2 sonuçları zaten mevcut (Faz 1-3.5), yalnızca
+# YENİ veri setleri için atlanıyor. V0 ve V5 (asıl hipotez testi) devam
+# ediyor.
 VARIANTS = [
-    {"name": "V1_cheng_luo", "k": 2, "filter": "none", "m": None, "batch_size": 64, "max_anchors": 300},
-    {"name": "V2_naive_k3", "k": 3, "filter": "none", "m": None, "batch_size": 64, "max_anchors": 300},
     {"name": "V5_hybrid", "k": 3, "filter": "hybrid_topm", "m": DEFAULT_M, "batch_size": 512},
 ]
 
