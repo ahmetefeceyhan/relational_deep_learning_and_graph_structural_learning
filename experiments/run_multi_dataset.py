@@ -129,8 +129,22 @@ DATASETS = [
 # somut kanıtı. rel-f1'in V1/V2 sonuçları zaten mevcut (Faz 1-3.5), yalnızca
 # YENİ veri setleri için atlanıyor. V0 ve V5 (asıl hipotez testi) devam
 # ediyor.
+# 🚩 Yedinci bulgu (2026-09-03): "V5_hybrid" (`hybrid_topm`) icin skor isitma da
+# 0.2-1.1 GB RAM krizlerine neden oldu, ikinci materyalizasyon kaldirilmasina
+# RAGMEN. Kok neden: `hybrid_topm`/`er_topm` filtreleri, effective resistance
+# hesabi icin grafin TAMAMININ Laplacian'ini sparse LU ile faktorize ediyor
+# (`EffectiveResistanceSolver`) -- bu, anchor sayisindan degil GRAF BOYUTUNDAN
+# olceklenir, ve rel-stack'in grafi rel-f1'den ~60x buyuk (Task 2.1'de
+# rel-f1'in 74K dugumlu grafi icin bile fill-in optimizasyonu GEREKMISTI).
+# Basit ayarlarla cozulemeyecek temel bir donanim kisiti. `semantic_topm`
+# (yalnizca untrained HeteroEncoder + Pearson korelasyonu -- hic Laplacian/
+# sparse-LU yok) bu maliyeti tasimiyor (rel-f1'de zaten V4 setup=41 dk,
+# V3/V5'in ER gerektiren 163-193 dk'sindan cok daha ucuzdu). Buyuk veri
+# setleri icin "V5" yerine semantik-yalnizca filtre kullaniliyor -- ana
+# iddianin (hibrit) tam testi degil, ama ER'siz de olsa SECIM/filtrelemenin
+# katkisini olcebiliyor (H1/H2'nin kismi testi).
 VARIANTS = [
-    {"name": "V5_hybrid", "k": 3, "filter": "hybrid_topm", "m": DEFAULT_M, "batch_size": 512},
+    {"name": "V4_semantic_filtered", "k": 3, "filter": "semantic_topm", "m": DEFAULT_M, "batch_size": 512},
 ]
 
 
