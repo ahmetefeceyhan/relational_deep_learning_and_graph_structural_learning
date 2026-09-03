@@ -218,7 +218,7 @@ def train_one_epoch(model, optimizer, loader_dict, entity_table) -> float:
         loss_accum += loss.detach().item() * pred.size(0)
         count_accum += pred.size(0)
         steps += 1
-        if steps % 200 == 0:
+        if steps % 50 == 0:
             check_ram_or_raise(f"batch {steps} sonrasi")
         if steps >= MAX_STEPS_PER_EPOCH:
             break
