@@ -138,10 +138,15 @@ def check_ram_or_raise(stage: str) -> None:
     if not min_gb_env:
         return
     min_gb = float(min_gb_env)
-    avail_gb = psutil.virtual_memory().available / 1e9
+    # Faz 6 (2026-09-03): sabit 32 GB pagefile + otomatik yönetim kapatıldıktan
+    # sonra kullanıcı bilinçli olarak disk tabanlı takasa (swap) izin verilmesini
+    # istedi -- salt fiziksel RAM'e bakan eski kontrol, pagefile'ı hiç
+    # kullanmadan (Windows daha takasa gitmeden) süreci durduruyordu. Artık
+    # fiziksel + boş swap toplamına (yani gerçekten tükenen kapasiteye) bakıyoruz.
+    avail_gb = (psutil.virtual_memory().available + psutil.swap_memory().free) / 1e9
     if avail_gb < min_gb:
         raise MemoryError(
-            f"[ram-guard] {stage}: boş RAM {avail_gb:.2f} GB < {min_gb} GB -- "
+            f"[ram-guard] {stage}: boş RAM+swap {avail_gb:.2f} GB < {min_gb} GB -- "
             "güvenli devam edilemiyor, süreç kendini durduruyor (OS donmasın diye)."
         )
 
