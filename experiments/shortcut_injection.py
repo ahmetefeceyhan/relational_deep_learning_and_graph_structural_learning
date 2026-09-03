@@ -180,36 +180,25 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
     type'lar için ORTAK `channels`-boyutlu, karşılaştırılabilir "başlangıç
     öznitelik vektörleri" (D7, kosinüs bileşeni). Eğitim gerektirmez.
 
-    `run_baseline.py` ile AYNI cache dizinini kullanır — GloVe metin gömme
-    zaten hesaplanmışsa yeniden indirilmez/hesaplanmaz. NOT: bu, `rb.data`'dan
-    TAMAMEN BAĞIMSIZ, İKİNCİ bir `make_pkey_fkey_graph` çağrısı yapıyor --
-    grafın TÜM tensor temsilini bellekte bir kez daha materyalize ediyor
-    (Faz 6, 2026-09-03'te bulunan büyük bir RAM tüketicisi).
+    Faz 6 (2026-09-03) düzeltmesi: bu fonksiyon eskiden `rb.data`'dan
+    TAMAMEN BAĞIMSIZ, İKİNCİ bir `make_pkey_fkey_graph` çağrısı yapıyordu --
+    grafın TÜM tensor temsilini bellekte bir kez daha materyalize ediyordu.
+    Bu, RAM guard'ının (yalnızca işlemler ARASINDA kontrol edebilir, bir
+    işlemin KENDİ İÇİNDEKİ geçici zirveyi yakalayamaz) atlattığı büyük bir
+    RAM tüketicisiydi. Artık `run_baseline.rb.data`/`rb.col_stats_dict`
+    (zaten materyalize edilmiş, temiz/shortcut'suz graf -- `warm_score_
+    cache.py` bunu hiç ezmiyor) YENİDEN KULLANILIYOR, ikinci materyalizasyon
+    tamamen ORTADAN KALKTI.
     """
     import gc as _gc
-    import sys
 
     import torch
-    from torch_frame.config.text_embedder import TextEmbedderConfig
-
-    from relbench.modeling.graph import make_pkey_fkey_graph
     from relbench.modeling.nn import HeteroEncoder
-    from relbench.modeling.utils import get_stype_proposal
 
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from text_embedder import GloveTextEmbedding  # noqa: E402
+    import run_baseline as rb
 
     _check_ram_or_raise("compute_initial_embeddings baslamadan once")
-    task = load_dataset(DATASET_SPEC).load_task(TASK_NAME)
-    col_to_stype_dict = get_stype_proposal(db)
-    data, col_stats_dict = make_pkey_fkey_graph(
-        db,
-        col_to_stype_dict=col_to_stype_dict,
-        text_embedder_cfg=TextEmbedderConfig(text_embedder=GloveTextEmbedding(device="cpu", out_dim=TEXT_DIM), batch_size=256),
-        cache_dir=str(CACHE_DIR),
-        remove_columns=task.hidden_columns(),
-    )
-    _check_ram_or_raise("compute_initial_embeddings: ikinci make_pkey_fkey_graph sonrasi")
+    data, col_stats_dict = rb.data, rb.col_stats_dict
 
     torch.manual_seed(seed)
     encoder = HeteroEncoder(
@@ -220,6 +209,7 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
     encoder.eval()
     with torch.no_grad():
         x_dict = encoder(data.tf_dict)
+    _check_ram_or_raise("compute_initial_embeddings: encoder calistirildiktan sonra")
 
     emb = np.zeros((n, channels), dtype=np.float64)
     for t in table_order:
@@ -227,7 +217,7 @@ def compute_initial_embeddings(db, table_order: list[str], offsets: dict, n: int
         vec = x_dict[t].numpy()
         emb[start : start + len(vec)] = vec
 
-    del data, col_stats_dict, encoder, x_dict
+    del encoder, x_dict
     _gc.collect()
     return emb
 
