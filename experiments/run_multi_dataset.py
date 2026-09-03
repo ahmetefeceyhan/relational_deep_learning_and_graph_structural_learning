@@ -400,15 +400,58 @@ def save(all_results: list[dict]) -> None:
     PARTIAL_PATH.write_text(json.dumps({"results": all_results}, indent=2), encoding="utf-8")
 
 
+def load_partial_results() -> list[dict]:
+    """Var olan `multi_dataset_partial.json`'i okur (varsa) -- KALDIĞI YERDEN
+    DEVAM etmek için (Faz 6, 2026-09-03: script birden fazla kez elle
+    yeniden başlatıldı; `main()` her zaman `DATASETS`'i BAŞTAN işliyordu --
+    rel-stack'in zaten tamamlanmış V0'ını [5 seed, ~5.8 saat] bile yeniden
+    koşacaktı. Artık zaten TAMAMLANMIŞ (skipped=False, error yok,
+    test_auroc_mean var) varyantlar atlanıyor, yalnızca eksik/başarısız
+    olanlar (ör. yeni anchor bütçesiyle) yeniden denenir)."""
+    if PARTIAL_PATH.exists():
+        try:
+            data = json.loads(PARTIAL_PATH.read_text(encoding="utf-8"))
+            results = data.get("results", [])
+            for ds in results:
+                ds.pop("_in_progress", None)  # yarım kalmış seed -- güvenilir değil, sıfırdan
+            if any(ds.get("dataset") == "rel-f1" for ds in results):
+                return results
+        except Exception:
+            pass
+    return [load_existing_relf1()]
+
+
+def is_variant_done(ds_result: dict, variant_name: str) -> bool:
+    for r in ds_result.get("results", []):
+        if r.get("name") == variant_name:
+            return (not r.get("skipped")) and r.get("error") is None and r.get("test_auroc_mean") is not None
+    return False
+
+
+def find_ds_result(all_results: list[dict], ds: str) -> dict | None:
+    for d in all_results:
+        if d.get("dataset") == ds:
+            return d
+    return None
+
+
 def main() -> None:
-    all_results = [load_existing_relf1()]
+    all_results = load_partial_results()
     save(all_results)
 
     for ds_spec in DATASETS:
         ds, task = ds_spec["dataset"], ds_spec["task"]
         print(f"\n{'='*70}\n=== VERI SETI: {ds} / {task} (n_rows~{ds_spec['n_rows']}) ===\n{'='*70}")
         env = env_for(ds, task)
-        ds_result = {"dataset": ds, "task": task, "n_rows": ds_spec["n_rows"], "results": []}
+        existing = find_ds_result(all_results, ds)
+        if existing is not None:
+            ds_result = existing
+            all_results.remove(existing)  # döngü sonunda tekrar eklenecek
+            done_names = [r["name"] for r in ds_result.get("results", [])
+                          if is_variant_done(ds_result, r["name"])]
+            print(f"  [resume] önceki çalışmadan devam ediliyor -- tamamlanmış: {done_names or 'yok'}")
+        else:
+            ds_result = {"dataset": ds, "task": task, "n_rows": ds_spec["n_rows"], "results": []}
 
         # V0 baseline (shortcut YOK -- filter=None Python None'dır, "none" STRING'i
         # DEĞİL: run_single_seed.py bu ikisini ayırt eder -- None hiç --filter
@@ -423,24 +466,32 @@ def main() -> None:
             return _on_seed_done
 
         v0_spec = {"name": "V0_baseline", "k": None, "filter": None, "m": None, "batch_size": 512}
-        try:
-            print(f"  --- {v0_spec['name']} ---")
-            result = run_variant(env, v0_spec, on_seed_done=_make_on_seed_done(v0_spec))
-            ds_result["results"].append(result)
-            if not result.get("skipped") and result.get("test_auroc_mean") is not None:
-                print(f"  {v0_spec['name']}: AUROC={result['test_auroc_mean']:.4f}±{result['test_auroc_std']:.4f}")
-        except Exception:
-            print(f"  🚩 {v0_spec['name']} BAŞARISIZ:")
-            traceback.print_exc()
-            ds_result["results"].append({**v0_spec, "error": traceback.format_exc(),
-                                          "test_auroc_mean": None, "test_auroc_std": None})
-        finally:
-            ds_result.pop("_in_progress", None)
-            all_results.append(ds_result)
-            save(all_results)
-            all_results.pop()
+        if is_variant_done(ds_result, v0_spec["name"]):
+            print(f"  --- {v0_spec['name']} zaten tamamlanmış, atlanıyor ---")
+        else:
+            ds_result["results"] = [r for r in ds_result["results"] if r.get("name") != v0_spec["name"]]
+            try:
+                print(f"  --- {v0_spec['name']} ---")
+                result = run_variant(env, v0_spec, on_seed_done=_make_on_seed_done(v0_spec))
+                ds_result["results"].append(result)
+                if not result.get("skipped") and result.get("test_auroc_mean") is not None:
+                    print(f"  {v0_spec['name']}: AUROC={result['test_auroc_mean']:.4f}±{result['test_auroc_std']:.4f}")
+            except Exception:
+                print(f"  🚩 {v0_spec['name']} BAŞARISIZ:")
+                traceback.print_exc()
+                ds_result["results"].append({**v0_spec, "error": traceback.format_exc(),
+                                              "test_auroc_mean": None, "test_auroc_std": None})
+            finally:
+                ds_result.pop("_in_progress", None)
+                all_results.append(ds_result)
+                save(all_results)
+                all_results.pop()
 
         for spec in VARIANTS:
+            if is_variant_done(ds_result, spec["name"]):
+                print(f"  --- {spec['name']} zaten tamamlanmış, atlanıyor ---")
+                continue
+            ds_result["results"] = [r for r in ds_result["results"] if r.get("name") != spec["name"]]
             print(f"  --- {spec['name']} (k={spec['k']}, filter={spec['filter']}, m={spec['m']}) ---")
             try:
                 result = run_variant(env, spec, on_seed_done=_make_on_seed_done(spec))
