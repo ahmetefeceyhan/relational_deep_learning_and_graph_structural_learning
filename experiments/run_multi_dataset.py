@@ -107,9 +107,21 @@ DATASETS = [
 # ablasyonu, ana hipotezleri (H1: V5 baseline+V1'i geçer mi, H2: kazanç
 # derinlikten mi seçimden mi gelir) test etmek için ZORUNLU değil. V0/V1/V2/
 # V5 kalan 4 varyant hâlâ H1 VE H2'yi tam test edebiliyor.
+#
+# 🚩 Altıncı bulgu (2026-09-02/03, aynı oturum): V1/V2 (filtresiz -- TÜM k-hop
+# adayları shortcut olarak eklenir) rel-stack VE rel-trial'da defalarca RAM'i
+# 0.01-0.7 GB bandına düşürüp guard'ın (batch-seviyesi kontroller dahil)
+# yetişemediği ANLIK sıçramalara neden oldu -- birden fazla kez elle
+# müdahale (süreç öldürme) gerekti. Kök neden: anchor sayısı (1000) V0/V5 için
+# sorun değil (V5 yalnızca m=250 kenar EKLİYOR, anchor sayısı yalnızca
+# taramayı etkiliyor), ama V1/V2 TÜM taranan adayları kenar olarak
+# ekliyor -- 1000 anchor'dan üretilen aday sayısı (rel-f1'de zaten 30K-3.87M
+# arasıydı) büyük veri setlerinde grafın CSR yapısını orantısız büyütüyor.
+# V1/V2'ye ÖZEL, çok daha düşük bir anchor bütçesi (300) verildi -- V0/V5
+# etkilenmez.
 VARIANTS = [
-    {"name": "V1_cheng_luo", "k": 2, "filter": "none", "m": None, "batch_size": 64},
-    {"name": "V2_naive_k3", "k": 3, "filter": "none", "m": None, "batch_size": 64},
+    {"name": "V1_cheng_luo", "k": 2, "filter": "none", "m": None, "batch_size": 64, "max_anchors": 300},
+    {"name": "V2_naive_k3", "k": 3, "filter": "none", "m": None, "batch_size": 64, "max_anchors": 300},
     {"name": "V5_hybrid", "k": 3, "filter": "hybrid_topm", "m": DEFAULT_M, "batch_size": 512},
 ]
 
@@ -254,7 +266,8 @@ def _run_subprocess_with_pause(cmd: list[str], env: dict, timeout: float, poll_s
                     return stdout, stderr, proc.returncode, True
 
 
-def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name=None, m=None) -> dict:
+def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name=None, m=None,
+                       max_anchors: int = MAX_ANCHORS) -> dict:
     """`run_single_seed.py`'yi ayrı bir OS sürecinde çalıştırır -- Faz 3.5'in
     `run_seed_isolated` deseninin genellemesi (env ile veri seti/görev geçirir,
     OOM'da batch_size yarılayıp yeniden dener)."""
@@ -263,7 +276,7 @@ def run_seed_isolated(env: dict, seed: int, batch_size: int, k=None, filter_name
         wait_for_ram()
         wait_if_paused()
         cmd = [sys.executable, "run_single_seed.py", "--seed", str(seed), "--batch-size", str(bs),
-               "--max-anchors", str(MAX_ANCHORS), "--anchor-seed", str(ANCHOR_SEED)]
+               "--max-anchors", str(max_anchors), "--anchor-seed", str(ANCHOR_SEED)]
         if filter_name is not None:
             cmd += ["--k", str(k), "--filter", filter_name]
             if m is not None:
@@ -313,6 +326,7 @@ def run_variant(env: dict, spec: dict, on_seed_done=None) -> dict:
     makine seed 5'te/yakınında donunca 4 tamamlanmış seed'in sonucu bile
     `multi_dataset_partial.json`'a hiç yazılmamıştı (yalnızca `_preds/` CSV'leri
     kalmıştı). Artık her seed sonrası ANINDA ara-kayıt yapılıyor."""
+    max_anchors = spec.get("max_anchors", MAX_ANCHORS)
     t0 = time.perf_counter()
     score_log = None
     if spec["filter"] not in (None, "none"):
@@ -325,7 +339,7 @@ def run_variant(env: dict, spec: dict, on_seed_done=None) -> dict:
     runs = []
     for seed in SEEDS:
         result = run_seed_isolated(env, seed, spec["batch_size"], k=spec["k"],
-                                    filter_name=spec["filter"], m=spec["m"])
+                                    filter_name=spec["filter"], m=spec["m"], max_anchors=max_anchors)
         runs.append(result)
         print(f"    seed={seed} test_auroc={result['test_auroc']:.4f}")
         if on_seed_done is not None:
