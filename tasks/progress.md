@@ -877,3 +877,139 @@ düşerse süreç otomatik sonlandırılır) ile. Sonuç bu bölüme eklenecek.
   satır, en KÜÇÜK kalan veri seti) doğrulandı — rel-event gibi 10× daha büyük veri
   setlerinde yeterli olup olmadığı ayrıca gözlenmeli, gerekirse `MAX_TEXT_LEN` daha da
   düşürülebilir (mekanizma zaten hazır, yalnızca sabit değiştirilir).
+
+## 2026-09-03: Pagefile fix + kök neden bulundu (compute_type_correlations anchor sınırını atlıyordu)
+
+Kullanıcı isteği ("ram yerine disk üzerinden bu işi halletmek istiyorum") üzerine sabit
+32-64 GB Windows pagefile kuruldu (`AutomaticManagedPagefile=False`), reboot sonrası
+kalıcılığı doğrulandı. `run_baseline.check_ram_or_raise` ve `shortcut_injection._check_ram_or_raise`
+artık yalnızca fiziksel RAM'e değil, `psutil.virtual_memory().available + psutil.swap_memory().free`
+toplamına bakıyor. `run_multi_dataset.py`'deki eşikler buna göre gevşetildi
+(`RAM_GUARD_MIN_GB=0.3`, `MIN_FREE_RAM_GB=1.0`, yeni `MIN_FREE_VIRTUAL_GB=4.0` sanal bellek
+kontrolü eklendi — `wait_for_ram` artık hem fiziksel hem sanal belleği kontrol ediyor).
+
+Reboot sonrası devam eden koşuda rel-trial V4_semantic_filtered gerçek bir `MemoryError` ile
+düştü (`shortcut_injection.find_k_hop_candidates`, `result.setdefault(...)` satırında). Kök
+neden bulundu: `compute_type_correlations`, `find_k_hop_candidates`'ı çağıranın ZATEN
+sınırlandırdığı `anchors` listesiyle DEĞİL, `task.get_table("train")`'deki TÜM sürücülerle
+(`driver_label.index`) çağırıyordu — `MAX_ANCHORS` bütçesini tamamen atlayıp k=3 için
+kombinatorik patlamaya yol açıyordu. **Düzeltme:** `compute_type_correlations`'a `anchors`
+parametresi eklendi, verildiğinde `driver_label` bu anchor kümesiyle kesişime indiriliyor;
+`inject_shortcuts` artık kendi `anchors`'ını buraya da geçiyor. `tests/test_injection.py`
+tam takım (7/7) yeşil, geriye dönük uyumlu (varsayılan `anchors=None` eski davranışı korur).
+
+Düzeltmelerle `run_multi_dataset.py` yeniden başlatıldı (resume mantığıyla, PID değişti);
+rel-stack tamamlandı (V0=0.9062±0.0003), rel-trial V0=0.6573±0.0039 tamamlandı,
+V4_semantic_filtered şimdi yeni kod ile yeniden deneniyor. Sonuç bu bölüme eklenecek.
+
+## 2026-09-04: Koşu TAMAMLANDI — V0 baseline'lar elde edildi, V4 3 büyük veri setinin hiçbirinde tamamlanamadı
+
+`run_multi_dataset.py` sonunda temiz çıktı (süreç kalmadı, `results/multi_dataset.json` ve
+`results/multi_dataset_table.md` yazıldı). Nihai tablo:
+
+| Veri seti | Satır | V0_baseline | V4_semantic_filtered |
+|---|---|---|---|
+| rel-f1 | 74063 | 0.7853±0.0233 | 0.7745±0.0378 (V1-V5 hepsi tamam, bkz. Faz 3.5) |
+| rel-stack | 4247264 | 0.9061±0.0006 | ❌ ATLANDI — gerçek hata (aşağıda) |
+| rel-trial | 5434924 | 0.6573±0.0039 | ❌ ATLANDI — 14400s (4 saat) skor-ısıtma zaman aşımı |
+| rel-hm | 16664809 | 0.6838±0.0027 | ❌ ATLANDI — 14400s (4 saat) skor-ısıtma zaman aşımı |
+
+**Yeni bulunan hata (rel-stack, V4_semantic_filtered):**
+```
+ValueError: cannot convert to 'int64'-dtype NumPy array with missing values.
+Specify an appropriate 'na_value' for this dtype.
+```
+Kök neden henüz izlenmedi ama en olası yer `shortcut_injection.build_typed_adjacency`'deki
+`table.df[fkey_col].to_numpy(dtype=np.int64)` satırı — rel-stack'in bazı fkey sütunlarında
+(nullable/opsiyonel ilişki) `NaN` bulunuyor olabilir, bu rel-f1'de hiç karşılaşılmamış bir
+durum (rel-f1'in fkey'leri hep dolu). rel-f1'in küçük ölçeği bu satırı hiç test etmemiş.
+
+**Zaman aşımı (rel-trial, rel-hm):** `warm_score_cache.py` alt süreci 4 saat içinde
+bitmedi — `compute_type_correlations` düzeltmesi (anchor sınırına uyma) k=3 kombinatorik
+patlamayı ÖNLEDİ (artık `MemoryError` yok) ama semantic embedding + korelasyon hesaplama
+hattının geri kalanı bu ölçekte (5.4M ve 16.6M satır) hâlâ çok yavaş — büyük ihtimalle
+`compute_initial_embeddings`'in `HeteroEncoder` çalıştırması veya `find_k_hop_candidates`'ın
+kendisi (anchor sayısı MAX_ANCHORS=1000 ile sınırlı olsa da, k=3 taraması hâlâ ağır).
+
+**Sonuç durumu:** H1/H2 hipotezinin (ER+semantic-guided k=3 shortcut'ların büyük veri
+setlerinde faydası) 3 yeni veri setinde TEST EDİLEMEDİ — yalnızca V0 baseline'lar elde
+edildi. rel-f1'deki (Faz 3.5) sonuç tek başına ayakta kalıyor: V4_semantic_filtered orada
+V0'dan daha KÖTÜ (0.7745 < 0.7853), V1(cheng-luo, filtresiz)'in en iyisi olduğu (0.8034)
+gözlemi hâlâ geçerli. Bu, "genişletme" kararının orijinal amacını (birden fazla veri
+setinde karşılaştırma) şu an için karşılamıyor — kullanıcıya bildirilecek, devam etme
+kararı (int64/NaN hatasını düzeltip + timeout'u artırıp yeniden mi denemeli, yoksa mevcut
+kanıtla mı (yalnızca rel-f1) sonuca varılmalı) kullanıcıya bırakılmalı.
+
+---
+
+## 2026-09-04 — FAZ 6 KAPANIŞ ÖZETİ: tüm bulgular (karar için)
+
+Bu bölüm, Faz 6'nın (çoklu-veri-seti genişletmesi) tüm çalışması bittiğinde ulaşılan
+durumun TEK-YERDE özeti. Kullanıcı bu özet üzerinden nasıl ilerleneceğine karar verecek.
+
+### Arka plan / neden buradayız
+
+Faz 1-3.5, yalnızca **rel-f1** üzerinde, effective-resistance (ER) + semantic-guided k=3
+shortcut kenarlarının GNN performansına katkısını test etti. Sonuç istatistiksel olarak
+belirsizdi. Kullanıcı kararı: **genişlet** — RelBench makalesindeki tüm veri setlerinde
+tekrarla, tek bir tabloda topla. Zaman/kaynak kısıtı nedeniyle kapsam sonradan daraltıldı:
+en büyük 3 veri seti (rel-avito/rel-amazon/rel-event) tamamen kapsam dışı bırakıldı, geri
+kalan 3 yeni veri setinde (rel-stack/rel-trial/rel-hm) yalnızca V0 (baseline) ve
+V4_semantic_filtered (semantic-guided k=3, ER'siz — Laplacian hesaplaması büyük graflarda
+pratik değil bulunduğu için hybrid_topm yerine kullanıldı) varyantları denendi;
+V1/V2 (filtresiz shortcut) de RAM sorunları nedeniyle bu 3 veri setinden çıkarıldı.
+
+### Yol boyunca çözülen altyapı sorunları (artık stabil)
+
+1. **RAM/donma krizi** (ilk gece bilgisayar kilitlendi) — kök nedenler: (a) uzun serbest-metin
+   sütunlarının (rel-stack: `postHistory.Text`, `posts.Body`) ham metin olarak belleğe
+   yüklenmesi → `trim_large_text_columns` ile kırpma (MAX_TEXT_LEN=100) çözdü; (b) veri
+   setinin birden fazla yerde bağımsız olarak yeniden materyalize edilmesi (çift `get_db()`,
+   `compute_initial_embeddings`'in ikinci `make_pkey_fkey_graph` çağrısı) → tekilleştirildi.
+2. **Windows pagefile'ı sabit 32-64 GB'a ayarlandı** (`AutomaticManagedPagefile=False`),
+   kullanıcı isteğiyle ("ram yerine disk"); reboot sonrası kalıcılığı doğrulandı. RAM
+   guard'ları artık fiziksel+swap toplamına bakıyor, yalnızca fiziksel RAM'e değil.
+3. **Gerçek kök-neden bug'ı bulundu ve düzeltildi:** `compute_type_correlations`,
+   `find_k_hop_candidates`'ı çağıranın sınırladığı `anchors` bütçesini (MAX_ANCHORS)
+   ATLAYIP TÜM train sürücüleriyle çağırıyordu → k=3 kombinatorik patlama → `MemoryError`.
+   Düzeltme sonrası bu spesifik hata bir daha görülmedi.
+4. **Pause/resume** (`pause_control.py`) ve **resume-from-partial-results** mekanizmaları
+   eklendi — kullanıcı bilgisayarı kullanmak istediğinde süreci gerçekten askıya alabiliyor,
+   ve zorla kapatma sonrası tamamlanmış sonuçlar kaybolmuyor.
+
+### Nihai sonuç tablosu
+
+| Veri seti | Görev | Satır | V0_baseline (AUROC) | V4_semantic_filtered (AUROC) | Not |
+|---|---|---|---|---|---|
+| rel-f1 | driver-top3 | 74,063 | 0.7853 ± 0.0233 | 0.7745 ± 0.0378 | V0-V5 TAM (Faz 3.5). En iyi: **V1_cheng_luo (filtresiz) 0.8034**, en kötü: V2_naive_k3 0.7773 |
+| rel-stack | user-engagement | 4,247,264 | **0.9061 ± 0.0006** | ❌ ATLANDI | Skor ısıtma gerçek hatayla çöktü: `ValueError: cannot convert to 'int64'-dtype NumPy array with missing values` |
+| rel-trial | study-outcome | 5,434,924 | **0.6573 ± 0.0039** | ❌ ATLANDI | Skor ısıtma 14400s (4 saat) zaman aşımına uğradı, çökmedi |
+| rel-hm | user-churn | 16,664,809 | **0.6838 ± 0.0027** | ❌ ATLANDI | Skor ısıtma 14400s (4 saat) zaman aşımına uğradı, çökmedi |
+
+(rel-f1 dışındaki tüm V1/V2/V3/V5 varyantları, kaynak kısıtı nedeniyle bilinçli olarak
+denenmedi — bkz. yukarıdaki "Yol boyunca..." bölümü madde başlangıcı.)
+
+### Açık/bilinmeyen kök nedenler (henüz izlenmedi)
+
+- **rel-stack int64/NaN hatası:** en olası yer `shortcut_injection.build_typed_adjacency`
+  içindeki `table.df[fkey_col].to_numpy(dtype=np.int64)` satırı — bazı fkey sütunlarında
+  (nullable/opsiyonel ilişki) `NaN` olabilir; rel-f1'in tüm fkey'leri dolu olduğu için bu
+  hiç tetiklenmemişti. Kesin doğrulama yapılmadı.
+- **rel-trial/rel-hm zaman aşımı:** hangi alt adımın (semantic embedding hesaplama mı,
+  `find_k_hop_candidates`'ın k=3 taraması mı, yoksa `compute_type_correlations`'ın kendisi
+  mi) asıl darboğaz olduğu profillenmedi — yalnızca "4 saatte bitmedi" bilgisi var.
+
+### Kararı gerektiren sorular
+
+1. **Devam mı, dur mu?** int64/NaN hatası muhtemelen küçük bir düzeltme (fkey sütununu
+   NaN-güvenli şekilde işlemek), ama zaman aşımı sorunu daha temel bir performans/ölçek
+   sorunu olabilir — düzeltmek günler sürebilir.
+2. **Zaman aşımını artırmak mantıklı mı?** 4 saat zaten uzun; 8-12 saate çıkarmak rel-hm
+   (16.6M satır) için bile yetmeyebilir, kaynak/zaman maliyeti belirsiz.
+3. **Yoksa mevcut kanıtla mı sonuca varılmalı?** Elimizdeki tek tam karşılaştırma hâlâ
+   rel-f1 (Faz 3.5) — orada semantic-guided filtrelemenin (V4) baseline'dan daha kötü,
+   filtresiz shortcut'ların (V1) en iyi olduğu gözlemi var. 3 yeni veri setinde bu hipotez
+   HİÇ test edilemedi, yalnızca "GNN baseline'ları bu veri setlerinde çalışıyor" bilgisi
+   elde edildi.
+
+Sonraki adım kullanıcı kararına bağlı — bu dosyayı temel alarak ilerlenecek.

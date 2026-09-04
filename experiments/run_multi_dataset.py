@@ -187,8 +187,21 @@ MAX_TEXT_LEN = 100
 # (0.67-1.38 GB, Faz 3.5 ve Faz 6'nın ilk günü) biraz üstüne, 1.0 GB'a
 # çekildi -- gözlemlenen güvenli platonun altında, gerçek felaket
 # noktasının üstünde bir orta nokta.
-RAM_GUARD_MIN_GB = 1.0  # alt süreç bunun altına düşerse KENDİNİ durdurur
-MIN_FREE_RAM_GB = 3.0  # bunun altında yeni bir alt süreç BAŞLATILMAZ, beklenir
+# Beşinci bulgu (2026-09-03): kullanıcı isteği üzerine ("ram yerine disk
+# üzerinden bu işi halletmek istiyorum") sabit 32-64 GB'lık bir Windows
+# pagefile kuruldu (AutomaticManagedPagefile=False, reboot sonrası kalıcı
+# olduğu doğrulandı). Bu, önceki donmaların kök nedenini (fiziksel RAM
+# tükenince YEDEK YOK, OS donuyor) ortadan kaldırıyor -- artık fiziksel RAM
+# azaldığında Windows sayfalamaya (disk'e) geçebilir. Bu yüzden eşikler,
+# "fiziksel RAM azaldı -> hemen durdur" mantığından "gerçekten hem fiziksel
+# hem sanal bellek tükeniyor -> durdur" mantığına kaydırıldı: fiziksel RAM
+# eşiği düşürüldü (artık düşük fiziksel RAM tek başına tehlike değil, disk
+# devreye giriyor), ama gerçek bir felaketi (pagefile de dahil tam tükenme)
+# yakalamak için wait_for_ram ayrıca toplam sanal bellek boşluğunu da kontrol
+# eder (bkz. aşağıdaki güncellenmiş wait_for_ram).
+RAM_GUARD_MIN_GB = 0.3  # alt süreç bunun altına düşerse KENDİNİ durdurur (fiziksel RAM)
+MIN_FREE_RAM_GB = 1.0  # bunun altında yeni bir alt süreç BAŞLATILMAZ, beklenir (fiziksel RAM)
+MIN_FREE_VIRTUAL_GB = 4.0  # pagefile dahil toplam boş sanal bellek bu eşiğin altındaysa da beklenir
 RAM_WAIT_SECONDS = 60
 RAM_MAX_WAITS = 30  # 30 × 60s = 30 dk bekleyip yine de dener
 
@@ -215,15 +228,22 @@ def wait_for_ram(min_gb: float = MIN_FREE_RAM_GB) -> None:
         try:
             out = sp.run(
                 ["powershell", "-NoProfile", "-Command",
-                 "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"],
+                 "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory;"
+                 "(Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory"],
                 capture_output=True, text=True, timeout=30,
             )
-            free_gb = float(out.stdout.strip()) / 1024 / 1024
+            lines = out.stdout.strip().splitlines()
+            free_gb = float(lines[0]) / 1024 / 1024
+            free_virtual_gb = float(lines[1]) / 1024 / 1024
         except Exception:
             return  # ölçülemiyorsa engelleme, devam et
-        if free_gb >= min_gb:
+        # Pagefile kurulduktan sonra (2026-09-03) düşük fiziksel RAM tek
+        # başına engelleyici değil -- sanal bellek (pagefile dahil) de
+        # yeterliyse devam edilir, sistem swap'a güvenir.
+        if free_gb >= min_gb or free_virtual_gb >= MIN_FREE_VIRTUAL_GB:
             return
-        print(f"    [ram-wait] boş RAM {free_gb:.2f} GB < {min_gb} GB -- {RAM_WAIT_SECONDS}s bekleniyor "
+        print(f"    [ram-wait] boş RAM {free_gb:.2f} GB < {min_gb} GB VE boş sanal bellek "
+              f"{free_virtual_gb:.2f} GB < {MIN_FREE_VIRTUAL_GB} GB -- {RAM_WAIT_SECONDS}s bekleniyor "
               f"({attempt + 1}/{RAM_MAX_WAITS})")
         time.sleep(RAM_WAIT_SECONDS)
     print(f"    [ram-wait] {RAM_MAX_WAITS} deneme sonrası hâlâ düşük -- yine de devam ediliyor")

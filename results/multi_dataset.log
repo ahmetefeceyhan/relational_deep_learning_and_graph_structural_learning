@@ -1,0 +1,79 @@
+
+======================================================================
+=== VERI SETI: rel-stack / user-engagement (n_rows~4247264) ===
+======================================================================
+  [resume] önceki çalışmadan devam ediliyor -- tamamlanmış: yok
+  --- V0_baseline ---
+    seed=1 test_auroc=0.9055
+    seed=2 test_auroc=0.9069
+    seed=3 test_auroc=0.9056
+    seed=4 test_auroc=0.9057
+    seed=5 test_auroc=0.9067
+  V0_baseline: AUROC=0.9061±0.0006
+  --- V4_semantic_filtered (k=3, filter=semantic_topm, m=250) ---
+    [fail] skor ısıtma (semantic_topm) başarısız (exit 1):
+ to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+Traceback (most recent call last):
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\experiments\warm_score_cache.py", line 63, in <module>
+    main()
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\experiments\warm_score_cache.py", line 50, in main
+    full_graph = build_homogeneous_graph(db)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\experiments\effective_resistance.py", line 77, in build_homogeneous_graph
+    fkey_vals = table.df[fkey_col].to_numpy(dtype=np.int64)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\pandas\core\base.py", line 664, in to_numpy
+    return self.array.to_numpy(dtype, copy=copy, na_value=na_value, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\pandas\core\arrays\masked.py", line 589, in to_numpy
+    raise ValueError(
+ValueError: cannot convert to 'int64'-dtype NumPy array with missing values. Specify an appropriate 'na_value' for this dtype.
+
+=== rel-stack TAMAMLANDI ===
+
+======================================================================
+=== VERI SETI: rel-trial / study-outcome (n_rows~5434924) ===
+======================================================================
+  [resume] önceki çalışmadan devam ediliyor -- tamamlanmış: ['V0_baseline']
+  --- V0_baseline zaten tamamlanmış, atlanıyor ---
+  --- V4_semantic_filtered (k=3, filter=semantic_topm, m=250) ---
+    [timeout] skor ısıtma (semantic_topm) -- 14400s içinde bitmedi
+=== rel-trial TAMAMLANDI ===
+
+======================================================================
+=== VERI SETI: rel-hm / user-churn (n_rows~16664809) ===
+======================================================================
+  --- V0_baseline ---
+    seed=1 test_auroc=0.6807
+    seed=2 test_auroc=0.6867
+    seed=3 test_auroc=0.6858
+    seed=4 test_auroc=0.6804
+    seed=5 test_auroc=0.6855
+  V0_baseline: AUROC=0.6838±0.0027
+  --- V4_semantic_filtered (k=3, filter=semantic_topm, m=250) ---
+    [timeout] skor ısıtma (semantic_topm) -- 14400s içinde bitmedi
+=== rel-hm TAMAMLANDI ===
+
+# Çoklu Veri Seti Varyant Matrisi — Faz 6
+
+| Veri seti | Görev | Satır | Varyant | Test AUROC (ort±std) | Kenar | Eğitim/seed |
+|---|---|---|---|---|---|---|
+| rel-f1 | driver-top3 | 74063 | V0_baseline | 0.7853 ± 0.0233 | 0 | 26.4 sn |
+| rel-f1 | driver-top3 | 74063 | V1_cheng_luo | 0.8034 ± 0.0203 | 30584 | 592.7 sn |
+| rel-f1 | driver-top3 | 74063 | V2_naive_k3 | 0.7773 ± 0.0310 | 3867463 | 829.2 sn |
+| rel-f1 | driver-top3 | 74063 | V3_er_filtered | 0.7899 ± 0.0278 | 250 | 27.7 sn |
+| rel-f1 | driver-top3 | 74063 | V4_semantic_filtered | 0.7745 ± 0.0378 | 250 | 29.4 sn |
+| rel-f1 | driver-top3 | 74063 | V5_hybrid | 0.7763 ± 0.0282 | 250 | 29.2 sn |
+| rel-stack | user-engagement | 4247264 | V0_baseline | 0.9061 ± 0.0006 | 0 | 4172.1 sn |
+| rel-stack | user-engagement | 4247264 | V4_semantic_filtered | 🚩 ATLANDI (skor ısıtma zaman aşımı/başarısız) | | |
+| rel-trial | study-outcome | 5434924 | V0_baseline | 0.6573 ± 0.0039 | 0 | 64.5 sn |
+| rel-trial | study-outcome | 5434924 | V4_semantic_filtered | 🚩 ATLANDI (skor ısıtma zaman aşımı/başarısız) | | |
+| rel-hm | user-churn | 16664809 | V0_baseline | 0.6838 ± 0.0027 | 0 | 2218.6 sn |
+| rel-hm | user-churn | 16664809 | V4_semantic_filtered | 🚩 ATLANDI (skor ısıtma zaman aşımı/başarısız) | | |
+
+[run_multi_dataset] Yazıldı: C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\results\multi_dataset.json, C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\results\multi_dataset_table.md

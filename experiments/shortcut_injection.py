@@ -231,10 +231,19 @@ def compute_type_correlations(
     offsets: dict,
     k: int,
     train_only: bool = True,
+    anchors: Optional[list[int]] = None,
 ) -> dict[str, tuple[Optional[str], float]]:
     """Her node type için: (en_iyi_sayısal_sütun, Pearson r). YALNIZCA
     `task.get_table("train")`'den hesaplanır (sızıntı koruması, bkz. modül
     docstring'i ve `tests/test_injection.py::test_no_leakage`).
+
+    Faz 6 (2026-09-03) düzeltmesi: bu fonksiyon eskiden `find_k_hop_candidates`'ı
+    train tablosundaki TÜM sürücülerle (`driver_label.index`, `anchors`
+    parametresinden BAĞIMSIZ) çağırıyordu -- büyük veri setlerinde (ör.
+    rel-trial: yüz binlerce sürücü) bu, `inject_shortcuts`'ın kendi anchor
+    bütçesini (MAX_ANCHORS) tamamen atlayıp k=3 için kombinatorik patlamaya
+    ve gerçek bir `MemoryError`'a yol açıyordu. Artık çağıranın ZATEN
+    sınırlandırdığı `anchors` listesi buraya da aktarılıp kesişim alınıyor.
     """
     ds = load_dataset(DATASET_SPEC)
     task = ds.load_task(TASK_NAME)
@@ -243,6 +252,9 @@ def compute_type_correlations(
     driver_label = train_df.groupby(task.entity_col)[task.target_col].mean()
 
     driver_offset = offsets[task.entity_table]
+    if anchors is not None:
+        anchor_driver_ids = {a - driver_offset for a in anchors}
+        driver_label = driver_label[driver_label.index.isin(anchor_driver_ids)]
     out: dict[str, tuple[Optional[str], float]] = {}
 
     for t in table_order:
@@ -355,7 +367,9 @@ def inject_shortcuts(
                 e.score = float(sn)
     if filter_name in ("semantic_topm", "hybrid_topm"):
         emb = compute_initial_embeddings(db, full_graph.table_order, full_graph.offsets, full_graph.n)
-        type_corr = compute_type_correlations(db, typed_adj, full_graph.table_order, full_graph.offsets, k=k)
+        type_corr = compute_type_correlations(
+            db, typed_adj, full_graph.table_order, full_graph.offsets, k=k, anchors=anchors
+        )
 
         cos_raw = np.array(
             [

@@ -1,0 +1,288 @@
+{
+  "results": [
+    {
+      "dataset": "rel-f1",
+      "task": "driver-top3",
+      "n_rows": 74063,
+      "already_done_phase": "Faz 1-3.5",
+      "results": [
+        {
+          "name": "V0_baseline",
+          "k": null,
+          "filter": null,
+          "m": null,
+          "batch_size": 512,
+          "skipped": false,
+          "n_edges_added": 0,
+          "test_auroc_mean": 0.7852646843645485,
+          "test_auroc_std": 0.023278488923814133,
+          "mean_train_seconds_per_seed": 26.404385319998255
+        },
+        {
+          "name": "V1_cheng_luo",
+          "k": 2,
+          "filter": "none",
+          "m": null,
+          "batch_size": 16,
+          "skipped": false,
+          "n_edges_added": 30584,
+          "test_auroc_mean": 0.8033627717391305,
+          "test_auroc_std": 0.020333426009509478,
+          "mean_train_seconds_per_seed": 592.6628219399994
+        },
+        {
+          "name": "V2_naive_k3",
+          "k": 3,
+          "filter": "none",
+          "m": null,
+          "batch_size": 64,
+          "skipped": false,
+          "n_edges_added": 3867463,
+          "test_auroc_mean": 0.7772927989130436,
+          "test_auroc_std": 0.03095015380355999,
+          "mean_train_seconds_per_seed": 829.1788012799982
+        },
+        {
+          "name": "V3_er_filtered",
+          "k": 3,
+          "filter": "er_topm",
+          "m": 250,
+          "batch_size": 512,
+          "skipped": false,
+          "n_edges_added": 250,
+          "test_auroc_mean": 0.7898999268394647,
+          "test_auroc_std": 0.027771994676757616,
+          "mean_train_seconds_per_seed": 27.657866559998364
+        },
+        {
+          "name": "V4_semantic_filtered",
+          "k": 3,
+          "filter": "semantic_topm",
+          "m": 250,
+          "batch_size": 512,
+          "skipped": false,
+          "n_edges_added": 250,
+          "test_auroc_mean": 0.7745283758361204,
+          "test_auroc_std": 0.03775729664017371,
+          "mean_train_seconds_per_seed": 29.39093667999841
+        },
+        {
+          "name": "V5_hybrid",
+          "k": 3,
+          "filter": "hybrid_topm",
+          "m": 250,
+          "batch_size": 512,
+          "skipped": false,
+          "n_edges_added": 250,
+          "test_auroc_mean": 0.7762920673076923,
+          "test_auroc_std": 0.028170844720937747,
+          "mean_train_seconds_per_seed": 29.19255054000241
+        }
+      ]
+    },
+    {
+      "dataset": "rel-stack",
+      "task": "user-engagement",
+      "n_rows": 4247264,
+      "results": [
+        {
+          "name": "V0_baseline",
+          "k": null,
+          "filter": null,
+          "m": null,
+          "batch_size": 512,
+          "skipped": false,
+          "n_edges_added": 0,
+          "setup_seconds": 9.000004865811206e-07,
+          "runs": [
+            {
+              "seed": 1,
+              "best_val_auroc": 0.9018622007063977,
+              "test_auroc": 0.9054906644439777,
+              "train_seconds": 4022.1083334000004,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 2,
+              "best_val_auroc": 0.9026353416503524,
+              "test_auroc": 0.906891402084906,
+              "train_seconds": 4250.720098899999,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 3,
+              "best_val_auroc": 0.9019653912320675,
+              "test_auroc": 0.9056425450418637,
+              "train_seconds": 4319.110451399998,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 4,
+              "best_val_auroc": 0.9024151793243373,
+              "test_auroc": 0.9057164520572345,
+              "train_seconds": 4166.757682200001,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 5,
+              "best_val_auroc": 0.9032353342019016,
+              "test_auroc": 0.9066824855241579,
+              "train_seconds": 4101.909271199998,
+              "actual_batch_size": 512
+            }
+          ],
+          "test_auroc_mean": 0.9060847098304279,
+          "test_auroc_std": 0.0005817390449979211,
+          "mean_train_seconds_per_seed": 4172.121167419999
+        },
+        {
+          "name": "V4_semantic_filtered",
+          "k": 3,
+          "filter": "semantic_topm",
+          "m": 250,
+          "batch_size": 512,
+          "skipped": true,
+          "reason": "skor \u0131s\u0131tma zaman a\u015f\u0131m\u0131/ba\u015far\u0131s\u0131z",
+          "test_auroc_mean": null,
+          "test_auroc_std": null
+        }
+      ]
+    },
+    {
+      "dataset": "rel-trial",
+      "task": "study-outcome",
+      "n_rows": 5434924,
+      "results": [
+        {
+          "name": "V0_baseline",
+          "k": null,
+          "filter": null,
+          "m": null,
+          "batch_size": 512,
+          "skipped": false,
+          "n_edges_added": 0,
+          "setup_seconds": 1.2000000424450263e-06,
+          "runs": [
+            {
+              "seed": 1,
+              "best_val_auroc": 0.6350457248290067,
+              "test_auroc": 0.6515745886455269,
+              "train_seconds": 65.50273619999984,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 2,
+              "best_val_auroc": 0.6422249920701933,
+              "test_auroc": 0.6608247672320899,
+              "train_seconds": 63.589283699999896,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 3,
+              "best_val_auroc": 0.6405898882679069,
+              "test_auroc": 0.6619447168646253,
+              "train_seconds": 64.60785680000004,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 4,
+              "best_val_auroc": 0.6427387541938626,
+              "test_auroc": 0.6544198660903466,
+              "train_seconds": 64.27373939999984,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 5,
+              "best_val_auroc": 0.6410902479013934,
+              "test_auroc": 0.6576223166612182,
+              "train_seconds": 64.56220860000008,
+              "actual_batch_size": 512
+            }
+          ],
+          "test_auroc_mean": 0.6572772510987613,
+          "test_auroc_std": 0.003877478195321691,
+          "mean_train_seconds_per_seed": 64.50716493999994
+        },
+        {
+          "name": "V4_semantic_filtered",
+          "k": 3,
+          "filter": "semantic_topm",
+          "m": 250,
+          "batch_size": 512,
+          "skipped": true,
+          "reason": "skor \u0131s\u0131tma zaman a\u015f\u0131m\u0131/ba\u015far\u0131s\u0131z",
+          "test_auroc_mean": null,
+          "test_auroc_std": null
+        }
+      ]
+    },
+    {
+      "dataset": "rel-hm",
+      "task": "user-churn",
+      "n_rows": 16664809,
+      "results": [
+        {
+          "name": "V0_baseline",
+          "k": null,
+          "filter": null,
+          "m": null,
+          "batch_size": 512,
+          "skipped": false,
+          "n_edges_added": 0,
+          "setup_seconds": 1.0700001439545304e-05,
+          "runs": [
+            {
+              "seed": 1,
+              "best_val_auroc": 0.6919646287359869,
+              "test_auroc": 0.6806591204125807,
+              "train_seconds": 2212.4491456000032,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 2,
+              "best_val_auroc": 0.6916142651418947,
+              "test_auroc": 0.686737380291492,
+              "train_seconds": 2219.136132899999,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 3,
+              "best_val_auroc": 0.6908504852794625,
+              "test_auroc": 0.6857849375445699,
+              "train_seconds": 2228.1883126999965,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 4,
+              "best_val_auroc": 0.6888325333722234,
+              "test_auroc": 0.6803887123360632,
+              "train_seconds": 2214.9302089999983,
+              "actual_batch_size": 512
+            },
+            {
+              "seed": 5,
+              "best_val_auroc": 0.6916486274868652,
+              "test_auroc": 0.685531511968543,
+              "train_seconds": 2218.504107700006,
+              "actual_batch_size": 512
+            }
+          ],
+          "test_auroc_mean": 0.6838203325106498,
+          "test_auroc_std": 0.0027227285866844816,
+          "mean_train_seconds_per_seed": 2218.6415815800005
+        },
+        {
+          "name": "V4_semantic_filtered",
+          "k": 3,
+          "filter": "semantic_topm",
+          "m": 250,
+          "batch_size": 512,
+          "skipped": true,
+          "reason": "skor \u0131s\u0131tma zaman a\u015f\u0131m\u0131/ba\u015far\u0131s\u0131z",
+          "test_auroc_mean": null,
+          "test_auroc_std": null
+        }
+      ]
+    }
+  ]
+}
