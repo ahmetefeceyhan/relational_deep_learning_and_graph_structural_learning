@@ -1013,3 +1013,27 @@ denenmedi — bkz. yukarıdaki "Yol boyunca..." bölümü madde başlangıcı.)
    elde edildi.
 
 Sonraki adım kullanıcı kararına bağlı — bu dosyayı temel alarak ilerlenecek.
+
+
+---
+
+## 2026-09-05 — ÇALIŞMA SONLANDIRILDI
+
+Faz 6 bulguları kullanıcıyla değerlendirildi. Karar: **çalışma sonlandırıldı**.
+
+Gerekçe özeti (tamamı `kapanis.md`'de):
+1. H1, confound'lar kapatıldıktan sonra rel-f1'de düz çıktı — V0@bs16 0.7994,
+   V1 0.8034, V5@m=30584 0.7983; üçü 0.005 içinde, std ~0.02. rel-f1 üstelik
+   tezin ön koşulunu (3-hop zincir) sağladığı için seçilmiş **en elverişli sahaydı**.
+2. Mekanizma 4M+ satırda çalışmıyor (rel-trial/rel-hm 4 saat zaman aşımı;
+   rel-stack int64/NaN hatası). Faz 6, hipotez hakkında sıfır bilgi üretti.
+3. 16 GB RAM kısıtı bağlayıcı; harcanan mühendisliğin tamamı deneyi koşturmak içindi.
+
+Reddedilen tek açık kapı: m-sweep (H3 ters-U tepesi). Mevcut m noktaları arasında
+monoton eğilim olmadığı ve ikinci veri setinde teyit imkânı bulunmadığı için elenmiş.
+
+Elde kalan: negatif bulgu + §3'teki metodolojik bulgu (confound kontrolsüz aynı deney
+sahte +0.018 kazanç gösteriyordu), 3 veri setinde V0 baseline'ları, yeniden kullanılabilir
+altyapı (verify_confounds.py, TemporalHeteroLoader, RAM bekçisi, sparse Cholesky ER).
+
+Yeni görev açılmayacak. Kullanıcı başka bir çalışmaya yöneliyor.

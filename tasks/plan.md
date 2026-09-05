@@ -1,5 +1,9 @@
 # Feasibility Deney Planı — ER-Güdümlü Pre-Hoc k-Hop Ego-Graph Flattening
 
+> ## ⛔ ÇALIŞMA SONLANDIRILDI — 2026-09-05
+> §0'daki karar noktası uygulandı: **H1 doğrulanmadı**, makale yazılmayacak.
+> **Kapanış raporu: [`kapanis.md`](./kapanis.md)**. Bu plan tarihsel kayıt olarak duruyor.
+
 > **Amaç:** Makaleyi yazmadan önce, tezin kalbini **ucuza ve hızlıca** test etmek.
 > **Süre hedefi:** ~1 hafta (5–7 çalışma günü)
 > **Karar noktası:** Bu deney "devam / dur / pivot" kararını verecek. Makale yazımı bu deneyin sonucuna bağlıdır.

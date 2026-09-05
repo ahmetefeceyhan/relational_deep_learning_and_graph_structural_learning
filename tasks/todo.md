@@ -1,5 +1,10 @@
 # Feasibility Deneyi — Görev Listesi
 
+> ## ⛔ ÇALIŞMA SONLANDIRILDI — 2026-09-05
+> Ana hipotez (H1) doğrulanmadı; plan.md §0'daki gate tetiklendi.
+> **Kapanış raporu: [`kapanis.md`](./kapanis.md)** — bulgular, gerekçe ve açık uçlar orada.
+> Aşağıdaki görev listesi yalnızca tarihsel kayıt olarak duruyor; yeni görev açılmayacak.
+
 > Detaylar: [`plan.md`](./plan.md)
 > **Karar noktası Faz 3 sonunda.** Faz 4 opsiyonel.
 >
