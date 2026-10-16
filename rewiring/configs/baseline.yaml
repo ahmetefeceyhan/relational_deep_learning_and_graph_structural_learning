@@ -1,0 +1,37 @@
+# V0 baseline (shortcut yok). Tüm hiperparametreler yalnızca buradan okunur.
+#
+# DİKKAT: aşağıdaki lr / batch_size değerleri LEGACY değerleridir (lr=0.005, bs=512).
+# Hafta-1 hedefi olan standardizasyon (bs=256/1024, lr=1e-4) HENÜZ UYGULANMADI;
+# sabitleme ayrı bir iş olarak yapılacak (bkz. docs/week1_notes.md).
+dataset: rel-f1
+task: driver-top3
+seeds: [1, 2, 3, 4, 5]
+
+train:
+  lr: 0.005          # legacy; hedef 1e-4 (henüz sabitlenmedi)
+  batch_size: 512    # legacy; hedef 256 (küçük/orta) / 1024 (büyük) (henüz sabitlenmedi)
+  epochs: 10
+  max_steps_per_epoch: 2000
+
+model:
+  channels: 128
+  aggr: sum
+  num_layers: 2
+  gnn: sage
+  norm: batch_norm
+
+sampler:
+  num_neighbors: 128
+  temporal_strategy: uniform
+
+data:
+  text_dim: null        # null = tam 300d GloVe
+  max_text_len: null    # null = kırpma yok
+  cache_dir: ../.cache/relbench_examples   # depo kökündeki ortak cache (rewiring/'e göre)
+
+runtime:
+  min_free_ram_gb: null  # null = RAM bekçisi kapalı
+
+output:
+  results_path: results/baseline.json
+  pred_dir: results/_preds

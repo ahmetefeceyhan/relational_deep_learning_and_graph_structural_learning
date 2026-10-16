@@ -12,3 +12,8 @@ data/
 # Faz 6: büyük per-seed tahmin CSV'leri (bkz. results/_preds/LARGE_FILES_SUMMARY.md)
 results/_preds/rel-hm__*.csv
 results/_preds/rel-stack__*.csv
+
+# Ortak veri cache (dataset materyalizasyonu) ve yerel Claude ayarı
+.cache/
+.claude/settings.local.json
+*.egg-info/
