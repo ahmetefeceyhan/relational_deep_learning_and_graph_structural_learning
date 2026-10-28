@@ -17,7 +17,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 ### Ay 1 — Pipeline Engineering, Bug Remediation & Scalable Solvers
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
-  - [ ] Batch size (256/1024) ve lr (1e-4) standardizasyonu tüm baseline koşularında
+  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`), pilot altyapısı ve koşular bekliyor
   - [ ] rel-stack nullable FK `int64` cast hatasının düzeltilmesi
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
@@ -51,6 +51,23 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 1 — 2026-10-28 · Hiperparametre seçim protokolü (ön-kayıt)
+
+**Yapılan**
+- Literatür taraması (RelBench, RelGNN, RelGT, 4DBInfer): PDF'teki bs=256/1024 ve lr=1e-4'ün RelGT'den geldiği; RelBench SAGE'in lr=0.005, bs=512, 10 epoch kullandığı; küçük görevlerde (driver-top3 ≈ 30 adım) eksik-eğitim riski tespit edildi.
+- Karar: sabitler doğrudan seçilmeyecek; V0 üzerinde, görev başına, 5 pilot seed (101–105), yalnızca val ile, blok blok (bs×lr → fanout → channels → aggr → temporal) pilot testle seçilecek. Karar kuralı: en iyiden ≤1 SE (seed-eşli) geride olanlar eşit, eşitlerden en ucuzu. `num_layers=2` ve backbone ailesi tasarım gereği ayarlanmıyor.
+- Protokol ön-kayıt olarak yazıldı: `docs/pilot_protocol.md`.
+
+**Hafta 1'in kalanı / sıradaki**
+- Pilot altyapısı: epoch-başı val kaydı, test hesaplamayan pilot sürücü, bellek probu, karar kuralı (`eval/`) + testleri.
+- rel-f1 pilotu (Windows/ROCm makinesinde).
+- rel-stack nullable-FK düzeltmesi.
+
+**Açık uçlar**
+- Pilot eğitim üst sınırı (100 epoch / 20k adım) meta-parametredir; seçim sınıra denk gelirse genişletilecek.
+- rel-amazon / rel-hm pilotlarının lokalde koşulup koşulamayacağı bellek probuyla belirlenecek.
+- PDF'ten sapma (bs/lr'nin sabit değil aday olması) hocaya bildirilecek.
 
 ### Hafta 1 — 2026-10-16 · Codebase Setup (kısmen)
 

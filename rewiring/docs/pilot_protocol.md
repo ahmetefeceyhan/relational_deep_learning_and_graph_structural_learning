@@ -1,0 +1,98 @@
+# Pilot Protokolü — Hiperparametrelerin test tabanlı sabitlenmesi (ön-kayıt)
+
+Durum: **ön-kayıt, 2026-10-28.** Bu belge pilot koşulardan ÖNCE yazılmıştır; seçim kuralları
+pilot sonuçları görüldükten sonra değiştirilmez. Değişiklik gerekirse yeni bir tarihli bölüm
+eklenir, eski metin silinmez.
+
+## 1. Amaç ve ilke
+
+Ana deneylerdeki eğitim sabitleri (bs, lr, epoch, fanout, channels, aggr, temporal strategy)
+**sezgiyle veya literatürden doğrudan alınmaz**; V0 baseline üzerinde, her görev için ayrı ayrı,
+önceden yazılmış bir karar kuralıyla pilot testten seçilir. Literatür değerleri (RelBench,
+RelGT) yalnızca aday kümelerinin merkezini belirler.
+
+PDF planından sapma: planda sabit verilen bs=256/1024 ve lr=1e-4 (RelGT makalesinden gelir)
+burada **aday** olarak grid'e girer, doğrudan sabitlenmez.
+
+## 2. Ayarlanmayan (tasarım gereği sabit) öğeler
+
+| Öğe | Değer | Neden ayarlanmıyor |
+|---|---|---|
+| `num_layers` | 2 | Deneyin yapısını belirler: rewiring'in erişim kazancı katman sayısına bağlıdır (2 katmanda 3-hop yol erişilemez). Ayarlanırsa ölçülen şey değişir. |
+| Backbone ailesi | SAGE ve RelGT (ikisi de) | Seçilecek bir değer değil, deney faktörüdür. Her backbone kendi pilotunu ayrı alır (RelGT pilotu, backbone Hafta 7–8'de hazır olunca). |
+| Optimizer | Adam, schedule yok | RelBench referans uygulaması. |
+| Model seçimi | Her koşuda best-val epoch | RelBench referans uygulaması; tüm varyantlara aynı kural. |
+
+## 3. Kapsam
+
+- **Model:** V0 (rewiring yok). Ayar yalnızca baseline'da yapılır → karşılaştırma yöntemimizin
+  aleyhine (muhafazakâr) yanlıdır; bu bilinçli kabul edilir. Yönteme özgü parametreler (λ, λ_k)
+  Faz 2'de ayrıca taranır.
+- **Görev düzeyi:** Her görev için ayrı pilot. Bir görevin pilotu koşulamıyorsa (bkz. §7)
+  sabitler, en benzer görevin (aynı görev tipi, en yakın train boyutu) pilot sonucundan
+  gerekçeli çıkarımla belirlenir ve sonuç tablosunda **"çıkarım"** olarak işaretlenir;
+  test edilenler **"test"** olarak.
+- **Seed'ler:** Pilot seed'leri **101–105**; ana deney seed'lerinden ayrıdır.
+- **Split:** Yalnızca validation. Pilot sürücüsü test metriğini hesaplamaz.
+
+## 4. Sıra (beklenen etki büyükten küçüğe) ve aday kümeleri
+
+Koordinat inişi: her blok sabitlendikten sonra sonraki bloklarda o değer sabit tutulur.
+Güçlü etkileşen bs ve lr tek blokta birlikte taranır.
+
+| Blok | Parametre | Adaylar | Koşu / görev |
+|---|---|---|---|
+| 1 | bs × lr | bs ∈ {128, 256, 512, 1024} × lr ∈ {1e-4, 5e-4, 1e-3, 5e-3} | 16 × 5 = 80 |
+| 1b | epoch sayısı | Blok 1 koşularının epoch-başı val eğrisinden (ek koşu yok) | 0 |
+| 2 | fanout (`num_neighbors`, FK başına) | {32, 64, 128, 256} | 20 |
+| 3 | `channels` | {64, 128, 256} | 15 |
+| 4 | `aggr` | {sum, mean} | 10 |
+| 5 | `temporal_strategy` | {uniform, last} | 10 |
+
+Blok 1'de varsayılan (henüz ayarlanmamış) değerler: fanout 128, channels 128, aggr sum,
+temporal uniform (RelBench).
+
+## 5. Karar kuralı
+
+Her blokta, her aday için 5 pilot seed'inin best-val metriği alınır (yönü görev metriğine göre:
+AUROC/MAP yüksek, MAE düşük daha iyi).
+
+1. `a*` = ortalaması en iyi aday.
+2. Her diğer aday `c` için seed-eşli fark `d_c = metric(a*) − metric(c)` (iyileşme yönünde),
+   `SE_c = sd(d_c) / √5`.
+3. `mean(d_c) ≤ SE_c` olan adaylar `a*` ile **eşit** sayılır. Eşitler kümesi = {a*} ∪ {eşitler}.
+4. Eşitler kümesinden **en ucuz** olan seçilir. Maliyet = seçilen epoch'a kadar ölçülen ortalama
+   eğitim süresi (duvar saati); eşitse tepe bellek; o da eşitse en iyi ortalama.
+
+**Epoch (Blok 1b):** seçilen (bs, lr) için, her E üst sınırında "E'ye kadar görülen en iyi val"
+seed ortalaması hesaplanır; aynı kural uygulanır (aday = E değerleri, maliyet = E). Yani en iyi
+E'den 1 SE'den fazla geride olmayan en küçük E seçilir.
+
+**Pilot eğitim üst sınırı:** epoch ≤ 100 ve toplam optimizer adımı ≤ 20.000, hangisi önce gelirse.
+(Bu bir meta-parametredir; seçilen E üst sınıra denk gelirse sınır o görev için genişletilip
+blok tekrarlanır ve bu not edilir.)
+
+**Adım bütçesi eşitliği (confound kontrolü):** ana deneyde aynı görevin tüm varyantları aynı
+(bs, epoch, `max_steps_per_epoch`) ile koşar; böylece optimizer adım sayısı görev içinde birebir
+eşittir. Görevler arası adım farkı adalet sorunu değildir.
+
+## 6. Bellek probu
+
+Her konfigürasyon tam koşudan önce tek bir forward+backward ile tepe bellek açısından ölçülür.
+Lokal sınırı aşan konfigürasyon "lokalde koşulamaz" diye kaydedilir ve kiralık donanım
+aşamasına ertelenir; o bloğun kararı ertelenen adaylar koşulana kadar verilmez (adaylar
+sessizce düşürülmez).
+
+## 7. Donanım
+
+- **Pilot:** Windows makinesi (Ryzen 5 2600X, RX 9060 XT 16 GB, native Windows ROCm 7.2.1;
+  ayrıntı `legacy/results/env_setup.md`). Linux gerekmez.
+- **Geliştirme / testler:** Apple M2 16 GB (yalnızca kod, pytest, kısa duman testleri).
+- **Kiralık donanım:** yalnızca son aşama ve lokalde koşulamayan pilotlar (büyük olasılıkla
+  rel-amazon, rel-hm).
+
+## 8. Çıktılar
+
+`results/pilot/<dataset>/<task>/block<N>.json` — seed başı epoch-başı val eğrileri, süre,
+tepe bellek, karar kuralının ara değerleri ve seçilen değer. Yazıldıktan sonra dondurulur.
+Seçilen değerler `configs/` altına görev başına aktarılır.
