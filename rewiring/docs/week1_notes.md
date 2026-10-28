@@ -56,3 +56,20 @@ ve gerçek dtype'ı — rel-stack verisiyle yeniden üretilmedi.
 
 **Açık tasarım sorusu (düzeltme aşamasında karara bağlanacak):** NULL FK'lı satırlar için kenar
 atlanmalı mı (PyG'nin davranışıyla tutarlı olan budur), yoksa başka bir temsil mi gerekir?
+
+## 4. Pilot duman testinde bulunanlar (2026-10-28) — ÇÖZÜLMEDİ
+
+**(a) NaN gradyan — `results` sayısal encoder'ı.** rel-f1/driver-top3'te ilk adımda
+`encoder.encoders.results.encoder.encoder_dict.numerical.weight` gradyanı NaN (CPU ve MPS'te
+aynı; cihaza özgü değil). Mekanizma: RelBench `HeteroEncoder` sayısal sütunlar için
+`torch_frame.nn.LinearEncoder`'ı `na_strategy=None` ile kullanıyor; torch_frame
+`stype_encoder.py:171` ileri yönde `torch.nan_to_num(x, nan=0)` uyguluyor → çıktı ve kayıp sonlu,
+ama ağırlık gradyanı NaN·0 = NaN. Adam ilk adımda bu ağırlıkları NaN yapar; sonrasında o tablonun
+sayısal sütunları (nan_to_num sayesinde) sessizce sıfır katkı verir. **Muhtemelen legacy V0 dahil
+tüm koşularda yaşandı; doğrulanmadı.** Pilot worker'da ıraksama artık yalnızca sonlu olmayan
+KAYIP ile tanımlanıyor, NaN-gradyanlı parametreler `nonfinite_grads` olayı olarak kaydediliyor
+(ilk duman testinde gradyan normu NaN olduğu için tüm koşular yanlışlıkla "ıraksadı" sayılmıştı).
+Karar bekleyen: düzeltilecek mi (ör. `na_strategy`), düzeltilirse baseline RelBench'ten sapar.
+
+**(b) MPS float64.** Batch'te float64 tensör var; MPS desteklemiyor. Worker'da yalnızca MPS'te
+float32'ye çevriliyor (ROCm/CUDA davranışı değişmedi).

@@ -76,6 +76,20 @@ blok tekrarlanır ve bu not edilir.)
 (bs, epoch, `max_steps_per_epoch`) ile koşar; böylece optimizer adım sayısı görev içinde birebir
 eşittir. Görevler arası adım farkı adalet sorunu değildir.
 
+### 5a. Düzeltme — 2026-10-28 (pilot koşuları başlamadan önce, uygulama sırasında)
+
+§5'teki epoch kuralı "her E üst sınırında E'ye kadar görülen en iyi val" üzerinden tanımlanmıştı.
+Kod testinde bunun hatalı olduğu görüldü: bu seri her seed için monotondur, seed-eşli farklar hiç
+negatif olmaz ve 1-SE kuralı gürültünün maksimumunu yakalayan her ek epoch'u anlamlı sayarak
+sistematik olarak en uzun eğitimi seçer (iyimserlik yanlılığı). **Yeni kural:** aday E'nin skoru,
+**epoch E'deki val değeridir** (klasik 1-SE early-stopping); maliyet = E; en iyi ortalama E'den
+1 SE'den fazla geride olmayan en küçük E seçilir. Aday E'ler 1..(en kısa eğri uzunluğu).
+Ana deneyde model seçimi değişmez: E epoch eğitilir, best-val epoch'u kullanılır. Hiçbir pilot
+sonucu görülmeden yapılmıştır.
+
+**Netleştirme (aynı gün):** blok adaylarının maliyeti = seed'lerin best-val epoch'una kadar
+birikmiş eğitim süresinin ortalaması (duvar saati, val hariç).
+
 ## 6. Bellek probu
 
 Her konfigürasyon tam koşudan önce tek bir forward+backward ile tepe bellek açısından ölçülür.

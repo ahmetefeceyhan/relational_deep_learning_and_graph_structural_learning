@@ -1,0 +1,328 @@
+"""Saf PyTorch heterojen zaman-farkındalıklı komşu örnekleyici.
+
+NEDEN VAR: RelBench'in resmi `torch_geometric.loader.NeighborLoader`'ı,
+komşu örnekleme için `pyg-lib` veya `torch-sparse` C++ uzantısını zorunlu
+kılıyor (pure-Python fallback yok, torch_geometric 2.8.0 doğrulandı).
+Hedef makinedeki AMD ROCm 7.2.1 Windows torch derlemesi, bu uzantıların
+ihtiyaç duyduğu bazı `c10` sembollerini export etmiyor (hem hazır wheel hem
+`/std:c++17` ile kaynaktan derleme aynı `c10::ValueError` linker hatasında
+tıkandı — Task 1.1 hazırlığında keşfedildi, 2026-08-31). Bu modül, sadece
+örnekleme adımını (NeighborLoader'ın yaptığı iş) saf PyTorch ile yeniden
+üretir; model, eğitim döngüsü ve değerlendirme kodu (`model.py`,
+`run_baseline.py`) resmi RelBench örneğiyle birebir aynı kalır (Karar D1).
+
+Semantik (RelBench/PyG'nin `NeighborLoader(time_attr=..., temporal_strategy=
+"uniform")` davranışıyla eşleştirilmeye çalışıldı):
+- Her tohum (seed) düğüm kendi ayrık (disjoint) alt-grafını alır — bir düğüm
+  birden fazla tohum için ayrı ayrı örneklenebilir (aynı global id, farklı
+  `batch` indeksi).
+- Zaman kısıtı SEED'in kendi `seed_time`'ına göredir ve tüm hoplarda sabit
+  kalır (ara düğümün zamanına göre değil) — "center node" = alt-grafın
+  tohumu. Bir düğüm zaman bilgisine sahipse (`time_attr` o node type'ta
+  varsa) yalnızca `time <= seed_time` olan adaylar örneklenebilir.
+- `temporal_strategy="uniform"`: geçerli adaylar `num_neighbors[hop]`'tan
+  fazlaysa aralarından **yerine koymadan rastgele** seçilir (PyG'nin
+  "uniform" stratejisiyle eşdeğer).
+- `temporal_strategy="last"`: geçerli adaylardan en yeni `num_neighbors[hop]`
+  tanesi (eşit zaman rastgele kırılır). Zamansız hedef tiplerde uniform'a düşer.
+  Pilot Blok 5 için eklendi (docs/pilot_protocol.md).
+- Zaman bilgisi olmayan node type'lar (ör. `drivers`, `circuits`,
+  `constructors` — statik tablolar) hiçbir zaman filtrelenmez.
+
+Bilinçli fark: RelBench'in C++ örnekleyicisiyle bit-bit aynı rastgele
+örnekleme sonucu üretilmez (farklı RNG akışı), ama istatistiksel semantik
+(zaman kısıtı + tekdüze örnekleme + ayrık alt-graf) eşdeğerdir.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Dict, List, Optional, Tuple
+
+import torch
+from torch import Tensor
+from torch_geometric.data import HeteroData
+from torch_geometric.typing import EdgeType, NodeType
+
+
+class TemporalHeteroLoader:
+    """`torch_geometric.loader.NeighborLoader` ile aynı arayüzün bir alt kümesi.
+
+    Yalnızca `run_baseline.py`'nin kullandığı kadarını destekler: `__len__`,
+    `__iter__` (her adımda bir `HeteroData` mini-batch döndürür).
+    """
+
+    def __init__(
+        self,
+        data: HeteroData,
+        num_neighbors: List[int],
+        time_attr: str,
+        input_nodes: Tuple[NodeType, Tensor],
+        input_time: Optional[Tensor],
+        transform,
+        batch_size: int,
+        temporal_strategy: str = "uniform",
+        shuffle: bool = False,
+        num_workers: int = 0,
+        persistent_workers: bool = False,
+    ):
+        assert temporal_strategy in ("uniform", "last"), (
+            f"temporal_strategy={temporal_strategy!r} desteklenmiyor ('uniform' | 'last')"
+        )
+        assert time_attr == "time"
+
+        self.temporal_strategy = temporal_strategy
+        self.data = data
+        self.num_neighbors = list(num_neighbors)
+        self.entity_type, self.seed_nodes = input_nodes
+        self.seed_time = input_time
+        self.transform = transform
+        self.batch_size = batch_size
+        self.shuffle = shuffle
+
+        self.node_types = data.node_types
+        self.edge_types = data.edge_types
+        self.time_dict_full: Dict[NodeType, Tensor] = {
+            nt: data[nt].time for nt in self.node_types if "time" in data[nt]
+        }
+        self.num_nodes_dict = {nt: data[nt].num_nodes for nt in self.node_types}
+
+        # src_type -> [(edge_type, (ptr, col))] — CSR komşuluk, src düğümden
+        # dst düğümlere. rev_ kenarları make_pkey_fkey_graph tarafından zaten
+        # eklendiği için tek yönlü CSR yeterli (her iki yönde ayrı edge_type var).
+        self.adj: Dict[NodeType, List[Tuple[EdgeType, Tuple[Tensor, Tensor]]]] = {}
+        for et in self.edge_types:
+            src_type, _, _ = et
+            edge_index = data[et].edge_index
+            csr = self._to_csr(edge_index, self.num_nodes_dict[src_type])
+            self.adj.setdefault(src_type, []).append((et, csr))
+
+    @staticmethod
+    def _to_csr(edge_index: Tensor, num_src: int) -> Tuple[Tensor, Tensor]:
+        src, dst = edge_index[0], edge_index[1]
+        order = torch.argsort(src, stable=True)
+        src_sorted, dst_sorted = src[order], dst[order]
+        counts = torch.bincount(src_sorted, minlength=num_src)
+        ptr = torch.zeros(num_src + 1, dtype=torch.long)
+        ptr[1:] = torch.cumsum(counts, dim=0)
+        return ptr, dst_sorted
+
+    def __len__(self) -> int:
+        return math.ceil(len(self.seed_nodes) / self.batch_size)
+
+    def __iter__(self):
+        n = len(self.seed_nodes)
+        order = torch.randperm(n) if self.shuffle else torch.arange(n)
+        for start in range(0, n, self.batch_size):
+            batch_idx = order[start : start + self.batch_size]
+            yield self._sample_batch(batch_idx)
+
+    def _expand_edge_type_vectorized(
+        self,
+        et: EdgeType,
+        ptr: Tensor,
+        col: Tensor,
+        frontier_gid: Tensor,
+        frontier_seed: Tensor,
+        fanout: int,
+        seed_times: Optional[Tensor],
+    ) -> Optional[Tuple[Tensor, Tensor, Tensor]]:
+        """Tek (src_type, edge_type) çifti için TÜM tohum-alt-graflarındaki
+        tüm frontier düğümlerinin adaylarını tek seferde (döngüsüz, tensor
+        operasyonlarıyla) toplar, zaman filtresi uygular ve grup başına (yani
+        frontier düğümü başına) en fazla `fanout` adayı yerine koymadan
+        rastgele seçer. Python döngüsü yok — F (frontier boyutu) onbinlerce
+        olsa da bu tek seferlik vektörize işlemler saniyenin çok altında sürer.
+
+        Döner: (kept_group, kept_dst_gid, kept_seed_idx) — `kept_group`
+        `frontier_gid`/`frontier_seed`'e indeks; None ise hiç aday yok.
+        """
+        F = frontier_gid.numel()
+        if F == 0:
+            return None
+        lo = ptr[frontier_gid]
+        hi = ptr[frontier_gid + 1]
+        deg = hi - lo
+        total = int(deg.sum().item())
+        if total == 0:
+            return None
+
+        group_idx = torch.repeat_interleave(torch.arange(F), deg)
+        cum_deg_excl = torch.cumsum(deg, dim=0) - deg
+        pos_in_group = torch.arange(total) - cum_deg_excl[group_idx]
+        flat_ptr = lo[group_idx] + pos_in_group
+        flat_col = col[flat_ptr]
+        flat_seed_idx = frontier_seed[group_idx]
+
+        dst_type = et[2]
+        dst_time = self.time_dict_full.get(dst_type)
+        if dst_time is not None and seed_times is not None:
+            cutoff = seed_times[flat_seed_idx]
+            valid = dst_time[flat_col] <= cutoff
+        else:
+            valid = torch.ones(total, dtype=torch.bool)
+        if not bool(valid.any()):
+            return None
+
+        # Geçersiz (zaman kısıtını sağlamayan) adayları sıralamadan ÖNCE at.
+        # Aksi halde geçersizlere verilen bir "sonsuz" anahtar, grup blok
+        # sınırlarını bozup komşu gruba karışabilir (fanout sınırının bir
+        # sonraki düğümde sessizce delinmesine yol açar — bulundu ve düzeltildi,
+        # bkz. 2026-08-31 baseline koşusu: gözlenen tam olarak buydu).
+        v_group_idx = group_idx[valid]
+        v_flat_col = flat_col[valid]
+        v_total = v_group_idx.numel()
+
+        v_deg = torch.bincount(v_group_idx, minlength=F)
+        v_cum_deg_excl = torch.cumsum(v_deg, dim=0) - v_deg
+
+        if self.temporal_strategy == "last" and dst_time is not None:
+            # "last" (PyG temporal_strategy="last" karşılığı): grup içinde en YENİ
+            # `fanout` aday. Eşit zamanlar rastgele kırılır: önce rastgele permütasyon,
+            # sonra zamana göre azalan kararlı sıralama, sonra gruba göre kararlı sıralama.
+            perm = torch.randperm(v_total)
+            o1 = perm[torch.argsort(-dst_time[v_flat_col][perm], stable=True)]
+            order = o1[torch.argsort(v_group_idx[o1], stable=True)]
+        else:
+            # "uniform" — ya da zaman bilgisi olmayan hedef tip (statik tablo), "last"ta da
+            # sıralanacak bir zaman yok, tekdüze seçilir.
+            rand_keys = torch.rand(v_total, dtype=torch.float64)
+            # Tamsayı kısmı grup, kesirli kısmı (rastgele anahtar, [0,1)) grup içi
+            # sıralamayı belirler -> tek argsort ile "grup başına rastgele sıralı" elde edilir.
+            composite = v_group_idx.to(torch.float64) + rand_keys
+            order = torch.argsort(composite)
+        sorted_group = v_group_idx[order]
+        sorted_flat_col = v_flat_col[order]
+        rank_in_group = torch.arange(v_total) - v_cum_deg_excl[sorted_group]
+
+        keep_mask = torch.ones(v_total, dtype=torch.bool)
+        if fanout >= 0:
+            keep_mask = rank_in_group < fanout
+        if not bool(keep_mask.any()):
+            return None
+
+        kept_group = sorted_group[keep_mask]
+        kept_dst_gid = sorted_flat_col[keep_mask]
+        kept_seed_idx = frontier_seed[kept_group]
+        return kept_group, kept_dst_gid, kept_seed_idx
+
+    def _sample_batch(self, batch_idx: Tensor) -> HeteroData:
+        B = len(batch_idx)
+        seeds = self.seed_nodes[batch_idx]
+        seed_times = self.seed_time[batch_idx] if self.seed_time is not None else None
+
+        # (global_id, seed_idx) -> bu batch içindeki yerel indeks (tip başına)
+        sampled_index: Dict[NodeType, Dict[Tuple[int, int], int]] = {
+            nt: {} for nt in self.node_types
+        }
+        n_id_list: Dict[NodeType, List[int]] = {nt: [] for nt in self.node_types}
+        batch_list: Dict[NodeType, List[int]] = {nt: [] for nt in self.node_types}
+        edge_lists: Dict[EdgeType, Tuple[List[int], List[int]]] = {
+            et: ([], []) for et in self.edge_types
+        }
+
+        entity_type = self.entity_type
+        for i in range(B):
+            gid = int(seeds[i])
+            sampled_index[entity_type][(gid, i)] = len(n_id_list[entity_type])
+            n_id_list[entity_type].append(gid)
+            batch_list[entity_type].append(i)
+
+        # frontier: node_type -> (local_idx tensor, global_id tensor, seed_idx tensor)
+        frontier: Dict[NodeType, Tuple[Tensor, Tensor, Tensor]] = {
+            entity_type: (torch.arange(B), seeds.clone().long(), torch.arange(B))
+        }
+
+        for fanout in self.num_neighbors:
+            # Aşama A: her (src_type, edge_type) için vektörize aday toplama —
+            # sonuçları hedef node_type'a göre grupla (birden fazla kenar tipi
+            # aynı hedef tipe akabilir, ör. results VE qualifying -> races).
+            pending: Dict[NodeType, List[Tuple[EdgeType, Tensor, Tensor, Tensor]]] = {}
+            for src_type, (frontier_local, frontier_gid, frontier_seed) in frontier.items():
+                if src_type not in self.adj or frontier_gid.numel() == 0:
+                    continue
+                for et, (ptr, col) in self.adj[src_type]:
+                    result = self._expand_edge_type_vectorized(
+                        et, ptr, col, frontier_gid, frontier_seed, fanout, seed_times
+                    )
+                    if result is None:
+                        continue
+                    kept_group, kept_dst_gid, kept_seed_idx = result
+                    kept_src_local = frontier_local[kept_group]
+                    pending.setdefault(et[2], []).append(
+                        (et, kept_src_local, kept_dst_gid, kept_seed_idx)
+                    )
+
+            # Aşama B: hedef tipe göre toplanan (fanout ile zaten sınırlanmış,
+            # dolayısıyla artık küçük) aday listesi üzerinde deduplikasyon +
+            # yerel indeks atama — burada saf Python döngüsü var ama yalnızca
+            # tensor işlemi olmayan ucuz dict/list operasyonları içeriyor.
+            new_frontier: Dict[NodeType, Tuple[Tensor, Tensor, Tensor]] = {}
+            for dst_type, items in pending.items():
+                dst_gid_list = torch.cat([x[2] for x in items]).tolist()
+                seed_idx_list = torch.cat([x[3] for x in items]).tolist()
+                src_local_list = torch.cat([x[1] for x in items]).tolist()
+                et_list: List[EdgeType] = []
+                for et, src_l, _, _ in items:
+                    et_list.extend([et] * src_l.numel())
+
+                existing = sampled_index[dst_type]
+                new_local: List[int] = []
+                new_gid: List[int] = []
+                new_seed: List[int] = []
+                for j in range(len(dst_gid_list)):
+                    c, seed_idx = dst_gid_list[j], seed_idx_list[j]
+                    key = (c, seed_idx)
+                    loc = existing.get(key)
+                    if loc is None:
+                        loc = len(n_id_list[dst_type])
+                        existing[key] = loc
+                        n_id_list[dst_type].append(c)
+                        batch_list[dst_type].append(seed_idx)
+                        new_gid.append(c)
+                        new_seed.append(seed_idx)
+                        new_local.append(loc)
+                    et_j = et_list[j]
+                    edge_lists[et_j][0].append(src_local_list[j])
+                    edge_lists[et_j][1].append(loc)
+
+                if new_local:
+                    new_frontier[dst_type] = (
+                        torch.tensor(new_local, dtype=torch.long),
+                        torch.tensor(new_gid, dtype=torch.long),
+                        torch.tensor(new_seed, dtype=torch.long),
+                    )
+
+            frontier = new_frontier
+            if not frontier:
+                break
+
+        batch = HeteroData()
+        for nt in self.node_types:
+            n_id = torch.tensor(n_id_list[nt], dtype=torch.long)
+            batch[nt].tf = self.data[nt].tf[n_id]
+            batch[nt].n_id = n_id
+            batch[nt].batch = torch.tensor(batch_list[nt], dtype=torch.long)
+            if nt in self.time_dict_full:
+                batch[nt].time = self.time_dict_full[nt][n_id]
+            # model.py (resmi kod) `batch.num_sampled_nodes_dict`'e doğrudan erişiyor;
+            # HeteroData.collect() hiçbir depoda bu öznitelik yoksa KeyError fırlatıyor.
+            # HeteroGraphSAGE.forward() değeri hiç kullanmıyor (bkz. relbench.modeling.nn),
+            # o yüzden içerik önemsiz — sadece anahtarın var olması yeterli.
+            batch[nt].num_sampled_nodes = [n_id.numel()]
+        for et in self.edge_types:
+            src_l, dst_l = edge_lists[et]
+            batch[et].edge_index = torch.tensor([src_l, dst_l], dtype=torch.long)
+            batch[et].num_sampled_edges = [len(src_l)]
+
+        batch[entity_type].seed_time = (
+            seed_times.clone() if seed_times is not None else torch.zeros(B, dtype=torch.long)
+        )
+        # AttachTargetTransform indexes the original (row-ordered) target tensor by this —
+        # NOT the node id, since the same entity can recur with different timestamps/labels.
+        batch[entity_type].input_id = batch_idx.clone()
+
+        if self.transform is not None:
+            batch = self.transform(batch)
+
+        return batch

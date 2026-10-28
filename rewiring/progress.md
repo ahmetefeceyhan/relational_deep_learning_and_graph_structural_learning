@@ -17,7 +17,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 ### Ay 1 — Pipeline Engineering, Bug Remediation & Scalable Solvers
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
-  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`), pilot altyapısı ve koşular bekliyor
+  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı, uçtan uca duman testi henüz geçmedi (bkz. 2026-10-28 ikinci kayıt)
   - [ ] rel-stack nullable FK `int64` cast hatasının düzeltilmesi
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
@@ -51,6 +51,23 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 1 — 2026-10-28 (2) · Pilot altyapısı yazıldı — DOĞRULANMADI, yarıda bırakıldı
+
+**Yapılan**
+- Pilot kodu: `training/pilot_driver.py` (ebeveyn: blok/aday/seed orkestrasyonu, bellek probu, yeniden deneme, askı/zaman aşımı algılama, devam etme, ön-kayıt hash koruması), `training/pilot_worker.py` (her (aday, seed) ayrı süreç; test split'i hiç yüklenmez; events.jsonl/fault.log/status.json/result.json), `training/runlog.py` (fsync'li olay günlüğü, atomik JSON, ortam/bellek anlık görüntüsü, çıkış kodu çözümleme), `eval/selection.py` (1-SE kuralı + epoch seçimi), `eval/pilot_report.py` (report.md + grafikler + summary.md).
+- Görev başına script: `scripts/pilot/<dataset>/<task>.py` (9 entity görevi); `scripts/pilot/report_all.py`. Config: `configs/pilot.yaml`, duman testi `configs/pilot_smoke.yaml`.
+- Sampler'a `temporal_strategy="last"` eklendi (Blok 5 için; uniform yolu değişmedi).
+- Protokol §5a düzeltmesi: epoch seçimi best-so-far yerine epoch-E val üzerinden (best-so-far monoton → 1-SE hep en uzun eğitimi seçiyordu; testte yakalandı, hiçbir pilot sonucu görülmeden).
+- Testler: 16/16 geçti (karar kuralı, sampler `last`, sürücü: Python hatası/yerel çökme/askı sınıflandırması, arşivleme, devam, karar+rapor, erteleme, ön-kayıt koruması — sahte worker ile).
+- `.gitignore`'daki `data/` kuralı `src/rewiring/data/`'yı da dışlıyordu → `temporal_sampler.py`/`text_embedder.py` ilk commit'e girmemişti; düzeltildi, bu commit'le eklendi.
+
+**Bırakıldığı yer / açık uçlar (kullanıcı isteğiyle durduruldu, sonra çalışılacak)**
+- **Gerçek veriyle uçtan uca duman testi geçmedi** (M2, rel-f1/driver-top3): (1) MPS float64 hatası → worker'da MPS'e özgü dönüşüm eklendi; (2) tüm koşular yanlışlıkla "ıraksadı" sayıldı — kök neden RelBench encoder'ında NaN gradyan (`docs/week1_notes.md` §4a). Ölçüt yalnızca sonlu olmayan kayba çevrildi ama **düzeltilmiş hâliyle duman testi yeniden koşulmadı.**
+- §4a NaN-gradyan bulgusu: legacy V0'ı da etkilemiş olabilir; düzeltilip düzeltilmeyeceği karar bekliyor.
+- Link görevleri (rel-stack post-post-related, rel-hm user-item-purchase) için pilot hattı yok.
+- rel-avito / rel-amazon `text_dim`/`max_text_len` değerleri legacy'den varsayıldı (açık soru).
+- Windows/ROCm makinesinde hiç denenmedi.
 
 ### Hafta 1 — 2026-10-28 · Hiperparametre seçim protokolü (ön-kayıt)
 
