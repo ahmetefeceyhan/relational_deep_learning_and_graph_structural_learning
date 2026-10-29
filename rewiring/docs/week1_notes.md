@@ -70,6 +70,8 @@ tüm koşularda yaşandı; doğrulanmadı.** Pilot worker'da ıraksama artık ya
 KAYIP ile tanımlanıyor, NaN-gradyanlı parametreler `nonfinite_grads` olayı olarak kaydediliyor
 (ilk duman testinde gradyan normu NaN olduğu için tüm koşular yanlışlıkla "ıraksadı" sayılmıştı).
 Karar bekleyen: düzeltilecek mi (ör. `na_strategy`), düzeltilirse baseline RelBench'ten sapar.
+Ayrıntılı kök neden analizi (2026-10-29): `docs/bug_nan_gradient.md`. Not: yalnızca weight değil,
+NaN'lı her sütunun ağırlık satırı kalıcı olarak NaN oluyor ve sütun tamamen düşüyor.
 
 **(b) MPS float64.** Batch'te float64 tensör var; MPS desteklemiyor. Worker'da yalnızca MPS'te
 float32'ye çevriliyor (ROCm/CUDA davranışı değişmedi).

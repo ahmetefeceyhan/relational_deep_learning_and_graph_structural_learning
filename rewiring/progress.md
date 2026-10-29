@@ -52,6 +52,28 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-10-29 · NaN-gradyan hatası kök neden analizi (yalnızca tanı, düzeltme yok)
+
+**Yapılan**
+- Duman testindeki NaN-gradyan hatası incelendi; ayrıntılar `docs/bug_nan_gradient.md`'de.
+- Kök neden kütüphane hatası (pytorch-frame `LinearEncoder`, `na_strategy=None`): NaN girdi önce ağırlıkla
+  çarpılıyor, sonra `nan_to_num` ile 0'lanıyor; geri yayılımda `NaN·0` ağırlık satırını NaN yapıyor.
+  RelBench varsayılanı bu hatayı `model.py`'ye (RelBench'in birebir kopyası) taşıyor. Deney düzeneği hatayı
+  yaratmıyor; yalnızca hangi sütunun ne zaman öleceğini belirliyor.
+- rel-f1'de doğrulandı: `results` tablosunun fastestLap, milliseconds, position ve rank sütunları
+  (driver-dnf ve driver-position'da ayrıca number) ilk adımda kalıcı olarak ölüyor. Dolu satırlar dahil
+  sütunun çıktısı tamamen 0; kayıp sonlu, uyarı yok. Senaryolar görev × L × fanout ile tarandı.
+- Diğer veri setleri parquet footer'larından tarandı: rel-trial, rel-avito ve rel-hm'de tetiklenmesi
+  bekleniyor; rel-amazon'da büyük olasılıkla tetiklenmiyor; rel-stack'teki NULL'lar FK sütunlarında
+  (ayrı hata, `votes.UserId` %100 NULL).
+- Sentetik testle doğrulandı: `clip_grad_norm_` eklenirse NaN tüm parametrelere yayılıyor.
+- Not: 2026-10-28 (2) kaydındaki "duman testi yeniden koşulmadı" ifadesi kısmen yanlış. Düzeltilmiş
+  ölçütle 12 koşudan 11'i tamamlandı (ıraksama yok); son koşu kesildi.
+
+**Açık uçlar (birlikte planlanacak):** düzeltilip düzeltilmeyeceği ve RelBench'ten sapma (Karar D1);
+nicel etki ölçümü; pilotun hangi encoder'la koşacağı; legacy notu; upstream issue
+(`docs/bug_nan_gradient.md` §8).
+
 ### Hafta 1 — 2026-10-28 (2) · Pilot altyapısı yazıldı — DOĞRULANMADI, yarıda bırakıldı
 
 **Yapılan**
