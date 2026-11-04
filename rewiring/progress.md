@@ -68,7 +68,8 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 - Sızıntı kontrolü: rel-f1'in 3 görevinde train/val × uniform/last için örneklenen satırlar seed zamanını geçmiyor; doldurma planı val/test dönemi değerlerinden etkilenmiyor.
 
 **Sıradaki**
-- Windows/ROCm makinesini hazırlamak, orada duman testi, ardından rel-f1 pilotu.
+- Windows/ROCm ajanı `docs/windows_agent_runbook.md`'yi uygulayacak (ortam + duman testi, pilot yok). Sonuç MacBook'ta incelenecek.
+- Ardından MacBook'ta rel-f1'in küçük bir görevi koşulup sonuç kontrol edilecek; rel-f1 pilotu ondan sonra.
 - rel-stack nullable-FK düzeltmesi.
 
 **Açık uçlar:** `docs/missing_values.md` "Bilinen sınırlar". RelBench köprü koşuları (R0/R1) sona bırakıldı; R1 için maskeli encoder alt sınıfı henüz yazılmadı.
