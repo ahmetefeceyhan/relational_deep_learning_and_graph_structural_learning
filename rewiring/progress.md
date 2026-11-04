@@ -60,6 +60,8 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 - Pilot duman testi (driver-top3): 4 koşu tamamlandı (2 prob, 2 eğitim), `nonfinite_grads` yok, ıraksama yok. **Test tamamlanmadı:** makinede bellek uyarısı üzerine durduruldu; swap önceden ~5/6 GB doluydu, koşuların RSS'i ~1 GB idi.
 - Bulgu: rel-f1 `fastestLap`/`rank` 2004 öncesi %100 boş (train %98, val/test %5,4 eksik).
 
+- Ek: eksiği olmayanlar dahil tüm sayısal sütunların mean/std'si train döneminden hesaplanıyor; train'de sabit sayısal sütunlar çıkarılıyor.
+
 **Sıradaki**
 - Pilot duman testini bellek rahatken tamamlamak.
 - rel-stack nullable-FK düzeltmesi.

@@ -4,10 +4,12 @@ Neden: RelBench varsayılanı NaN'lı sayısal sütunları ilk adımda sessizce 
 (`docs/bug_nan_gradient.md`). Yöntem kararı ve gerekçeler: `docs/missing_values.md`.
 
 Kurallar:
-- Doldurma değerleri ve yeniden yazılan sayısal istatistikler yalnızca train dönemindeki satırlardan
+- Doldurma değerleri ve TÜM sayısal sütunların istatistikleri yalnızca train dönemindeki satırlardan
   (`time_col < train_cutoff`) hesaplanır. `time_col`'u olmayan statik tablolarda bütün satırlar kullanılır.
 - Sayısal sütunun mean/std'si DOLDURMADAN ÖNCEKİ gözlenmiş değerlerden gelir; doldurulmuş sütundan
   hesaplansa std büzülür ve dolu değerlerin z-skorları şişer.
+- Train döneminde sabit olan sayısal sütun çıkarılır (varsa göstergesi kalır): std=0 iken
+  `LinearEncoder`'ın `std + 1e-6` bölmesi val/test'te 1e6 mertebesinde girdi üretir.
 - Gösterge encoder'a düz 0/1 girer (mean=0, std=1). z-skorlansa seyrek göstergeler aşırı büyür
   (rel-f1 `number__isna`: 6/18469 satır → z≈55).
 - Gösterge yalnızca train döneminde eksiklik varsa eklenir; train'de sabit 0 olan bir göstergenin
@@ -113,14 +115,23 @@ def build_plan(db, col_to_stype_dict, train_cutoff) -> MissingPlan:
             is_num = col_stype == torch_frame.numerical
             is_cat = col_stype == torch_frame.categorical
             ser = _numeric_values(df[col]) if is_num else df[col]
-            if not ser.isna().any():
-                continue
+            has_missing = ser.isna().any()
             if not (is_num or is_cat):
-                plan.uncovered.setdefault(table_name, []).append(col)
+                if has_missing:
+                    plan.uncovered.setdefault(table_name, []).append(col)
+                continue
+            if is_cat and not has_missing:
                 continue
             observed = ser[train_mask].dropna()
             if observed.empty:
                 plan.dropped.setdefault(table_name, []).append(col)
+                continue
+            stats = plan.numerical_stats.setdefault(table_name, {})
+            if is_num and observed.nunique() == 1:
+                plan.dropped.setdefault(table_name, []).append(col)
+            elif is_num:
+                stats[col] = compute_col_stats(observed, torch_frame.numerical)
+            if not has_missing:
                 continue
             fill = float(observed.median()) if is_num else _json_safe(_mode(observed))
             plan.fills.setdefault(table_name, {})[col] = fill
@@ -129,9 +140,6 @@ def build_plan(db, col_to_stype_dict, train_cutoff) -> MissingPlan:
                 plan.indicators.setdefault(table_name, []).append(col)
             else:
                 plan.post_cutoff_only.setdefault(table_name, []).append(col)
-            stats = plan.numerical_stats.setdefault(table_name, {})
-            if is_num:
-                stats[col] = compute_col_stats(observed, torch_frame.numerical)
             if train_isna.any():
                 stats[indicator_name(col)] = {
                     **compute_col_stats(train_isna.astype("float32"), torch_frame.numerical),

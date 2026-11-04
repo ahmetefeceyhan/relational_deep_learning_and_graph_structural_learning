@@ -112,6 +112,48 @@ def test_numerical_stats_use_observed_train_values(tmp_path):
     assert (flag[StatType.MEAN], flag[StatType.STD]) == (0.0, 1.0)  # gösterge düz 0/1 girer
 
 
+def test_complete_numerical_column_also_uses_train_stats(tmp_path):
+    _, stats, _ = _graph(_db(), tmp_path)
+    complete = stats["events"]["complete"]
+    assert complete[StatType.MEAN] == pytest.approx(2.5)  # global olsaydı 3.5
+    assert complete[StatType.STD] == pytest.approx(np.std([1.0, 2.0, 3.0, 4.0]))
+
+
+def test_static_table_stats_use_all_rows(tmp_path):
+    _, stats, _ = _graph(_db(), tmp_path)
+    assert stats["sites"]["alt2"][StatType.MEAN] == pytest.approx(2.0)
+
+
+def _db_with(col, values):
+    db = _db()
+    db.table_dict["events"].df[col] = values
+    stypes = _stypes()
+    stypes["events"][col] = NUM
+    return db, stypes
+
+
+def test_column_constant_in_train_is_dropped(tmp_path):
+    db, stypes = _db_with("flat", [7.0, 7.0, 7.0, 7.0, 500.0, 900.0])
+    data, stats, plan = make_graph(
+        db, col_to_stype_dict=stypes, text_embedder_cfg=None, cache_root=tmp_path,
+        remove_columns=(), train_cutoff=CUTOFF, strategy=STRATEGY_MEDIAN_MODE_MASK,
+    )
+    assert "flat" in plan.dropped["events"]
+    assert "flat" not in data["events"].tf.col_names_dict[NUM]
+    assert "flat" not in stats["events"]
+
+
+def test_constant_in_train_with_gaps_keeps_only_indicator(tmp_path):
+    db, stypes = _db_with("flat", [7.0, np.nan, 7.0, 7.0, 500.0, np.nan])
+    data, stats, _ = make_graph(
+        db, col_to_stype_dict=stypes, text_embedder_cfg=None, cache_root=tmp_path,
+        remove_columns=(), train_cutoff=CUTOFF, strategy=STRATEGY_MEDIAN_MODE_MASK,
+    )
+    names = data["events"].tf.col_names_dict[NUM]
+    assert "flat" not in names
+    assert _col(data, "events", "flat__isna").tolist() == [0, 1, 0, 0, 0, 1]
+
+
 def test_gap_only_after_cutoff_is_filled_without_constant_indicator(tmp_path):
     data, _, plan = _graph(_db(), tmp_path)
     assert "future_gap" in plan.post_cutoff_only["events"]

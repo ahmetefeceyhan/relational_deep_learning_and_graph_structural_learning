@@ -18,6 +18,8 @@ doldurulmamış veri verilmelidir.
 | Gösterge düz 0/1 (mean=0, std=1) | z-skorlansa `number__isna` (6/18469 satır) ≈55 olur |
 | Train'de eksiği olmayan sütuna gösterge eklenmez, yalnızca doldurulur | Train'de sabit 0 olan göstergenin ağırlığı öğrenilemez |
 | Train'de hiç gözlenen değeri olmayan sütun çıkarılır | Medyan tanımsız |
+| Tüm sayısal sütunların mean/std'si train döneminden (eksiği olmayanlar dahil) | Danışmanın global veri uyarısıyla aynı sızıntı türü |
+| Train'de sabit sayısal sütun çıkarılır, varsa göstergesi kalır | std=0 iken `std + 1e-6` bölmesi val/test'te 1e6 mertebesinde girdi üretir |
 | ±inf eksik sayılır | torch_frame istatistikleri de böyle sayar |
 | Görevin gizlediği sütunun göstergesi de gizlenir | Aksi halde gizli sütunun eksiklik örüntüsü sızar |
 | Materialize cache'i plan parmak izine göre ayrı dizinde | `materialize` var olan dosyayı içeriğine bakmadan yükler |
@@ -28,9 +30,8 @@ doldurulmamış veri verilmelidir.
 
 ## Bilinen sınırlar (açık)
 
-1. **Global istatistikler sürüyor.** Doldurulmayan sayısal sütunların mean/std'si ve kategorik sözlükler
-   hâlâ `get_db()`'nin tüm satırlarından (test_timestamp'e kadar) hesaplanıyor. Danışmanın uyardığı
-   sızıntıyla aynı türde; bu işin kapsamına alınmadı.
+1. **Kategorik sözlükler global.** `get_db()`'nin tüm satırlarından (test_timestamp'e kadar) kuruluyor.
+   Danışmanın uyardığı sızıntıyla aynı türde. Materialize aşamasına müdahale gerektirdiği için ayrı iş.
 2. **rel-f1'de eksiklik büyük ölçüde döneme bağlı.** `fastestLap` ve `rank` 2004 öncesinde %100 boş.
    Train döneminde %98, val/test döneminde %5,4 eksik. Bu göstergeler DNF değil dönem bilgisi taşıyabilir
    ve train ile val/test arasında dağılım kayması yaratır. `position` boşluğu ile `statusId != 1` yalnızca
