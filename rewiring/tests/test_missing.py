@@ -14,6 +14,7 @@ from rewiring.data.missing import (
     build_plan,
     indicator_name,
     make_graph,
+    stable_stype_proposal,
 )
 
 CUTOFF = pd.Timestamp("2005-01-01")
@@ -232,3 +233,43 @@ def test_regression_nan_bug_present_in_default_and_gone_with_fix(tmp_path):
 
     data, stats, _ = make_graph(db, cache_root=tmp_path / "f", strategy=STRATEGY_MEDIAN_MODE_MASK, **kw)
     assert torch.isfinite(_numeric_weight_after_step(data, stats)).all()
+
+
+def _varied_db():
+    """1000'den çok satır, tipi örnekleme bağlı olabilecek düşük kardinaliteli sütunlarla."""
+    rng = np.random.default_rng(0)
+    n = 5000
+    df = pd.DataFrame({"id": range(n), **{f"c{i}": rng.integers(0, 15 + i, n) for i in range(40)}})
+    return Database({"t": Table(df, {}, pkey_col="id")})
+
+
+def test_stype_proposal_is_seed_independent_and_keeps_rng_state():
+    db = _varied_db()
+    np.random.seed(1)
+    first = stable_stype_proposal(db)
+    after_first = np.random.random()
+    np.random.seed(1)
+    expected_next = np.random.random()
+    np.random.seed(2)
+    assert stable_stype_proposal(db) == first
+    assert after_first == expected_next  # global RNG akışı bozulmadı
+
+
+def test_stype_change_gets_own_cache_instead_of_crashing_encoder(tmp_path):
+    """Regresyon: önbellek bir sütunu categorical tutarken plan numeric istatistik yazıyordu."""
+    def build(col_stype):
+        df = pd.DataFrame({"id": range(6), "pos": [1.0, 2.0, 3.0, 1.0, 2.0, 3.0]})
+        db = Database({"t": Table(df, {}, pkey_col="id")})
+        data, stats, _ = make_graph(
+            db, col_to_stype_dict={"t": {"id": NUM, "pos": col_stype}}, text_embedder_cfg=None,
+            cache_root=tmp_path, remove_columns=(), train_cutoff=CUTOFF,
+            strategy=STRATEGY_MEDIAN_MODE_MASK,
+        )
+        HeteroEncoder(
+            channels=8,
+            node_to_col_names_dict={nt: data[nt].tf.col_names_dict for nt in data.node_types},
+            node_to_col_stats=stats,
+        )
+        return data["t"].tf.col_names_dict
+    assert CAT in build(CAT)
+    assert NUM in build(NUM)

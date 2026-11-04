@@ -23,6 +23,7 @@ doldurulmamış veri verilmelidir.
 | ±inf eksik sayılır | torch_frame istatistikleri de böyle sayar |
 | Görevin gizlediği sütunun göstergesi de gizlenir | Aksi halde gizli sütunun eksiklik örüntüsü sızar |
 | Materialize cache'i plan parmak izine göre ayrı dizinde | `materialize` var olan dosyayı içeriğine bakmadan yükler |
+| Sütun tipleri sabit seed'li örneklemeyle önerilir, tipler cache parmak izine girer | RelBench önerisi global RNG'ye bağlı; rel-f1'de 3 sütunun tipi seed'e göre değişiyor |
 | Girdi `db` değiştirilmez | `shortcut_injection` ham değerleri okumaya devam eder |
 | `model.py` değişmez | Karar D1; sapma veri katmanında kalır |
 

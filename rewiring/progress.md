@@ -62,6 +62,8 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 - Ek: eksiği olmayanlar dahil tüm sayısal sütunların mean/std'si train döneminden hesaplanıyor; train'de sabit sayısal sütunlar çıkarılıyor.
 
+- Duman testi yeni bir hata buldu: RelBench `get_stype_proposal` global RNG ile örnekliyor, sütun tipleri seed'e göre değişiyor (rel-f1'de 3 sütun); cache ilk tipi donduruyor, seed2 koşuları `KeyError: COUNT` ile düştü. Tipler artık sabit seed'le öneriliyor ve cache parmak izine giriyor. Aynı değişkenlik legacy ve RelBench koşularında cache'in arkasında gizli kalmış olabilir (doğrulanmadı).
+
 **Sıradaki**
 - Pilot duman testini bellek rahatken tamamlamak.
 - rel-stack nullable-FK düzeltmesi.

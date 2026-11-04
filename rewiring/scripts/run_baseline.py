@@ -39,11 +39,10 @@ from tqdm import tqdm
 from relbench import load_dataset
 from relbench.base import Dataset, EntityTask, TaskType
 from relbench.modeling.graph import get_node_train_table_input
-from relbench.modeling.utils import get_stype_proposal
 from relbench.submit import write_prediction_table
 
 from rewiring.backbones.model import Model
-from rewiring.data.missing import make_graph
+from rewiring.data.missing import make_graph, stable_stype_proposal
 from rewiring.data.temporal_sampler import TemporalHeteroLoader
 from rewiring.data.text_embedder import GloveTextEmbedding
 from rewiring.training.device import get_device
@@ -174,7 +173,7 @@ if MAX_TEXT_LEN:
     trim_large_text_columns(db, int(MAX_TEXT_LEN))
 check_ram_or_raise("trim_large_text_columns sonrasi")
 
-col_to_stype_dict = get_stype_proposal(db)
+col_to_stype_dict = stable_stype_proposal(db)
 
 data, col_stats_dict, missing_plan = make_graph(
     db,

@@ -34,6 +34,7 @@ import torch_frame
 from torch_frame.data.stats import StatType, compute_col_stats
 
 from relbench.modeling.graph import make_pkey_fkey_graph
+from relbench.modeling.utils import get_stype_proposal
 
 STRATEGY_RELBENCH_DEFAULT = "relbench_default"  # hatalı davranış; yalnızca RelBench köprü koşuları için
 STRATEGY_MEDIAN_MODE_MASK = "median_mode_mask"
@@ -41,7 +42,23 @@ STRATEGIES = (STRATEGY_RELBENCH_DEFAULT, STRATEGY_MEDIAN_MODE_MASK)
 
 INDICATOR_SUFFIX = "__isna"
 # Doldurma mantığı değişirse artırılır: eski materialize cache'leri bu sayede kullanılmaz.
-PLAN_VERSION = 1
+PLAN_VERSION = 2
+STYPE_SAMPLE_SEED = 0
+
+
+def stable_stype_proposal(db):
+    """`get_stype_proposal`'ı seed'den bağımsız çalıştırır; global NumPy RNG durumunu korur.
+
+    RelBench her tablodan 1000 satırı global RNG ile örneklediği için sütun tipleri seed'e göre
+    değişiyor (rel-f1 `constructor_standings.position`: seed 1'de categorical, seed 2'de numerical).
+    Bu, seed'ler arasında gizli bir fark yaratırdı.
+    """
+    state = np.random.get_state()
+    np.random.seed(STYPE_SAMPLE_SEED)
+    try:
+        return get_stype_proposal(db)
+    finally:
+        np.random.set_state(state)
 
 
 def indicator_name(col: str) -> str:
@@ -57,6 +74,7 @@ class MissingPlan:
     post_cutoff_only: Dict[str, List[str]] = field(default_factory=dict)
     uncovered: Dict[str, List[str]] = field(default_factory=dict)  # bu yöntemin kapsamadığı stype'lar
     numerical_stats: Dict[str, Dict[str, Dict]] = field(default_factory=dict)
+    stypes: Dict[str, Dict[str, str]] = field(default_factory=dict)  # cache tensörleri tipe bağlı
 
     def fingerprint(self) -> str:
         blob = json.dumps(
@@ -66,6 +84,7 @@ class MissingPlan:
                 "fills": self.fills,
                 "indicators": self.indicators,
                 "dropped": self.dropped,
+                "stypes": self.stypes,
             },
             sort_keys=True,
             default=str,
@@ -105,6 +124,10 @@ def _json_safe(value: Any) -> Any:
 
 def build_plan(db, col_to_stype_dict, train_cutoff) -> MissingPlan:
     plan = MissingPlan(train_cutoff=str(train_cutoff))
+    plan.stypes = {
+        table: {col: str(col_stype) for col, col_stype in stypes.items()}
+        for table, stypes in col_to_stype_dict.items()
+    }
     for table_name, table in db.table_dict.items():
         df = table.df
         keys = set(table.fkey_col_to_pkey_table) | {table.pkey_col}

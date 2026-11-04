@@ -92,9 +92,8 @@ class Worker:
         from relbench import load_dataset
         from relbench.base import TaskType
         from relbench.modeling.graph import get_node_train_table_input
-        from relbench.modeling.utils import get_stype_proposal
 
-        from rewiring.data.missing import make_graph
+        from rewiring.data.missing import make_graph, stable_stype_proposal
         from rewiring.data.text_embedder import GloveTextEmbedding
         from rewiring.training.device import get_device
 
@@ -132,7 +131,7 @@ class Worker:
         suffix = f"_txt{text_dim}" if text_dim else ""
         data, col_stats_dict, missing_plan = make_graph(
             db,
-            col_to_stype_dict=get_stype_proposal(db),
+            col_to_stype_dict=stable_stype_proposal(db),
             text_embedder_cfg=TextEmbedderConfig(
                 text_embedder=GloveTextEmbedding(device="cpu", out_dim=text_dim), batch_size=256
             ),
