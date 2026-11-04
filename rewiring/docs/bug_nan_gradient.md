@@ -1,6 +1,6 @@
 # NaN-gradyan hatası (sayısal encoder) — kök neden analizi
 
-**Durum:** yalnızca tanı (2026-10-29). Hiçbir düzeltme yapılmadı; çözüm planı ayrıca yapılacak.
+**Durum:** tanı 2026-10-29. Düzeltme 2026-11-04: `docs/missing_values.md` (medyan/mod + gösterge). Aşağıdaki metin tanı anının kaydıdır.
 **Ortam:** torch 2.13.0, pytorch-frame 0.3.0, relbench 3.0.1, torch_geometric 2.8.0.post1, macOS (CPU + MPS).
 **İlk görüldüğü yer:** pilot duman testi, rel-f1/driver-top3 (`docs/week1_notes.md` §4a).
 

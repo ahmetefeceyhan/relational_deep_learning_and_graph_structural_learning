@@ -63,7 +63,7 @@ def setup(tmp_path):
         "blocks": [{"name": "b1", "params": {"batch_size": [4], "lr": [0.01, 0.001]},
                     "select_epochs": True}],
         "train": {"max_epochs": 6, "max_total_steps": 1000, "max_steps_per_epoch": 100},
-        "data": {"cache_dir": "."}, "datasets": {},
+        "data": {"cache_dir": ".", "missing": {"strategy": "median_mode_mask"}}, "datasets": {},
         "runtime": {"min_free_ram_gb": None, "heartbeat_every_steps": 1, "hang_minutes": 0.03,
                     "hang_minutes_setup": 0.03, "run_timeout_hours": 1, "max_attempts": 2,
                     "retry_wait_seconds": 0, "poll_seconds": 0.2, "probe_batches": 1,

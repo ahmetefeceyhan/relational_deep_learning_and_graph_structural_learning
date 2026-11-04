@@ -91,9 +91,10 @@ class Worker:
 
         from relbench import load_dataset
         from relbench.base import TaskType
-        from relbench.modeling.graph import get_node_train_table_input, make_pkey_fkey_graph
+        from relbench.modeling.graph import get_node_train_table_input
         from relbench.modeling.utils import get_stype_proposal
 
+        from rewiring.data.missing import make_graph
         from rewiring.data.text_embedder import GloveTextEmbedding
         from rewiring.training.device import get_device
 
@@ -129,16 +130,19 @@ class Worker:
         t = time.perf_counter()
         text_dim = data_cfg.get("text_dim")
         suffix = f"_txt{text_dim}" if text_dim else ""
-        cache_dir = Path(data_cfg["cache_dir"]) / f"{sp['dataset']}{suffix}" / "materialized"
-        data, col_stats_dict = make_pkey_fkey_graph(
+        data, col_stats_dict, missing_plan = make_graph(
             db,
             col_to_stype_dict=get_stype_proposal(db),
             text_embedder_cfg=TextEmbedderConfig(
                 text_embedder=GloveTextEmbedding(device="cpu", out_dim=text_dim), batch_size=256
             ),
-            cache_dir=str(cache_dir),
+            cache_root=Path(data_cfg["cache_dir"]) / f"{sp['dataset']}{suffix}",
             remove_columns=task.hidden_columns(),
+            train_cutoff=dataset.val_timestamp,
+            strategy=data_cfg["missing"]["strategy"],
         )
+        self.ev.log("missing_plan", strategy=data_cfg["missing"]["strategy"],
+                    plan=missing_plan.summary() if missing_plan else None)
         del db
         self.check_ram("graf kurulumu sonrası")
         self.set_stage(

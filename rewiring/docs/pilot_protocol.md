@@ -110,3 +110,8 @@ sessizce düşürülmez).
 `results/pilot/<dataset>/<task>/block<N>.json` — seed başı epoch-başı val eğrileri, süre,
 tepe bellek, karar kuralının ara değerleri ve seçilen değer. Yazıldıktan sonra dondurulur.
 Seçilen değerler `configs/` altına görev başına aktarılır.
+
+## 9. Ek — 2026-11-04 (pilot koşuları başlamadan önce): eksik değer yöntemi
+
+Pilot ve ana deney, baseline dahil tüm varyantlarda `data.missing.strategy: median_mode_mask` ile koşar
+(`docs/missing_values.md`). Duman testi dışında hiçbir pilot sonucu üretilmemiştir; seçim kuralları değişmez.

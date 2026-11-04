@@ -45,6 +45,8 @@ train:
 
 data:
   cache_dir: ../.cache/relbench_examples   # rewiring/'e göre; depo kökündeki ortak cache
+  missing:
+    strategy: median_mode_mask   # docs/missing_values.md; relbench_default yalnızca köprü koşuları için
 
 # Veri ön işleme (pilotta ayarlanmaz). text_dim: null = tam 300d GloVe; max_text_len: null = kırpma yok.
 # rel-trial için değerler legacy Faz 6'da RAM nedeniyle kullanılanlar (50d, 100 karakter).

@@ -52,6 +52,20 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-04 · NaN-gradyan hatası düzeltildi (medyan/mod + eksiklik göstergesi)
+
+**Yapılan**
+- Danışman, mailde önerilen 2. çözümü onayladı. `data/missing.py` eklendi; `pilot_worker`, `pilot_driver`, `run_baseline` ve üç config buna bağlandı. `model.py` değişmedi. Kurallar: `docs/missing_values.md`. Pilot protokolüne §9 eklendi.
+- Doğrulama: `pytest tests` 30/30. Gerçek rel-f1'in 3 görevinde 5 adım: tüm gradyan ve parametreler sonlu, `results`'ta sıfır üreten sütun yok.
+- Pilot duman testi (driver-top3): 4 koşu tamamlandı (2 prob, 2 eğitim), `nonfinite_grads` yok, ıraksama yok. **Test tamamlanmadı:** makinede bellek uyarısı üzerine durduruldu; swap önceden ~5/6 GB doluydu, koşuların RSS'i ~1 GB idi.
+- Bulgu: rel-f1 `fastestLap`/`rank` 2004 öncesi %100 boş (train %98, val/test %5,4 eksik).
+
+**Sıradaki**
+- Pilot duman testini bellek rahatken tamamlamak.
+- rel-stack nullable-FK düzeltmesi.
+
+**Açık uçlar:** `docs/missing_values.md` "Bilinen sınırlar". RelBench köprü koşuları (R0/R1) sona bırakıldı; R1 için maskeli encoder alt sınıfı henüz yazılmadı.
+
 ### Hafta 1 — 2026-10-29 · NaN-gradyan hatası kök neden analizi (yalnızca tanı, düzeltme yok)
 
 **Yapılan**

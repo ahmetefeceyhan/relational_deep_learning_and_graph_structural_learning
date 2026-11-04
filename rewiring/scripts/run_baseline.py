@@ -38,11 +38,12 @@ from tqdm import tqdm
 
 from relbench import load_dataset
 from relbench.base import Dataset, EntityTask, TaskType
-from relbench.modeling.graph import get_node_train_table_input, make_pkey_fkey_graph
+from relbench.modeling.graph import get_node_train_table_input
 from relbench.modeling.utils import get_stype_proposal
 from relbench.submit import write_prediction_table
 
 from rewiring.backbones.model import Model
+from rewiring.data.missing import make_graph
 from rewiring.data.temporal_sampler import TemporalHeteroLoader
 from rewiring.data.text_embedder import GloveTextEmbedding
 from rewiring.training.device import get_device
@@ -86,7 +87,8 @@ PUBLISHED_SOURCE = (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent  # rewiring/
 _cache_suffix = f"_txt{TEXT_DIM}" if TEXT_DIM else ""
-CACHE_DIR = (REPO_ROOT / CFG["data"]["cache_dir"]).resolve() / f"{DATASET}{_cache_suffix}" / "materialized"
+CACHE_ROOT = (REPO_ROOT / CFG["data"]["cache_dir"]).resolve() / f"{DATASET}{_cache_suffix}"
+MISSING_STRATEGY = CFG["data"]["missing"]["strategy"]
 PRED_DIR = REPO_ROOT / CFG["output"]["pred_dir"]
 RESULTS_PATH = REPO_ROOT / CFG["output"]["results_path"]
 
@@ -174,14 +176,16 @@ check_ram_or_raise("trim_large_text_columns sonrasi")
 
 col_to_stype_dict = get_stype_proposal(db)
 
-data, col_stats_dict = make_pkey_fkey_graph(
+data, col_stats_dict, missing_plan = make_graph(
     db,
     col_to_stype_dict=col_to_stype_dict,
     text_embedder_cfg=TextEmbedderConfig(
         text_embedder=GloveTextEmbedding(device="cpu", out_dim=TEXT_DIM), batch_size=256
     ),
-    cache_dir=str(CACHE_DIR),
+    cache_root=CACHE_ROOT,
     remove_columns=task.hidden_columns(),
+    train_cutoff=dataset.val_timestamp,
+    strategy=MISSING_STRATEGY,
 )
 check_ram_or_raise("make_pkey_fkey_graph sonrasi")
 

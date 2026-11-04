@@ -298,6 +298,7 @@ class TaskPilot:
     def make_spec(self, mode: str, params: dict, seed: int, run_dir: Path) -> dict:
         data_cfg = dict(self.cfg["datasets"].get(self.dataset, {}))
         data_cfg["cache_dir"] = str((REPO_ROOT / self.cfg["data"]["cache_dir"]).resolve())
+        data_cfg["missing"] = self.cfg["data"]["missing"]
         return {
             "mode": mode, "dataset": self.dataset, "task": self.task, "seed": seed,
             "run_dir": str(run_dir), "repo_dir": str(REPO_ROOT),

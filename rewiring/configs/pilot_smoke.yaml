@@ -11,7 +11,7 @@ blocks:
   - name: b5_temporal
     params: {temporal_strategy: [uniform, last]}
 train: {max_epochs: 3, max_total_steps: 20000, max_steps_per_epoch: 2000}
-data: {cache_dir: ../.cache/relbench_examples}
+data: {cache_dir: ../.cache/relbench_examples, missing: {strategy: median_mode_mask}}
 datasets:
   rel-f1: {text_dim: null, max_text_len: null}
 runtime:
