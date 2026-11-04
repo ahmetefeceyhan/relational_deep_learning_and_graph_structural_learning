@@ -17,7 +17,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 ### Ay 1 — Pipeline Engineering, Bug Remediation & Scalable Solvers
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
-  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı, uçtan uca duman testi henüz geçmedi (bkz. 2026-10-28 ikinci kayıt)
+  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1/driver-top3 duman testi geçti (2026-11-04), pilotun kendisi koşulmadı
   - [ ] rel-stack nullable FK `int64` cast hatasının düzeltilmesi
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
@@ -64,8 +64,11 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 - Duman testi yeni bir hata buldu: RelBench `get_stype_proposal` global RNG ile örnekliyor, sütun tipleri seed'e göre değişiyor (rel-f1'de 3 sütun); cache ilk tipi donduruyor, seed2 koşuları `KeyError: COUNT` ile düştü. Tipler artık sabit seed'le öneriliyor ve cache parmak izine giriyor. Aynı değişkenlik legacy ve RelBench koşularında cache'in arkasında gizli kalmış olabilir (doğrulanmadı).
 
+- Duman testi `a059872` üzerinde tamamlandı (M2, rel-f1/driver-top3): 12/12 koşu bitti, `nonfinite_grads` yok, ıraksama yok, iki blok da karara bağlandı. Bu değerler protokol sonucu değildir (2 seed, 3 epoch, channels 32). Windows/ROCm'de henüz denenmedi.
+- Sızıntı kontrolü: rel-f1'in 3 görevinde train/val × uniform/last için örneklenen satırlar seed zamanını geçmiyor; doldurma planı val/test dönemi değerlerinden etkilenmiyor.
+
 **Sıradaki**
-- Pilot duman testini bellek rahatken tamamlamak.
+- Windows/ROCm makinesini hazırlamak, orada duman testi, ardından rel-f1 pilotu.
 - rel-stack nullable-FK düzeltmesi.
 
 **Açık uçlar:** `docs/missing_values.md` "Bilinen sınırlar". RelBench köprü koşuları (R0/R1) sona bırakıldı; R1 için maskeli encoder alt sınıfı henüz yazılmadı.
