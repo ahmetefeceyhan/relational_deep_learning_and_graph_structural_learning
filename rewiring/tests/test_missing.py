@@ -75,6 +75,19 @@ def test_fill_values_come_only_from_train_rows():
     assert plan.fills["events"]["cat"] == "b"  # train'de b iki kez, a bir kez
 
 
+def test_plan_ignores_post_cutoff_values():
+    db = _db()
+    df = db.table_dict["events"].df
+    after = df["t"] >= CUTOFF
+    df.loc[after, ["x", "complete", "with_inf"]] = [-1e9, -1e9, -1e9]
+    df.loc[after, "cat"] = "z"
+    changed, base = build_plan(db, _stypes(), CUTOFF), build_plan(_db(), _stypes(), CUTOFF)
+    assert changed.fills["events"]["x"] == base.fills["events"]["x"]
+    assert changed.fills["events"]["cat"] == base.fills["events"]["cat"]
+    for col in ("x", "complete", "with_inf"):
+        assert changed.numerical_stats["events"][col] == base.numerical_stats["events"][col]
+
+
 def test_static_table_uses_all_rows():
     assert build_plan(_db(), _stypes(), CUTOFF).fills["sites"]["alt"] == 10.0
 
