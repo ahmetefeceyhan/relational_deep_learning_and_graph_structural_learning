@@ -1,6 +1,6 @@
 # Nullable / dangling foreign key: problem tanımı ve literatür taraması
 
-**Tarih:** 2026-11-16 · **Durum:** yalnızca tanım ve tarama; çözüm seçilmedi, kod değişmedi.
+**Tarih:** 2026-11-16 · **Durum:** tarama tamamlandı; **karar ve düzeltme §10'da** (S1, flag yok).
 İlgili: `week1_notes.md` §3 (ilk tanım), `bug_nan_gradient.md` §4 (footer taraması), `legacy/tasks/kapanis.md` §4.
 
 ## 1. Sorular
@@ -196,6 +196,56 @@ ise aynı satırı düşürüyor. Atomic route tasarımında bu iki davranışta
   Kumo / Griffin gibi ticari veya kapalı sistemler incelenmedi.
 - **Yapay zekâ kullanımı:** Bu tarama Claude Code (Claude Opus 5.5) ile yapıldı. Kod okumaları, ölçümler
   ve alıntılar yukarıda kaynaklarıyla verildi. Alıntılar doğrudan kaynak metinden ya da koddan alındı.
+
+## 10. Karar ve düzeltme (2026-11-16)
+
+**Karar (kullanıcı):** S1. NULL FK'nin kenarı kurulmaz, satır düğüm olarak kalır. Eksiklik flag'i
+**eklenmedi**. Gerekçeler:
+- **Flag'lerin çoğu gereksiz:** rel-stack'teki en büyük iki NULL kaynağı başka sütunların birebir
+  fonksiyonu. `posts.ParentId` NULL ⇔ `PostTypeId ≠ 2`. `votes.UserId` NULL ⇔ `VoteTypeId ∉ {5, 8}`
+  (6.757/6.757 satır; ölçüldü).
+- **Silinmiş kullanıcının kimliği zaten kısmen korunuyor:** NULL `OwnerUserId`'li 6.014 post'un 6.010'unda
+  `OwnerDisplayName` dolu (2.246 farklı isim). NULL `comments.UserId`'nin 12.773/12.775'inde
+  `UserDisplayName` dolu. `postHistory`'de bu oran daha düşük (26.901/92.119). Bu sütunlar metin özniteliği
+  olarak modele giriyor.
+- **Flag sızıntı riski taşıyor:** NULL döküm anındaki durumu yansıtıyor (ör. hesabın sonradan silinmesi).
+  Flag bu gelecek bilgiyi açık bir özniteliğe çevirirdi.
+- **Ham değeri geri getirmek pahalı:** C türünde ham Id RelBench parquet'lerinde yok. Kaynaktan yeniden
+  kurulum gerekir ve RelBench ile karşılaştırılabilirlik kaybolur.
+
+**Kod:**
+- `src/rewiring/data/fkeys.py::valid_fkey_pairs` dtype'tan bağımsız çalışır (`Int64`/NA, `float64`/NaN,
+  `object`/None). NULL'ları atlar. Tam sayı olmayan veya aralık dışı FK'de `ValueError` verir; bu,
+  RelBench'teki `assert`'in karşılığı.
+- `build_homogeneous_graph` (`solvers/effective_resistance.py`) ve `build_typed_adjacency`
+  (`rewiring/shortcut_injection.py`) bu fonksiyonu kullanıyor. `model.py` ve V0 yolu değişmedi.
+- Testler: `tests/test_fkeys.py` (12). RelBench `make_pkey_fkey_graph` kenar kümesiyle eşitlik (`Int64`
+  ve `float64`), izole satır, tipli komşuluk–homojen graf tutarlılığı, `validate_and_correct_db`'nin
+  ürettiği `None`. Düzeltmeden önce 5 test başarısızdı: `Int64`'te `ValueError`, `float64`'te sessiz
+  çöp id.
+
+**Gerçek veride doğrulama** (yalnızca anahtar ve zaman sütunları; `upto(test_timestamp)` +
+`validate_and_correct_db`, yani `get_db()` ile aynı adımlar):
+
+| Veri seti | Düğüm | Yönlü kenar | RelBench ile birebir | LCC dışı düğüm (bileşen) |
+|---|---|---|---|---|
+| rel-f1 | 74.063 | 338.842 | ✔ | 74 (75) |
+| rel-stack | 4.247.264 | 11.625.774 | ✔ | 396.954 (288.590) |
+| rel-avito | 20.679.117 | 86.108.942 | ✔ | 46.536 (46.532) |
+
+`get_db()` sonrası NULL sayıları (§8.6'daki açık soru):
+- **rel-stack:** `votes.UserId` 1.312.694 · `posts.ParentId` 166.538 · `votes.PostId` 118.045 ·
+  `postHistory.UserId` 75.337 · `postLinks.PostId` 16.166 · `comments.UserId` 11.679 ·
+  `posts.OwnerUserId` 5.245 · `postLinks.RelatedPostId` 1.749 · `comments.PostId` 5.
+  Zamansal dangling (D) yalnızca üç sütunda var: `votes.PostId` 64, `posts.OwnerUserId` 27,
+  `comments.PostId` 5.
+- **rel-avito:** NULL'ların hepsi ham veriden geliyor (D türü = 0). En büyükleri `SearchInfo.UserID`
+  25.254, `AdsInfo.LocationID` 24.750 ve `VisitStream.UserID` 23.151.
+
+**Yeni açık uç (düzeltmeden bağımsız):** rel-stack'te en büyük bağlı bileşenin dışında 169.999 kullanıcı
+ve 86.901 rozet kalıyor. Bunlar yalnızca rozetle bağlı küçük "kullanıcı + rozet" bileşenleri; NULL'larla
+ilgisi yok. ER yalnızca en büyük bileşende hesaplandığı için bu kullanıcılar shortcut skorlamasına girmez.
+Oysa kullanıcı düzeyindeki görevlerde seed olabilirler. Hafta 3–4 çözücü tasarımında ele alınmalı.
 
 ## Kaynaklar
 

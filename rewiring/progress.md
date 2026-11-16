@@ -18,7 +18,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
   - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1/driver-top3 duman testi geçti (2026-11-04), pilotun kendisi koşulmadı
-  - [~] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — problem tanımı + literatür taraması yapıldı (`docs/nullable_fk_literature.md`), çözüm seçimi bekliyor; rel-avito da etkileniyor
+  - [x] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — S1 (RelBench ile aynı), flag yok; rel-stack/rel-avito/rel-f1'de RelBench kenar kümesiyle birebir (`docs/nullable_fk_literature.md` §10)
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
 - **Hafta 3–4: Scalable O(\|V\|) Structural Solver**
@@ -51,6 +51,23 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 1 — 2026-11-16 · Nullable-FK düzeltildi (S1, flag yok)
+
+**Yapılan**
+- Karar: NULL FK'nin kenarı kurulmaz, satır kalır (RelBench ile aynı). Eksiklik flag'i eklenmedi. Gerekçe:
+  rel-stack'teki büyük NULL'lar başka sütunların birebir fonksiyonu, silinmiş kullanıcının adı zaten
+  `*DisplayName`'de duruyor ve flag döküm anı bilgisini sızdırabilir (`docs/nullable_fk_literature.md` §10).
+- `data/fkeys.py::valid_fkey_pairs` eklendi. `build_homogeneous_graph` ve `build_typed_adjacency` bunu
+  kullanıyor. NULL'ları dtype'tan bağımsız atlıyor, aralık dışı FK'de hata veriyor.
+- `tests/test_fkeys.py` 12/12 (düzeltmeden önce 5'i başarısızdı). Tüm suite 61/61.
+- Gerçek veri (anahtar sütunları, `get_db` adımları): kenar kümesi rel-f1, rel-stack (11,6M) ve rel-avito
+  (86,1M) için RelBench `make_pkey_fkey_graph` ile birebir aynı.
+
+**Açık uçlar**
+- rel-stack'te 170 bin kullanıcı ve 87 bin rozet en büyük bağlı bileşenin dışında kalıyor (kullanıcı + rozet
+  adacıkları). ER skorlamasına girmiyorlar. Hafta 3–4 çözücü tasarımında ele alınacak.
+- Atomic route'ta (Hafta 7–8) tek uçlu köprü satırları için S1 mi S2 mi kullanılacağı hâlâ açık.
 
 ### Hafta 1 — 2026-11-16 · Nullable-FK: problem tanımı ve literatür taraması (düzeltme yok)
 

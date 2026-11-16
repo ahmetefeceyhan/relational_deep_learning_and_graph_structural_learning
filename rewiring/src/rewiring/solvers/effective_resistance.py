@@ -39,6 +39,8 @@ from scipy.sparse.linalg import splu
 
 from relbench import load_dataset
 
+from rewiring.data.fkeys import valid_fkey_pairs
+
 # RDL_DATASET ile parametrize (Faz 6, 2026-09-02, çoklu-veri-seti genişlemesi) --
 # set edilmezse rel-f1'e düşer (geriye dönük uyumlu).
 DATASET_SPEC = f"stanford-star/relbench-v1/{os.environ.get('RDL_DATASET', 'rel-f1')}"
@@ -71,11 +73,14 @@ def build_homogeneous_graph(db) -> HomogeneousGraph:
     for t in table_order:
         table = db.table_dict[t]
         child_offset = offsets[t]
-        child_ids = child_offset + np.arange(len(table.df))
         for fkey_col, parent_table in table.fkey_col_to_pkey_table.items():
             parent_offset = offsets[parent_table]
-            fkey_vals = table.df[fkey_col].to_numpy(dtype=np.int64)
-            parent_ids = parent_offset + fkey_vals
+            # NULL FK → kenar yok, satır düğüm olarak kalır (RelBench ile aynı; data/fkeys.py).
+            child_pos, parent_idx = valid_fkey_pairs(
+                table.df[fkey_col], len(db.table_dict[parent_table].df)
+            )
+            child_ids = child_offset + child_pos
+            parent_ids = parent_offset + parent_idx
             src_parts.append(child_ids)
             dst_parts.append(parent_ids)
             src_parts.append(parent_ids)  # ters yön (yönsüz graf)
