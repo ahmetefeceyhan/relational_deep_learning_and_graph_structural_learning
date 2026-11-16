@@ -18,7 +18,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
   - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1/driver-top3 duman testi geçti (2026-11-04), pilotun kendisi koşulmadı
-  - [ ] rel-stack nullable FK `int64` cast hatasının düzeltilmesi
+  - [~] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — problem tanımı + literatür taraması yapıldı (`docs/nullable_fk_literature.md`), çözüm seçimi bekliyor; rel-avito da etkileniyor
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
 - **Hafta 3–4: Scalable O(\|V\|) Structural Solver**
@@ -51,6 +51,28 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 1 — 2026-11-16 · Nullable-FK: problem tanımı ve literatür taraması (düzeltme yok)
+
+**Yapılan**
+- Ayrıntılar `docs/nullable_fk_literature.md`'de. rel-f1 pilotu (Windows, ~2–3 gün) beklenmeden ele alındı.
+- Ölçüm (HF footer'ları + rel-stack FK sütunları): NULL FK yalnızca **rel-stack** ve **rel-avito**'da var
+  (avito %0–1,3). rel-avito yeni çalışmada kapsamda olduğu için mevcut ER/shortcut kodu orada da çökecek.
+- FK'ler `Int64` yükleniyor, bu yüzden hata gürültülü bir `ValueError`. Sessiz `float64` yolu şu an tetiklenmiyor.
+- NULL'ların dört türü var: yapısal (`posts.ParentId` ⇔ cevap değil), anonimleştirme (`votes.UserId` yalnızca
+  VoteTypeId 8/5'te dolu), dökümde olmayan ebeveyn (reindex left-merge) ve zamansal dangling
+  (`validate_and_correct_db`).
+- RelBench sorunu yaşıyor ve çözüyor: `make_pkey_fkey_graph` NULL FK'nin kenarını atlıyor, satırı koruyor
+  (v1'den beri). Bizdeki hata, legacy'nin bu maskeyi taşımayan paralel graf kurulumundan geliyor.
+- Literatür/pratik: S1 kenarı atla (RelBench, ReDeLEx, W3C Direct Mapping, RDL küme formalizmi); S2 köprü
+  satırını düşür (4DBInfer R2NE); S3 yer tutucu ebeveyn (4DBInfer KeyMapping); S4 eksiklik göstergesi
+  (FK için RDL örneği yok). NULL FK'yi analiz eden bir makale bulunamadı.
+
+**Açık uçlar / karar bekleyenler**
+- Strateji seçimi (S1 vs diğerleri). ER ve GNN grafı aynı kenar kümesini kullanmalı (confound).
+- S1 altında rel-stack'te 143.651 vote ve 1.267 postLink izole kalıyor. ER yalnızca en büyük bağlı bileşende çalışıyor.
+- `get_db()` sonrası (zamansal dangling dahil) rel-stack/rel-avito NULL sayıları ölçülmedi.
+- Atomic route (Hafta 7–8): `postLinks`'in %20,75'i tek uçlu. RelGNN (S1) ile 4DBInfer (S2) davranışı arasında seçim gerekecek.
 
 ### Hafta 1 — 2026-11-16 · Bellek ölçümü sonucu: bs=1024 rel-f1 pilotundan çıkarıldı
 
