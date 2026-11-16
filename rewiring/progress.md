@@ -24,6 +24,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 - **Hafta 3–4: Scalable O(\|V\|) Structural Solver**
   - [ ] Localized Subgraph Resistance Solver + FAISS tabanlı ANN (kNN) indeksleyici (Cholesky yerine)
   - [ ] rel-trial skorlama süresi >4 sa → <15 dk doğrulaması
+  - [ ] **Hafta başında karar verilecek:** rel-stack'te 170k kullanıcı + 87k rozet (kullanıcı+rozet adacıkları) en büyük bağlı bileşenin dışında, ER skorlamasına girmiyor; kullanıcı görevlerinde seed olabilirler (`docs/nullable_fk_literature.md` §10)
 
 ### Ay 2 — Dual Structural Optimizer & SOTA Backbones
 - **Hafta 5–6: Differentiable Information Filtering**
