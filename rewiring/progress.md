@@ -17,7 +17,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 ### Ay 1 — Pipeline Engineering, Bug Remediation & Scalable Solvers
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
-  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1/driver-top3 duman testi geçti (2026-11-04), pilotun kendisi koşulmadı
+  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1 duman testi üç görevde de geçti (driver-top3 2026-11-04; driver-dnf ve driver-position 2026-11-16), pilotun kendisi koşulmadı
   - [x] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — S1 (RelBench ile aynı), flag yok; rel-stack/rel-avito/rel-f1'de RelBench kenar kümesiyle birebir (`docs/nullable_fk_literature.md` §10)
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
@@ -52,6 +52,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 1 — 2026-11-16 · driver-dnf ve driver-position duman testleri (Mac, M2)
+
+**Yapılan**
+- `configs/pilot_smoke.yaml` ile `scripts/pilot/rel-f1/driver_dnf.py` (6 dk) ve `driver_position.py` (6,5 dk)
+  koşuldu, commit `4041f06` üzerinde. Çıktı `results/_smoke/rel-f1/` altında (git'e girmez).
+- Kabul ölçütleri (`docs/windows_agent_runbook.md` §5.3) iki görevde de geçti:
+  - çıkış kodu 0, iki blok da `decided`
+  - 8/8 koşu `done`, ıraksama yok, `nonfinite_grads` yok
+  - `device=mps`, `git.dirty=false`
+  - parmak izi `9b56e5a226bb`, doldurma değerleri beklenenle aynı; `dropped`/`post_cutoff_only`/`uncovered` boş
+- Gözlem: driver-position'da `lr=0.001` ile 1. epoch NMAE'si iki seed'de de birebir 1,2959. Model çıktısı henüz
+  küçük olduğu için tahminler alt sınıra (`clamp=[2, 31]`) yapışıyor (çıkarım). 2. epoch'tan itibaren seed'ler ayrışıyor.
+- Gözlem: `tempuniform`, b1'de seçilen ayarı tekrarlıyor. driver-position'da b1 skorlarıyla birebir aynı.
+  driver-dnf'de ise 4. ondalıkta küçük farklar var (MPS'te deterministik olmayan işlemler; ölçülmedi).
+- Skorlar protokol sonucu değildir (2 seed, 3 epoch, channels 32). Hiperparametre çıkarımı yapılmaz.
 
 ### Hafta 1 — 2026-11-16 · Nullable-FK düzeltildi (S1, flag yok)
 
