@@ -52,6 +52,17 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-16 · Bellek ölçümü sonucu: bs=1024 rel-f1 pilotundan çıkarıldı
+
+**Yapılan**
+- Windows bellek ölçümü (`docs/windows_pilot_report.md`): bs1024 × ch256 sığmıyor (8,6/9,1 GB > 7,26 GB); sığan bs1024
+  adayları bs512'den 7–20 kat yavaş. Kullanıcı onayıyla protokol §10a: rel-f1 Blok 1 bs ∈ {128, 256, 512}.
+- `configs/pilot.yaml` güncellendi; `docs/windows_pilot_runbook.md`'ye doğrudan pilot başlatma notu eklendi.
+
+**Açık uçlar**
+- Yavaşlığın nedeni (bellek taşması) doğrulanmadı.
+- Diğer veri setlerinin pilot aday kümeleri kiralık donanım öncesi ayrıca yazılacak.
+
 ### Hafta 1 — 2026-11-16 (2) · Windows 8 GB bellek ölçümü — kapı geçmedi, pilot başlatılmadı
 
 **Yapılan**

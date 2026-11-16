@@ -1,5 +1,11 @@
 # Windows ajanı için görev notları: bellek ölçümü ve rel-f1 pilotu
 
+> **Güncelleme 2026-11-16:** §4 bellek ölçümü yapıldı (`docs/windows_pilot_report.md`, kapı geçmedi). Sonucuna göre
+> `bs=1024` aday kümesinden çıkarıldı (`docs/pilot_protocol.md` §10a); kalan tüm adaylar 8 GB'a sığıyor.
+> **Şimdi yapılacak:** §3 (pull + pytest) → §4'ü ATLA → §5 pilotu doğrudan başlat → §7'ye göre commit'le.
+> Raporu yeni dosyaya değil, mevcut `docs/windows_pilot_report.md`'nin sonuna "Pilot" başlığıyla ekle.
+> Pilotta `plan.json`'daki `b1_bs_lr` adaylarının 12 (bs ∈ {128, 256, 512} × 4 lr) olduğunu doğrula; değilse başlatma, dur.
+
 Bu belge tek başına yeterli olacak şekilde yazıldı. Önceki iş (`docs/windows_agent_runbook.md`) tamamlandı;
 oradaki ortam bu makinede hazır (`docs/windows_env_report.md`). Sırayla uygula.
 

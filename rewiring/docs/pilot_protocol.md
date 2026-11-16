@@ -124,3 +124,15 @@ Pilottan önce en ağır aday köşesi (bs ∈ {512, 1024} × fanout ∈ {128, 2
 ölçümle (`configs/pilot_memprobe.yaml`, seed 1, val/test skoru kullanılmaz) sınanır. Hepsi sığarsa aday kümeleri
 değişmez. Sığmayan varsa aday kümesine dair karar, hiçbir pilot sonucu görülmeden bu bölüme ek olarak yazılır.
 GPU koşuları bit-bit deterministik değildir (aynı yapılandırmada 1e-5 mertebesinde val farkı); seçim kuralı etkilenmez.
+
+### 10a. Düzeltme — 2026-11-16 (pilot koşuları başlamadan önce): bs aday kümesi
+
+§10'daki ölçüm (`docs/windows_pilot_report.md`, `docs/windows_memprobe/`) sonucu: bs=1024 ile channels=256
+(8,6 ve 9,1 GB) 7,26 GB eşiğini aşıyor; sığan bs=1024 adayları da bs=512'nin 7–20 katı adım süresi gösteriyor
+(muhtemelen GPU belleğinin sistem belleğine taşması). Bu, §5'teki duvar-saati maliyetini donanım yüzünden bozar.
+Ayrıca driver-top3'te (~1,35 bin train satırı) bs=1024 epoch başına 2 adım, yani neredeyse tam batch'tir.
+
+**Değişiklik:** rel-f1 pilotunda Blok 1 bs adayları **{128, 256, 512}** (16 yerine 12 aday, 60 koşu/görev). Diğer
+bloklar ve tüm kurallar aynıdır. bs=1024, kiralık donanımda koşacak veri setlerinin pilotlarında aday olarak kalır;
+o pilotların aday kümeleri koşudan önce ayrıca yazılır. Karar yalnızca bellek/süre ölçümüne dayanır; hiçbir pilot
+skoru görülmeden yapılmıştır.

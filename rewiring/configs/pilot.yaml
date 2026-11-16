@@ -22,7 +22,7 @@ defaults:
 blocks:
   - name: b1_bs_lr
     params:
-      batch_size: [128, 256, 512, 1024]
+      batch_size: [128, 256, 512]   # 1024 çıkarıldı: protokol §10a (8 GB, rel-f1)
       lr: [0.0001, 0.0005, 0.001, 0.005]
     select_epochs: true     # Blok 1b: epoch sayısı bu bloğun eğrilerinden (ek koşu yok)
   - name: b2_fanout
