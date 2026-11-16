@@ -16,11 +16,11 @@ FAKE_WORKER = textwrap.dedent(r'''
     spec = json.load(open(sys.argv[1], encoding="utf-8"))
     run = spec["run_dir"]
     behavior = spec["params"].get("aggr", "ok")
-    ev = open(os.path.join(run, "events.jsonl"), "a")
+    ev = open(os.path.join(run, "events.jsonl"), "a", encoding="utf-8")
     def log(**r):
         ev.write(json.dumps(r) + "\n"); ev.flush()
     def dump(name, obj):
-        json.dump(obj, open(os.path.join(run, name), "w"))
+        json.dump(obj, open(os.path.join(run, name), "w", encoding="utf-8"))
     log(event="stage", stage="train_epoch")
     if behavior == "crash":
         os._exit(3)
@@ -55,7 +55,7 @@ FAKE_WORKER = textwrap.dedent(r'''
 @pytest.fixture
 def setup(tmp_path):
     worker = tmp_path / "fake_worker.py"
-    worker.write_text(FAKE_WORKER)
+    worker.write_text(FAKE_WORKER, encoding="utf-8")
     cfg = {
         "protocol_doc": "x", "seeds": [1, 2, 3],
         "model": {"num_layers": 2, "gnn": "sage", "norm": "batch_norm"},
@@ -71,7 +71,7 @@ def setup(tmp_path):
         "output": {"root": str(tmp_path / "out")},
     }
     cfg_path = tmp_path / "cfg.yaml"
-    cfg_path.write_text("x")
+    cfg_path.write_text("x", encoding="utf-8")
 
     def make(cfg_over=None):
         c = json.loads(json.dumps(cfg))
@@ -103,7 +103,7 @@ def test_failure_classification_and_archiving(setup, behavior, kind, attempts):
     assert st["kind"] == kind
     if kind == "crashed":
         assert "returncode_hint" in st and "last_events" in st
-    tl = (p.dir / "timeline.jsonl").read_text()
+    tl = (p.dir / "timeline.jsonl").read_text(encoding="utf-8")
     assert tl.count('"run_end"') == attempts
 
 
@@ -122,7 +122,7 @@ def test_end_to_end_decision_report_and_frozen_guard(setup):
     assert dec["status"] == "decided"
     assert dec["selected_params"]["lr"] == 0.01
     assert dec["selected_params"]["epochs"] == 3     # fake eğri E=3'te platoya giriyor
-    report = (p.dir / "report.md").read_text()
+    report = (p.dir / "report.md").read_text(encoding="utf-8")
     assert "b1" in report and "★" in report
     assert (p.dir / "figures" / "b1_scores.png").exists()
     assert (p.dir / "figures" / "b1_epochs.png").exists()
@@ -141,4 +141,4 @@ def test_probe_infeasible_defers_block(setup):
     assert p.run() == pd.EXIT_DEFERRED
     dec = read_json(p.dir / "blocks" / "b1" / "decision.json")
     assert dec["status"] == "deferred" and len(dec["deferred"]) == 2
-    assert "ERTELENDİ" in (p.dir / "report.md").read_text()
+    assert "ERTELENDİ" in (p.dir / "report.md").read_text(encoding="utf-8")
