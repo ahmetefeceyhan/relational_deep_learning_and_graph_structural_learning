@@ -1,0 +1,33 @@
+# Bellek ölçümü — pilottan önce, 8 GB VRAM'de en ağır pilot adaylarının sığıp sığmadığını görmek için.
+# Protokol sonucu DEĞİLDİR; results/_smoke_memprobe altına yazar (git'e girmez). Pilot seed'leri kullanılmaz.
+# Izgara pilotun en ağır köşesini kapsar: bs1024 (b1) × fanout256 (b2) × channels256 (b3);
+# bs512 satırı bs1024 sığmazsa geri düşüş bilgisini verir. Eğitim kısmı bilerek çok kısa (2 adım).
+protocol_doc: docs/pilot_protocol.md
+seeds: [1]
+model: {num_layers: 2, gnn: sage, norm: batch_norm}
+defaults: {num_neighbors: 128, channels: 128, aggr: sum, temporal_strategy: uniform}
+blocks:
+  - name: m1_worst_case
+    params:
+      batch_size: [512, 1024]
+      lr: [0.005]
+      num_neighbors: [128, 256]
+      channels: [128, 256]
+train: {max_epochs: 1, max_total_steps: 2, max_steps_per_epoch: 2}
+data: {cache_dir: ../.cache/relbench_examples, missing: {strategy: median_mode_mask}}
+datasets:
+  rel-f1: {text_dim: null, max_text_len: null}
+runtime:
+  min_free_ram_gb: 1.5
+  heartbeat_every_steps: 1
+  hang_minutes: 15
+  hang_minutes_setup: 60
+  run_timeout_hours: 1
+  max_attempts: 2
+  retry_wait_seconds: 5
+  poll_seconds: 2
+  probe_batches: 5              # pilot.yaml ile aynı
+  probe_max_device_mem_frac: 0.85   # pilot.yaml ile aynı
+  report_every_runs: 8
+output:
+  root: results/_smoke_memprobe

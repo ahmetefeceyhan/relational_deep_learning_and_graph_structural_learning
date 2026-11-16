@@ -52,6 +52,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-16 · Windows raporunun incelemesi, 8 GB düzeltmesi, pilot talimatları
+
+**Yapılan**
+- Windows raporu incelendi: 7/7 kabul ölçütü geçti, öznitelikler Mac ile aynı (parmak izi `9b56e5a226bb`).
+- Test dosyalarındaki kodlama vermeyen G/Ç düzeltildi (`tests/test_pilot_driver.py`, `scripts/run_baseline.py:345`);
+  Windows'ta 47/49 → beklenen 49/49.
+- Pilot GPU'su 8 GB: `docs/pilot_protocol.md` §10 eki (pilot öncesi, sonuç görülmeden). Duman testi küçük ayarlarla
+  (fanout 16, ch 32; 1,1 GB) koştuğu için pilotun en ağır köşesi hakkında bilgi vermiyordu.
+- `configs/pilot_memprobe.yaml`: bs {512,1024} × fanout {128,256} × channels {128,256} bellek ölçümü.
+- `docs/windows_pilot_runbook.md`: ölçüm kapısı → geçerse rel-f1 pilotu (top3 → dnf → position), commit kuralları.
+
+**Açık uçlar**
+- Kapı geçmezse aday kümesi kararı (protokol §10'a ek olarak, pilot sonucu görülmeden).
+- rel-avito / rel-trial / rel-amazon 8 GB'a muhtemelen sığmaz → kiralık donanım ihtiyacı artacak.
+- `driver-dnf` ve `driver-position` pilot hattında hiç duman testinden geçmedi (yalnızca `driver-top3`).
+
 ### Hafta 1 — 2026-11-16 · Windows/ROCm ortam doğrulaması ve duman testi
 
 **Yapılan**

@@ -115,3 +115,12 @@ Seçilen değerler `configs/` altına görev başına aktarılır.
 
 Pilot ve ana deney, baseline dahil tüm varyantlarda `data.missing.strategy: median_mode_mask` ile koşar
 (`docs/missing_values.md`). Duman testi dışında hiçbir pilot sonucu üretilmemiştir; seçim kuralları değişmez.
+
+## 10. Ek — 2026-11-16 (pilot koşuları başlamadan önce): donanım düzeltmesi
+
+§7'deki pilot makinesinin GPU'su **RX 9060 XT 8 GB**'tır (16 GB değil; torch `total_memory` = 8,54 GB,
+`docs/windows_env_report.md`). Bellek probu eşiği aynı kalır (`probe_max_device_mem_frac: 0.85` × cihaz toplamı).
+Pilottan önce en ağır aday köşesi (bs ∈ {512, 1024} × fanout ∈ {128, 256} × channels ∈ {128, 256}) ayrı bir
+ölçümle (`configs/pilot_memprobe.yaml`, seed 1, val/test skoru kullanılmaz) sınanır. Hepsi sığarsa aday kümeleri
+değişmez. Sığmayan varsa aday kümesine dair karar, hiçbir pilot sonucu görülmeden bu bölüme ek olarak yazılır.
+GPU koşuları bit-bit deterministik değildir (aynı yapılandırmada 1e-5 mertebesinde val farkı); seçim kuralı etkilenmez.

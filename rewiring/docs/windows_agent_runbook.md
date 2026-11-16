@@ -1,5 +1,7 @@
 # Windows ajanı için görev notları: ortam doğrulama ve duman testi
 
+> **Tamamlandı (2026-11-16, `docs/windows_env_report.md`).** Sıradaki iş: `docs/windows_pilot_runbook.md`.
+
 Bu belge tek başına yeterli olacak şekilde yazıldı. Sırayla uygula, bitince §7'deki raporu yaz ve dur.
 
 ## 1. Bağlam ve görevin
@@ -8,7 +10,7 @@ Repo iki bölümden oluşur: `legacy/` dondurulmuş arşivdir, dokunma. Aktif ç
 ilişkisel veritabanı grafları üzerinde GNN için görev-güdümlü rewiring.
 
 Geliştirme bir MacBook'ta yapıldı. Hiperparametre pilotu ise bu makinede koşacak (Windows 11, Ryzen 5 2600X,
-RX 9060 XT 16 GB, native Windows ROCm 7.2.1). Hat bu makinede hiç denenmedi.
+RX 9060 XT **8 GB**, native Windows ROCm 7.2.1). Hat bu makinede hiç denenmedi.
 
 **Görevin:** ortamı doğrulamak, testleri ve pilot duman testini bu makinede koşmak, sonucu raporlamak.
 
