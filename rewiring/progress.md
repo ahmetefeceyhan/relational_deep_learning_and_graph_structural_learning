@@ -52,6 +52,27 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-16 · Windows/ROCm ortam doğrulaması ve duman testi
+
+**Yapılan**
+- `docs/windows_agent_runbook.md` Windows makinesinde uygulandı (commit `2819b22`). Rapor: `docs/windows_env_report.md`,
+  duman testi çıktısının kopyası: `docs/windows_smoke/`.
+- Paketler beklenen sürümlerde (torch 2.9.1+rocm7.2.1, pytorch-frame 0.3.0, relbench 3.0.1, PyG 2.8.0.post1). Ayrı bir
+  `torch_frame` paketi yok. Venv'de eksik olan `matplotlib` kuruldu (3.11.2; `requirements.txt`'te zaten vardı).
+- Duman testi (rel-f1/driver-top3): çıkış kodu 0, 506 sn, 12/12 koşu `done`, `device=cuda`, `nonfinite_grads` yok,
+  ıraksama yok. Parmak izi `9b56e5a226bb` ve doldurma değerleri Mac ile birebir aynı. 7/7 ölçüt geçti.
+  Tepe GPU belleği 1,11 GB, tepe RSS 2,05 GB.
+
+**Sonuç:** pilota hazır (aşağıdaki iki açık uç kullanıcı kararına bağlı).
+
+**Açık uçlar**
+- pytest Windows'ta 47/49: `tests/test_pilot_driver.py:125,144` `read_text()` kodlama vermiyor (cp1254). Bu, test
+  koduna ait bir hata; `PYTHONUTF8=1` ile 49/49 geçiyor. Düzeltilmedi, Mac oturumunda yapılacak.
+- GPU 16 GB değil **8 GB** (8,54 GB). Bütçe cihaz toplamına oranlı hesaplandığı için kodda değişiklik gerekmiyor;
+  pilot planındaki bellek varsayımları gözden geçirilmeli.
+- İlk prob soğuk ROCm çekirdek cache'iyle 48,5 sn/adım ölçtü (ısınmış adım ~0,21 sn). Bu yüzden ilk süre tahmini
+  abartılı çıkıyor.
+
 ### Hafta 1 — 2026-11-04 · NaN-gradyan hatası düzeltildi (medyan/mod + eksiklik göstergesi)
 
 **Yapılan**

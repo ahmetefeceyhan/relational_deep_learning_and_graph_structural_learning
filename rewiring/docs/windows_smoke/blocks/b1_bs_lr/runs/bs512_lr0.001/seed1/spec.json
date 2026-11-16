@@ -1,0 +1,39 @@
+{
+  "mode": "train",
+  "dataset": "rel-f1",
+  "task": "driver-top3",
+  "seed": 1,
+  "run_dir": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b1_bs_lr\\runs\\bs512_lr0.001\\seed1",
+  "repo_dir": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring",
+  "params": {
+    "batch_size": 512,
+    "lr": 0.001,
+    "num_neighbors": 16,
+    "channels": 32,
+    "aggr": "sum",
+    "temporal_strategy": "uniform",
+    "epochs": 3,
+    "max_steps_per_epoch": 2000,
+    "max_total_steps": 20000
+  },
+  "model": {
+    "num_layers": 2,
+    "gnn": "sage",
+    "norm": "batch_norm"
+  },
+  "data": {
+    "text_dim": null,
+    "max_text_len": null,
+    "cache_dir": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.cache\\relbench_examples",
+    "missing": {
+      "strategy": "median_mode_mask"
+    }
+  },
+  "runtime": {
+    "min_free_ram_gb": 0.5,
+    "heartbeat_every_steps": 1,
+    "hang_minutes": 10,
+    "hang_minutes_setup": 60,
+    "probe_batches": 2
+  }
+}

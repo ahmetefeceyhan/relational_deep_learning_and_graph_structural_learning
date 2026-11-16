@@ -1,0 +1,49 @@
+2026-11-16 12:02:49 INFO    ==============================================================================
+2026-11-16 12:02:49 INFO    PİLOT rel-f1/driver-top3 — oturum başladı (2026-11-16T12:02:49+03:00)
+2026-11-16 12:03:08 INFO    ■ BLOK 1/2 b1_bs_lr — 2 aday × 2 seed; taban={'num_neighbors': 16, 'channels': 32, 'aggr': 'sum', 'temporal_strategy': 'uniform'}, epoch=3
+2026-11-16 12:03:08 INFO    ▶ b1_bs_lr/bs512_lr0.005/probe (deneme 1/2)
+2026-11-16 12:03:08 DEBUG     pid=26220 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b1_bs_lr\\probe\\bs512_lr0.005\\spec.json']
+2026-11-16 12:04:59 INFO    ✔ b1_bs_lr/bs512_lr0.005/probe bitti (111 sn)
+2026-11-16 12:04:59 INFO      probe bs512_lr0.005: tepe cihaz=1.088183296 GB, 48.50823330000003 sn/adım → uygun (1.09/8.5 GB); seed başı tahmini ~7.3 dk
+2026-11-16 12:04:59 INFO    ▶ b1_bs_lr/bs512_lr0.001/probe (deneme 1/2)
+2026-11-16 12:04:59 DEBUG     pid=25616 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b1_bs_lr\\probe\\bs512_lr0.001\\spec.json']
+2026-11-16 12:05:39 INFO    ✔ b1_bs_lr/bs512_lr0.001/probe bitti (40 sn)
+2026-11-16 12:05:39 INFO      probe bs512_lr0.001: tepe cihaz=1.088183296 GB, 4.125532799999974 sn/adım → uygun (1.09/8.5 GB); seed başı tahmini ~0.6 dk
+2026-11-16 12:05:39 INFO      blok süre tahmini (yalnızca uygun adaylar): ~0.3 sa
+2026-11-16 12:05:39 INFO    ▶ b1_bs_lr/bs512_lr0.005/seed1 (deneme 1/2)
+2026-11-16 12:05:39 DEBUG     pid=15244 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b1_bs_lr\\runs\\bs512_lr0.005\\seed1\\spec.json']
+2026-11-16 12:06:15 INFO    ✔ b1_bs_lr/bs512_lr0.005/seed1 bitti (36 sn)
+2026-11-16 12:06:15 INFO    ▶ b1_bs_lr/bs512_lr0.001/seed1 (deneme 1/2)
+2026-11-16 12:06:15 DEBUG     pid=12488 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b1_bs_lr\\runs\\bs512_lr0.001\\seed1\\spec.json']
+2026-11-16 12:06:50 INFO    ✔ b1_bs_lr/bs512_lr0.001/seed1 bitti (35 sn)
+2026-11-16 12:06:52 INFO    ▶ b1_bs_lr/bs512_lr0.005/seed2 (deneme 1/2)
+2026-11-16 12:06:52 DEBUG     pid=19596 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b1_bs_lr\\runs\\bs512_lr0.005\\seed2\\spec.json']
+2026-11-16 12:07:25 INFO    ✔ b1_bs_lr/bs512_lr0.005/seed2 bitti (33 sn)
+2026-11-16 12:07:25 INFO    ▶ b1_bs_lr/bs512_lr0.001/seed2 (deneme 1/2)
+2026-11-16 12:07:25 DEBUG     pid=25328 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b1_bs_lr\\runs\\bs512_lr0.001\\seed2\\spec.json']
+2026-11-16 12:07:59 INFO    ✔ b1_bs_lr/bs512_lr0.001/seed2 bitti (34 sn)
+2026-11-16 12:08:00 INFO      ★ KARAR b1_bs_lr: {'batch_size': 512, 'lr': 0.005, 'epochs': 1} (en iyi ortalama: bs512_lr0.005; eşitler: ['bs512_lr0.005'])
+2026-11-16 12:08:01 INFO    ■ BLOK 2/2 b5_temporal — 2 aday × 2 seed; taban={'num_neighbors': 16, 'channels': 32, 'aggr': 'sum', 'temporal_strategy': 'uniform', 'batch_size': 512, 'lr': 0.005}, epoch=1
+2026-11-16 12:08:01 INFO    ▶ b5_temporal/tempuniform/probe (deneme 1/2)
+2026-11-16 12:08:01 DEBUG     pid=9692 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b5_temporal\\probe\\tempuniform\\spec.json']
+2026-11-16 12:08:33 INFO    ✔ b5_temporal/tempuniform/probe bitti (32 sn)
+2026-11-16 12:08:33 INFO      probe tempuniform: tepe cihaz=1.088183296 GB, 5.47248320000017 sn/adım → uygun (1.09/8.5 GB); seed başı tahmini ~0.8 dk
+2026-11-16 12:08:33 INFO    ▶ b5_temporal/templast/probe (deneme 1/2)
+2026-11-16 12:08:33 DEBUG     pid=6504 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b5_temporal\\probe\\templast\\spec.json']
+2026-11-16 12:09:06 INFO    ✔ b5_temporal/templast/probe bitti (33 sn)
+2026-11-16 12:09:06 INFO      probe templast: tepe cihaz=0.949661184 GB, 6.271178199999667 sn/adım → uygun (0.95/8.5 GB); seed başı tahmini ~1.0 dk
+2026-11-16 12:09:06 INFO      blok süre tahmini (yalnızca uygun adaylar): ~0.1 sa
+2026-11-16 12:09:06 INFO    ▶ b5_temporal/tempuniform/seed1 (deneme 1/2)
+2026-11-16 12:09:06 DEBUG     pid=22584 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b5_temporal\\runs\\tempuniform\\seed1\\spec.json']
+2026-11-16 12:09:37 INFO    ✔ b5_temporal/tempuniform/seed1 bitti (31 sn)
+2026-11-16 12:09:37 INFO    ▶ b5_temporal/templast/seed1 (deneme 1/2)
+2026-11-16 12:09:37 DEBUG     pid=6572 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b5_temporal\\runs\\templast\\seed1\\spec.json']
+2026-11-16 12:10:10 INFO    ✔ b5_temporal/templast/seed1 bitti (32 sn)
+2026-11-16 12:10:11 INFO    ▶ b5_temporal/tempuniform/seed2 (deneme 1/2)
+2026-11-16 12:10:11 DEBUG     pid=6176 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b5_temporal\\runs\\tempuniform\\seed2\\spec.json']
+2026-11-16 12:10:41 INFO    ✔ b5_temporal/tempuniform/seed2 bitti (30 sn)
+2026-11-16 12:10:41 INFO    ▶ b5_temporal/templast/seed2 (deneme 1/2)
+2026-11-16 12:10:41 DEBUG     pid=25384 cmd=['C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.venv\\Scripts\\python.exe', '-u', '-m', 'rewiring.training.pilot_worker', '--spec', 'C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\_smoke\\rel-f1\\driver-top3\\blocks\\b5_temporal\\runs\\templast\\seed2\\spec.json']
+2026-11-16 12:11:09 INFO    ✔ b5_temporal/templast/seed2 bitti (28 sn)
+2026-11-16 12:11:11 INFO      ★ KARAR b5_temporal: {'temporal_strategy': 'last'} (en iyi ortalama: templast; eşitler: ['templast'])
+2026-11-16 12:11:13 INFO    Oturum bitti: tamamlandı (çıkış kodu 0). Rapor: C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\results\_smoke\rel-f1\driver-top3\report.md

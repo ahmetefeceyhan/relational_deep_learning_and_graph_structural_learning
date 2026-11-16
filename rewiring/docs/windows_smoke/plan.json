@@ -1,0 +1,84 @@
+{
+  "dataset": "rel-f1",
+  "task": "driver-top3",
+  "seeds": [
+    1,
+    2
+  ],
+  "protocol": "docs/pilot_protocol.md",
+  "config_path": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\configs\\pilot_smoke.yaml",
+  "config_sha256": "e9d60cdb7898425123290a45b1bba7fc98d8a5ce4bfc9921fba577f11f96c9bd",
+  "defaults": {
+    "num_neighbors": 16,
+    "channels": 32,
+    "aggr": "sum",
+    "temporal_strategy": "uniform"
+  },
+  "model": {
+    "num_layers": 2,
+    "gnn": "sage",
+    "norm": "batch_norm"
+  },
+  "train": {
+    "max_epochs": 3,
+    "max_total_steps": 20000,
+    "max_steps_per_epoch": 2000
+  },
+  "blocks": [
+    {
+      "name": "b1_bs_lr",
+      "params": {
+        "batch_size": [
+          512
+        ],
+        "lr": [
+          0.005,
+          0.001
+        ]
+      },
+      "select_epochs": true,
+      "hash": "aa612efcebed49ad",
+      "candidates": [
+        {
+          "id": "bs512_lr0.005",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.005
+          }
+        },
+        {
+          "id": "bs512_lr0.001",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.001
+          }
+        }
+      ]
+    },
+    {
+      "name": "b5_temporal",
+      "params": {
+        "temporal_strategy": [
+          "uniform",
+          "last"
+        ]
+      },
+      "select_epochs": false,
+      "hash": "3735c118d79bdd91",
+      "candidates": [
+        {
+          "id": "tempuniform",
+          "params": {
+            "temporal_strategy": "uniform"
+          }
+        },
+        {
+          "id": "templast",
+          "params": {
+            "temporal_strategy": "last"
+          }
+        }
+      ]
+    }
+  ]
+}
