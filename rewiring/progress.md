@@ -52,6 +52,21 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-16 (2) · Windows 8 GB bellek ölçümü — kapı geçmedi, pilot başlatılmadı
+
+**Yapılan**
+- `docs/windows_pilot_runbook.md` uygulandı (commit `bbfef2d`). pytest 49/49 (`PYTHONUTF8` olmadan).
+- Bellek ölçümü (`configs/pilot_memprobe.yaml`, 308 sn): çıkış kodu **3**, blok `deferred`. 8 adaydan 6'sı
+  uygun. `bs1024_fan128_ch256` (8,64 GB) ve `bs1024_fan256_ch256` (9,07 GB), 0,85 × 8,54 GB = 7,26 GB eşiğini
+  aşıyor. Rapor: `docs/windows_pilot_report.md`, çıktı: `docs/windows_memprobe/`.
+
+**Sonuç:** kapı geçmedi; rel-f1 pilotu (top3/dnf/position) başlatılmadı.
+
+**Açık uçlar**
+- Aday kümesi kararı Mac oturumunda verilecek: bs1024 × ch256 bu makinede sığmıyor.
+- İki adayda tepe bellek fiziksel VRAM'i aşıyor (paylaşılan belleğe taşma; 14,1 sn/adım).
+  `bs1024_fan256_ch128` eşiğin 0,21 GB altında.
+
 ### Hafta 1 — 2026-11-16 · Windows raporunun incelemesi, 8 GB düzeltmesi, pilot talimatları
 
 **Yapılan**
