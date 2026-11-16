@@ -67,3 +67,46 @@ Yorum değil, gözlem:
 
 - Hata, çökme veya yeniden başlatma olmadı. Ortamda değişiklik yapılmadı (yalnızca `pip install -e .`).
 - Çözülmeyen: bs1024 × ch256 adayları bu makinede sığmıyor (yukarıdaki tablo).
+
+## Pilot
+
+Runbook güncellemesi (2026-11-16, commit `582362c`) uyarınca §4 atlandı, pilot doğrudan başlatıldı.
+
+- **Commit:** `582362c` (Hafta 1: rel-f1 pilotunda bs=1024 aday kümesinden çıkarıldı (protokol §10a)).
+- **pytest:** 49 geçti (`PYTHONUTF8` olmadan).
+- **plan.json doğrulaması:** `b1_bs_lr` 12 aday (bs ∈ {128, 256, 512} × lr ∈ {0.0001, 0.0005, 0.001, 0.005}); bs=1024 yok.
+  config sha256 `2ab241fe07b5…`, seed'ler [101, 102, 103, 104, 105].
+- **Başlatma:** 2026-11-16 12:46:15, runbook §5'teki zincir komutuyla ayrı PowerShell penceresinde.
+- **Uyarı (tüm koşularda):** sürücü `git çalışma ağacı temiz değil (1 dosya)` dedi; `env.git.dirty = true`,
+  `dirty_files = ["?? rewiring/results/pilot/"]`. Tek kaynak pilotun kendi yazdığı, henüz izlenmeyen çıktı klasörü;
+  kod `582362c`'de değişmedi.
+
+### rel-f1 / driver-top3
+
+- **Başlangıç / bitiş:** 2026-11-16 12:46:30 → 19:53:46 (≈ 7 sa 7 dk). **Çıkış kodu: 0** (`tamamlandı`).
+- **Koşular:** 115/115 `done` + 23 probe; `diverged` 0; `nonfinite` içeren `events.jsonl` 0; yeniden deneme yok.
+- **Tepe GPU belleği:** 3,86 GB (`b1_bs_lr`, bs512 adayları).
+- **Klasör:** 1020 dosya, 15,1 MB, en büyük dosya 0,24 MB, `.pt` yok.
+
+Blok tablosu (`results/pilot/rel-f1/driver-top3/report.md`'den aynen):
+
+| Blok | Durum | Seçilen | Not |
+|---|---|---|---|
+| b1_bs_lr | decided | `{'batch_size': 128, 'lr': 0.001, 'epochs': 3}` |  |
+| b2_fanout | decided | `{'num_neighbors': 32}` |  |
+| b3_channels | decided | `{'channels': 64}` |  |
+| b4_aggr | decided | `{'aggr': 'sum'}` |  |
+| b5_temporal | decided | `{'temporal_strategy': 'last'}` |  |
+
+### rel-f1 / driver-dnf
+
+Zincir 2026-11-16 19:54:04'te başlattı; koşuyor.
+
+### rel-f1 / driver-position
+
+Henüz başlamadı (zincirde dnf'ten sonra).
+
+### Pilot sırasındaki olaylar
+
+- Claude Code oturumundaki arka plan izleyicisi bir kez sistem bellek baskısı nedeniyle kapatıldı ve yeniden kuruldu.
+  Pilot süreci etkilenmedi (yeniden başlatma yok, `deneme 2/3` yok).

@@ -52,6 +52,21 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-16 (3) · rel-f1/driver-top3 pilotu tamamlandı (Windows)
+
+**Yapılan**
+- Pilot `582362c` üzerinde başlatıldı; `plan.json`'da `b1_bs_lr` adaylarının 12 olduğu doğrulandı. Zincir:
+  top3 → dnf → position.
+- driver-top3: 12:46 → 19:54 (~7,1 sa), çıkış kodu 0, 5/5 blok `decided`, 115/115 koşu `done`, ıraksama ve
+  `nonfinite` yok, tepe GPU belleği 3,86 GB. Seçilenler: `results/pilot/rel-f1/driver-top3/report.md`; özet:
+  `docs/windows_pilot_report.md` "Pilot".
+
+**Sonuç:** driver-top3 bitti, sonuçlar donduruldu. driver-dnf 19:54'te başladı ve koşuyor.
+
+**Açık uçlar**
+- Bütün koşularda `env.git.dirty = true`. Tek kaynak izlenmeyen `results/pilot/` klasörü, kod değişmedi.
+- driver-dnf ve driver-position sürüyor; skorlar MacBook oturumunda incelenecek.
+
 ### Hafta 1 — 2026-11-16 · Bellek ölçümü sonucu: bs=1024 rel-f1 pilotundan çıkarıldı
 
 **Yapılan**
