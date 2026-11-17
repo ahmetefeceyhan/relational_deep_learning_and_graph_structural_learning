@@ -100,7 +100,8 @@ Blok tablosu (`results/pilot/rel-f1/driver-top3/report.md`'den aynen):
 
 ### rel-f1 / driver-dnf
 
-Zincir 2026-11-16 19:54:04'te başlattı; koşuyor.
+Zincir 2026-11-16 19:54:04'te başlattı. 2026-11-17 09:56'da Windows Update yeniden başlatmasıyla kesildi
+(aşağıdaki "Pilot sırasındaki olaylar"); 11:51:36'da aynı zincir komutuyla (dnf → position) yeniden başlatıldı; koşuyor.
 
 ### rel-f1 / driver-position
 
@@ -110,3 +111,17 @@ Henüz başlamadı (zincirde dnf'ten sonra).
 
 - Claude Code oturumundaki arka plan izleyicisi bir kez sistem bellek baskısı nedeniyle kapatıldı ve yeniden kuruldu.
   Pilot süreci etkilenmedi (yeniden başlatma yok, `deneme 2/3` yok).
+- **2026-11-17 09:56 — makine kendiliğinden yeniden başladı (Windows Update).** Sistem olay günlüğü: 09:56:17
+  Olay 1074, `MoUsoCoreWorker.exe` (NT AUTHORITY\SYSTEM), "İşletim Sistemi: Hizmet paketi (Planlı)", neden kodu
+  `0x80020010`; 09:58:13 açılış; 10:00:07 ikinci Olay 1074, `TrustedInstaller.exe`, "Yükseltme (Planlanmış)",
+  `0x80020003`; 10:00:31 son açılış. Olay 41/6008 (beklenmedik kapanma) yok: çökme, güç kaybı veya bellek
+  taşması değil. Etkin saatler 16:00–05:00 olduğundan Windows bu saatte yeniden başlatmaya izinliydi.
+  - Kesilen koşu: `b1_bs_lr/bs256_lr0.0001/seed103`, epoch 97/100'de (son olay 09:56:15). Kesilmeden önce sağlıklı:
+    RSS 2,0 GB, boş RAM 5,6 GB, GPU tepe 1,58 GB, `fault.log` boş, `nonfinite` yok. `status.json`/`result.json`
+    yazılmadı; sürücü süreciyle birlikte öldü.
+  - Kesinti anında b1_bs_lr'de 28/60 koşu bitmişti; bitenler etkilenmedi.
+  - Yeniden başlatma: 11:51:36'da runbook §5 zincir komutu, top3 hariç (dnf → position). Sürücü biten koşuları
+    atlıyor, yarım koşuyu `attempts/` altına arşivleyip aynı seed'le baştan koşuyor. Kodda ve config'te değişiklik yok.
+  - Yeniden başlatma sonrası bekleyen güncelleme yeniden başlatması yok (`RebootPending`/`RebootRequired` kayıtları yok).
+    Tekrarını önlemek için güncellemeler pilot süresince duraklatılmalı (Ayarlar → Windows Update → Duraklat);
+    bu makine ayarı kullanıcıya bırakıldı.

@@ -52,6 +52,19 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-17 · driver-dnf pilotu Windows Update yeniden başlatmasıyla kesildi, devam ettirildi
+
+**Yapılan**
+- Makine 09:56'da kendiliğinden yeniden başladı. Neden: Windows Update planlı yeniden başlatması (Olay 1074,
+  `MoUsoCoreWorker.exe`, ardından `TrustedInstaller.exe`). Çökme yok (Olay 41/6008 yok). Kesilen koşu
+  `b1_bs_lr/bs256_lr0.0001/seed103` (epoch 97/100), sağlıklı durumdaydı. Ayrıntı: `docs/windows_pilot_report.md`.
+- Zincir 11:51'de aynı komutla (dnf → position) yeniden başlatıldı; biten 28/60 koşu atlanıyor, yarım koşu
+  arşivlenip baştan koşuluyor. Kod/config değişmedi.
+
+**Açık uçlar**
+- Windows Update pilot bitene kadar duraklatılmalı (kullanıcı kararı); duraklatılmazsa tekrar kesilebilir.
+- driver-dnf (b1'de 32 koşu + b2–b5) ve driver-position sürüyor.
+
 ### Hafta 1 — 2026-11-16 (3) · rel-f1/driver-top3 pilotu tamamlandı (Windows)
 
 **Yapılan**
