@@ -53,6 +53,20 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-18 · rel-f1/driver-dnf pilotu tamamlandı (Windows)
+
+**Yapılan**
+- driver-dnf: 2026-11-16 19:53 → 2026-11-18 05:28 (~33,6 sa, içinde ~1,9 sa Windows Update kesintisi), çıkış
+  kodu 0, 5/5 blok `decided`, 115/115 koşu `done`, ıraksama ve `nonfinite` yok, tepe GPU belleği 2,95 GB. Kesintide
+  yarım kalan tek koşu arşivlendi ve baştan koşuldu. Seçilenler: `results/pilot/rel-f1/driver-dnf/report.md`;
+  özet: `docs/windows_pilot_report.md` "Pilot".
+
+**Sonuç:** driver-dnf bitti, sonuçlar donduruldu. driver-position 05:28'de başladı.
+
+**Açık uçlar**
+- Koşular dört git durumu altında koştu (`582362c`, `a9ee733`, `bd4c1d6`, `bd4c1d6`+merge bekleyen kod); kod hepsinde
+  aynı. Tablo raporda.
+
 ### Hafta 1 — 2026-11-17 · driver-dnf pilotu Windows Update yeniden başlatmasıyla kesildi, devam ettirildi
 
 **Yapılan**

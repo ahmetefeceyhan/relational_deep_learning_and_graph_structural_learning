@@ -100,12 +100,27 @@ Blok tablosu (`results/pilot/rel-f1/driver-top3/report.md`'den aynen):
 
 ### rel-f1 / driver-dnf
 
-Zincir 2026-11-16 19:54:04'te başlattı. 2026-11-17 09:56'da Windows Update yeniden başlatmasıyla kesildi
-(aşağıdaki "Pilot sırasındaki olaylar"); 11:51:36'da aynı zincir komutuyla (dnf → position) yeniden başlatıldı; koşuyor.
+- **Başlangıç / bitiş:** 2026-11-16 19:53:53 → 2026-11-18 05:28:36 (≈ 33 sa 35 dk duvar saati; içinde
+  2026-11-17 09:56 → 11:51 arası ≈ 1 sa 55 dk kesinti). **Çıkış kodu: 0** (`tamamlandı`).
+- **Oturumlar:** 2 (ilki Windows Update yeniden başlatmasıyla kesildi; aşağıdaki "Pilot sırasındaki olaylar").
+- **Koşular:** 115/115 `done` + 23 probe; `diverged` 0; `nonfinite` içeren `events.jsonl` 0; hata nedeniyle
+  yeniden deneme yok. Kesintide yarım kalan tek koşu (`b1_bs_lr/bs256_lr0.0001/seed103`) `attempts/attempt1`'de arşivli.
+- **Tepe GPU belleği:** 2,95 GB (`b1_bs_lr/bs512_lr0.0001/seed104`).
+- **Klasör:** 1025 dosya, 23 MB, 50 MB üstü dosya yok, `.pt` yok.
+
+Blok tablosu (`results/pilot/rel-f1/driver-dnf/report.md`'den aynen):
+
+| Blok | Durum | Seçilen | Not |
+|---|---|---|---|
+| b1_bs_lr | decided | `{'batch_size': 256, 'lr': 0.005, 'epochs': 13}` |  |
+| b2_fanout | decided | `{'num_neighbors': 64}` |  |
+| b3_channels | decided | `{'channels': 128}` |  |
+| b4_aggr | decided | `{'aggr': 'sum'}` |  |
+| b5_temporal | decided | `{'temporal_strategy': 'last'}` |  |
 
 ### rel-f1 / driver-position
 
-Henüz başlamadı (zincirde dnf'ten sonra).
+Koşuyor (2026-11-18 05:28:38'de başladı).
 
 ### Pilot sırasındaki olaylar
 
@@ -125,3 +140,20 @@ Henüz başlamadı (zincirde dnf'ten sonra).
   - Yeniden başlatma sonrası bekleyen güncelleme yeniden başlatması yok (`RebootPending`/`RebootRequired` kayıtları yok).
     Tekrarını önlemek için güncellemeler pilot süresince duraklatılmalı (Ayarlar → Windows Update → Duraklat);
     bu makine ayarı kullanıcıya bırakıldı.
+- **Koşuların kaydettiği git durumu (`events.jsonl` → `env.git`).** Pilot sürerken depoya commit atıldı ve
+  `origin/master` çekildi; koşular şu durumları kaydetti:
+
+  | Görev | commit | çalışma ağacında merge'ü bekleyen kod | koşu + probe |
+  |---|---|---|---|
+  | driver-dnf | `582362c` | yok | 4 |
+  | driver-dnf | `a9ee733` | yok | 36 |
+  | driver-dnf | `bd4c1d6` | yok | 25 |
+  | driver-dnf | `bd4c1d6` | var (2026-11-17 23:11'den itibaren) | 73 |
+  | driver-position | `bd4c1d6` | var | 138 |
+
+  `582362c..bd4c1d6` arasında `src/`, `configs/`, `scripts/` değişmedi (yalnızca sonuç ve doküman commit'leri).
+  "Merge'ü bekleyen kod": `git pull` sonrası `progress.md` çakışmasıyla açık kalan merge'ün çalışma ağacına
+  getirdiği `data/fkeys.py`, `rewiring/shortcut_injection.py`, `solvers/effective_resistance.py` (nullable-FK
+  düzeltmesi). Bu üç modül pilot hattında (`training/pilot_worker`, `pilot_driver`, `data/missing.py`, backbones)
+  import edilmiyor; pilot koşularının çalıştırdığı kod tüm koşularda aynı. Merge, pilot bittikten sonra
+  `5d2f6ca` olarak commit'lendi (pytest 61/61). driver-position satırı o görevin commit'inde kesinleşir.
