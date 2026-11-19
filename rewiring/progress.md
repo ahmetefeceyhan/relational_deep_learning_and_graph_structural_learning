@@ -17,13 +17,14 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 ### Ay 1 — Pipeline Engineering, Bug Remediation & Scalable Solvers
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
-  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1/driver-top3 duman testi geçti (2026-11-04), pilotun kendisi koşulmadı
-  - [ ] rel-stack nullable FK `int64` cast hatasının düzeltilmesi
+  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1 duman testi üç görevde de geçti (driver-top3 2026-11-04; driver-dnf ve driver-position 2026-11-16), pilotun kendisi koşulmadı
+  - [x] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — S1 (RelBench ile aynı), flag yok; rel-stack/rel-avito/rel-f1'de RelBench kenar kümesiyle birebir (`docs/nullable_fk_literature.md` §10)
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
 - **Hafta 3–4: Scalable O(\|V\|) Structural Solver**
   - [ ] Localized Subgraph Resistance Solver + FAISS tabanlı ANN (kNN) indeksleyici (Cholesky yerine)
   - [ ] rel-trial skorlama süresi >4 sa → <15 dk doğrulaması
+  - [ ] **Hafta başında karar verilecek:** rel-stack'te 170k kullanıcı + 87k rozet (kullanıcı+rozet adacıkları) en büyük bağlı bileşenin dışında, ER skorlamasına girmiyor; kullanıcı görevlerinde seed olabilirler (`docs/nullable_fk_literature.md` §10)
 
 ### Ay 2 — Dual Structural Optimizer & SOTA Backbones
 - **Hafta 5–6: Differentiable Information Filtering**
@@ -79,6 +80,61 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 **Açık uçlar**
 - Bütün koşularda `env.git.dirty = true`. Tek kaynak izlenmeyen `results/pilot/` klasörü, kod değişmedi.
 - driver-dnf ve driver-position sürüyor; skorlar MacBook oturumunda incelenecek.
+
+### Hafta 1 — 2026-11-16 · driver-dnf ve driver-position duman testleri (Mac, M2)
+
+**Yapılan**
+- `configs/pilot_smoke.yaml` ile `scripts/pilot/rel-f1/driver_dnf.py` (6 dk) ve `driver_position.py` (6,5 dk)
+  koşuldu, commit `4041f06` üzerinde. Çıktı `results/_smoke/rel-f1/` altında (git'e girmez).
+- Kabul ölçütleri (`docs/windows_agent_runbook.md` §5.3) iki görevde de geçti:
+  - çıkış kodu 0, iki blok da `decided`
+  - 8/8 koşu `done`, ıraksama yok, `nonfinite_grads` yok
+  - `device=mps`, `git.dirty=false`
+  - parmak izi `9b56e5a226bb`, doldurma değerleri beklenenle aynı; `dropped`/`post_cutoff_only`/`uncovered` boş
+- Gözlem: driver-position'da `lr=0.001` ile 1. epoch NMAE'si iki seed'de de birebir 1,2959. Model çıktısı henüz
+  küçük olduğu için tahminler alt sınıra (`clamp=[2, 31]`) yapışıyor (çıkarım). 2. epoch'tan itibaren seed'ler ayrışıyor.
+- Gözlem: `tempuniform`, b1'de seçilen ayarı tekrarlıyor. driver-position'da b1 skorlarıyla birebir aynı.
+  driver-dnf'de ise 4. ondalıkta küçük farklar var (MPS'te deterministik olmayan işlemler; ölçülmedi).
+- Skorlar protokol sonucu değildir (2 seed, 3 epoch, channels 32). Hiperparametre çıkarımı yapılmaz.
+
+### Hafta 1 — 2026-11-16 · Nullable-FK düzeltildi (S1, flag yok)
+
+**Yapılan**
+- Karar: NULL FK'nin kenarı kurulmaz, satır kalır (RelBench ile aynı). Eksiklik flag'i eklenmedi. Gerekçe:
+  rel-stack'teki büyük NULL'lar başka sütunların birebir fonksiyonu, silinmiş kullanıcının adı zaten
+  `*DisplayName`'de duruyor ve flag döküm anı bilgisini sızdırabilir (`docs/nullable_fk_literature.md` §10).
+- `data/fkeys.py::valid_fkey_pairs` eklendi. `build_homogeneous_graph` ve `build_typed_adjacency` bunu
+  kullanıyor. NULL'ları dtype'tan bağımsız atlıyor, aralık dışı FK'de hata veriyor.
+- `tests/test_fkeys.py` 12/12 (düzeltmeden önce 5'i başarısızdı). Tüm suite 61/61.
+- Gerçek veri (anahtar sütunları, `get_db` adımları): kenar kümesi rel-f1, rel-stack (11,6M) ve rel-avito
+  (86,1M) için RelBench `make_pkey_fkey_graph` ile birebir aynı.
+
+**Açık uçlar**
+- rel-stack'te 170 bin kullanıcı ve 87 bin rozet en büyük bağlı bileşenin dışında kalıyor (kullanıcı + rozet
+  adacıkları). ER skorlamasına girmiyorlar. Hafta 3–4 çözücü tasarımında ele alınacak.
+- Atomic route'ta (Hafta 7–8) tek uçlu köprü satırları için S1 mi S2 mi kullanılacağı hâlâ açık.
+
+### Hafta 1 — 2026-11-16 · Nullable-FK: problem tanımı ve literatür taraması (düzeltme yok)
+
+**Yapılan**
+- Ayrıntılar `docs/nullable_fk_literature.md`'de. rel-f1 pilotu (Windows, ~2–3 gün) beklenmeden ele alındı.
+- Ölçüm (HF footer'ları + rel-stack FK sütunları): NULL FK yalnızca **rel-stack** ve **rel-avito**'da var
+  (avito %0–1,3). rel-avito yeni çalışmada kapsamda olduğu için mevcut ER/shortcut kodu orada da çökecek.
+- FK'ler `Int64` yükleniyor, bu yüzden hata gürültülü bir `ValueError`. Sessiz `float64` yolu şu an tetiklenmiyor.
+- NULL'ların dört türü var: yapısal (`posts.ParentId` ⇔ cevap değil), anonimleştirme (`votes.UserId` yalnızca
+  VoteTypeId 8/5'te dolu), dökümde olmayan ebeveyn (reindex left-merge) ve zamansal dangling
+  (`validate_and_correct_db`).
+- RelBench sorunu yaşıyor ve çözüyor: `make_pkey_fkey_graph` NULL FK'nin kenarını atlıyor, satırı koruyor
+  (v1'den beri). Bizdeki hata, legacy'nin bu maskeyi taşımayan paralel graf kurulumundan geliyor.
+- Literatür/pratik: S1 kenarı atla (RelBench, ReDeLEx, W3C Direct Mapping, RDL küme formalizmi); S2 köprü
+  satırını düşür (4DBInfer R2NE); S3 yer tutucu ebeveyn (4DBInfer KeyMapping); S4 eksiklik göstergesi
+  (FK için RDL örneği yok). NULL FK'yi analiz eden bir makale bulunamadı.
+
+**Açık uçlar / karar bekleyenler**
+- Strateji seçimi (S1 vs diğerleri). ER ve GNN grafı aynı kenar kümesini kullanmalı (confound).
+- S1 altında rel-stack'te 143.651 vote ve 1.267 postLink izole kalıyor. ER yalnızca en büyük bağlı bileşende çalışıyor.
+- `get_db()` sonrası (zamansal dangling dahil) rel-stack/rel-avito NULL sayıları ölçülmedi.
+- Atomic route (Hafta 7–8): `postLinks`'in %20,75'i tek uçlu. RelGNN (S1) ile 4DBInfer (S2) davranışı arasında seçim gerekecek.
 
 ### Hafta 1 — 2026-11-16 · Bellek ölçümü sonucu: bs=1024 rel-f1 pilotundan çıkarıldı
 

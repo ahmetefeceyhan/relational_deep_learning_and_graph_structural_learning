@@ -49,6 +49,7 @@ from typing import Literal, Optional
 
 import numpy as np
 
+from rewiring.data.fkeys import valid_fkey_pairs
 from rewiring.solvers.effective_resistance import (
     DATASET_SPEC,
     EffectiveResistanceSolver,
@@ -92,10 +93,13 @@ def build_typed_adjacency(db, table_order: list[str], offsets: dict) -> dict[int
         child_offset = offsets[t]
         for fkey_col, parent_table in table.fkey_col_to_pkey_table.items():
             parent_offset = offsets[parent_table]
-            fkey_vals = table.df[fkey_col].to_numpy(dtype=np.int64)
+            # NULL FK → kenar yok, satır düğüm olarak kalır (RelBench ile aynı; data/fkeys.py).
+            child_pos, parent_idx = valid_fkey_pairs(
+                table.df[fkey_col], len(db.table_dict[parent_table].df)
+            )
             rel_fwd = f"{t}.{fkey_col}->{parent_table}"
             rel_rev = f"{parent_table}<-{t}.{fkey_col}"
-            for i, pv in enumerate(fkey_vals.tolist()):
+            for i, pv in zip(child_pos.tolist(), parent_idx.tolist()):
                 child_id = child_offset + i
                 parent_id = parent_offset + pv
                 adj.setdefault(child_id, []).append((parent_id, rel_fwd))
