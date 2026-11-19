@@ -1,0 +1,257 @@
+{
+  "dataset": "rel-f1",
+  "task": "driver-position",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "protocol": "docs/pilot_protocol.md",
+  "config_path": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\configs\\pilot.yaml",
+  "config_sha256": "2ab241fe07b5ae347b08bb5758c3e90a4fc69758a89dca1e6dff7543dea45234",
+  "defaults": {
+    "num_neighbors": 128,
+    "channels": 128,
+    "aggr": "sum",
+    "temporal_strategy": "uniform"
+  },
+  "model": {
+    "num_layers": 2,
+    "gnn": "sage",
+    "norm": "batch_norm"
+  },
+  "train": {
+    "max_epochs": 100,
+    "max_total_steps": 20000,
+    "max_steps_per_epoch": 2000
+  },
+  "blocks": [
+    {
+      "name": "b1_bs_lr",
+      "params": {
+        "batch_size": [
+          128,
+          256,
+          512
+        ],
+        "lr": [
+          0.0001,
+          0.0005,
+          0.001,
+          0.005
+        ]
+      },
+      "select_epochs": true,
+      "hash": "3aab5fe8c4b4c76d",
+      "candidates": [
+        {
+          "id": "bs128_lr0.0001",
+          "params": {
+            "batch_size": 128,
+            "lr": 0.0001
+          }
+        },
+        {
+          "id": "bs128_lr0.0005",
+          "params": {
+            "batch_size": 128,
+            "lr": 0.0005
+          }
+        },
+        {
+          "id": "bs128_lr0.001",
+          "params": {
+            "batch_size": 128,
+            "lr": 0.001
+          }
+        },
+        {
+          "id": "bs128_lr0.005",
+          "params": {
+            "batch_size": 128,
+            "lr": 0.005
+          }
+        },
+        {
+          "id": "bs256_lr0.0001",
+          "params": {
+            "batch_size": 256,
+            "lr": 0.0001
+          }
+        },
+        {
+          "id": "bs256_lr0.0005",
+          "params": {
+            "batch_size": 256,
+            "lr": 0.0005
+          }
+        },
+        {
+          "id": "bs256_lr0.001",
+          "params": {
+            "batch_size": 256,
+            "lr": 0.001
+          }
+        },
+        {
+          "id": "bs256_lr0.005",
+          "params": {
+            "batch_size": 256,
+            "lr": 0.005
+          }
+        },
+        {
+          "id": "bs512_lr0.0001",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.0001
+          }
+        },
+        {
+          "id": "bs512_lr0.0005",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.0005
+          }
+        },
+        {
+          "id": "bs512_lr0.001",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.001
+          }
+        },
+        {
+          "id": "bs512_lr0.005",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.005
+          }
+        }
+      ]
+    },
+    {
+      "name": "b2_fanout",
+      "params": {
+        "num_neighbors": [
+          32,
+          64,
+          128,
+          256
+        ]
+      },
+      "select_epochs": false,
+      "hash": "ae2a5246353f7156",
+      "candidates": [
+        {
+          "id": "fan32",
+          "params": {
+            "num_neighbors": 32
+          }
+        },
+        {
+          "id": "fan64",
+          "params": {
+            "num_neighbors": 64
+          }
+        },
+        {
+          "id": "fan128",
+          "params": {
+            "num_neighbors": 128
+          }
+        },
+        {
+          "id": "fan256",
+          "params": {
+            "num_neighbors": 256
+          }
+        }
+      ]
+    },
+    {
+      "name": "b3_channels",
+      "params": {
+        "channels": [
+          64,
+          128,
+          256
+        ]
+      },
+      "select_epochs": false,
+      "hash": "5b28f17c9c038623",
+      "candidates": [
+        {
+          "id": "ch64",
+          "params": {
+            "channels": 64
+          }
+        },
+        {
+          "id": "ch128",
+          "params": {
+            "channels": 128
+          }
+        },
+        {
+          "id": "ch256",
+          "params": {
+            "channels": 256
+          }
+        }
+      ]
+    },
+    {
+      "name": "b4_aggr",
+      "params": {
+        "aggr": [
+          "sum",
+          "mean"
+        ]
+      },
+      "select_epochs": false,
+      "hash": "fc1a0e6c7b294095",
+      "candidates": [
+        {
+          "id": "aggrsum",
+          "params": {
+            "aggr": "sum"
+          }
+        },
+        {
+          "id": "aggrmean",
+          "params": {
+            "aggr": "mean"
+          }
+        }
+      ]
+    },
+    {
+      "name": "b5_temporal",
+      "params": {
+        "temporal_strategy": [
+          "uniform",
+          "last"
+        ]
+      },
+      "select_epochs": false,
+      "hash": "bd236c16cf5ad869",
+      "candidates": [
+        {
+          "id": "tempuniform",
+          "params": {
+            "temporal_strategy": "uniform"
+          }
+        },
+        {
+          "id": "templast",
+          "params": {
+            "temporal_strategy": "last"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -53,6 +53,20 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-19 · rel-f1/driver-position pilotu tamamlandı (Windows) — rel-f1 pilotu bitti
+
+**Yapılan**
+- driver-position: 2026-11-18 05:28 → 2026-11-19 03:02 (~21,6 sa), çıkış kodu 0, 5/5 blok `decided`, 115/115 koşu
+  `done`, ıraksama ve `nonfinite` yok, yeniden deneme yok, tepe GPU belleği 2,79 GB. Seçilenler:
+  `results/pilot/rel-f1/driver-position/report.md`; özet: `docs/windows_pilot_report.md` "Pilot".
+
+**Sonuç:** rel-f1 pilotunun üç görevi (top3, dnf, position) bitti, sonuçlar donduruldu.
+
+**Açık uçlar**
+- Bütün koşular merge'ü bekleyen kod çalışma ağacındayken koştu (`env.git`: `bd4c1d6`, dirty). Pilot hattı bu
+  modülleri import etmiyor; ayrıntı raporda. Merge `5d2f6ca`.
+- Skorlar ve seçilen değerlerin sabitlenmesi MacBook oturumunda incelenecek (sabitleme ayrı iş).
+
 ### Hafta 1 — 2026-11-18 · rel-f1/driver-dnf pilotu tamamlandı (Windows)
 
 **Yapılan**

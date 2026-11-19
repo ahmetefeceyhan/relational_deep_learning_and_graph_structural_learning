@@ -120,7 +120,20 @@ Blok tablosu (`results/pilot/rel-f1/driver-dnf/report.md`'den aynen):
 
 ### rel-f1 / driver-position
 
-Koşuyor (2026-11-18 05:28:38'de başladı).
+- **Başlangıç / bitiş:** 2026-11-18 05:28:38 → 2026-11-19 03:02:50 (≈ 21 sa 34 dk). **Çıkış kodu: 0** (`tamamlandı`).
+- **Koşular:** 115/115 `done` + 23 probe; `diverged` 0; `nonfinite` içeren `events.jsonl` 0; yeniden deneme yok.
+- **Tepe GPU belleği:** 2,79 GB (`b1_bs_lr/bs512_lr0.0001/seed101`).
+- **Klasör:** 1020 dosya, 23 MB, 50 MB üstü dosya yok, `.pt` yok.
+
+Blok tablosu (`results/pilot/rel-f1/driver-position/report.md`'den aynen):
+
+| Blok | Durum | Seçilen | Not |
+|---|---|---|---|
+| b1_bs_lr | decided | `{'batch_size': 256, 'lr': 0.0005, 'epochs': 19}` |  |
+| b2_fanout | decided | `{'num_neighbors': 32}` |  |
+| b3_channels | decided | `{'channels': 256}` |  |
+| b4_aggr | decided | `{'aggr': 'sum'}` |  |
+| b5_temporal | decided | `{'temporal_strategy': 'last'}` |  |
 
 ### Pilot sırasındaki olaylar
 
@@ -156,4 +169,4 @@ Koşuyor (2026-11-18 05:28:38'de başladı).
   getirdiği `data/fkeys.py`, `rewiring/shortcut_injection.py`, `solvers/effective_resistance.py` (nullable-FK
   düzeltmesi). Bu üç modül pilot hattında (`training/pilot_worker`, `pilot_driver`, `data/missing.py`, backbones)
   import edilmiyor; pilot koşularının çalıştırdığı kod tüm koşularda aynı. Merge, pilot bittikten sonra
-  `5d2f6ca` olarak commit'lendi (pytest 61/61). driver-position satırı o görevin commit'inde kesinleşir.
+  `5d2f6ca` olarak commit'lendi (pytest 61/61).
