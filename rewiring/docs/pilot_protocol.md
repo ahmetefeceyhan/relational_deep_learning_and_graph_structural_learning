@@ -136,3 +136,36 @@ Ayrıca driver-top3'te (~1,35 bin train satırı) bs=1024 epoch başına 2 adım
 bloklar ve tüm kurallar aynıdır. bs=1024, kiralık donanımda koşacak veri setlerinin pilotlarında aday olarak kalır;
 o pilotların aday kümeleri koşudan önce ayrıca yazılır. Karar yalnızca bellek/süre ölçümüne dayanır; hiçbir pilot
 skoru görülmeden yapılmıştır.
+
+## 11. Ek — 2026-11-21 (rel-f1 pilot sonuçları görüldükten SONRA): ana deneyde epoch bütçesi
+
+**Durum:** bu ek, rel-f1 pilotunun üç görevi tamamlanıp skorları incelendikten sonra yazılmıştır
+(post-hoc). Pilotun kendi kararları (`decision.json`, 1-SE ile seçilen E dahil) değişmez; ek yalnızca
+ana deneyin Blok 1b çıktısını nasıl kullandığını tanımlar.
+
+**Değişiklik:** ana deneyde `train.epochs` = Blok 1b'nin **`best_by_mean`** değeri (seçilen bs×lr için
+seed ortalaması en iyi olan epoch); 1-SE ile seçilen "en ucuz eşit" E kullanılmaz. Model seçimi değişmez:
+E epoch eğitilir, best-val epoch'u kullanılır (§2). Kural tüm görevlere aynı uygulanır.
+
+**Gerekçe (skor değerlerinden bağımsız):**
+1. §5'teki "eşitlerden en ucuz" kuralı pilotun maliyetini düşürmek için tasarlandı. Ana deneyde E bir üst
+   sınırdır; aşırı uyumu zaten best-val seçimi engeller, bütçeyi kısmanın getirisi yoktur.
+2. Pilot yalnızca V0 üzerinde yapılır (§3). Faz 2 varyantları (L0/VIB kapıları, öğrenilebilir şablon
+   kapıları) daha yavaş yakınsayabilir; kısa bir bütçe bu varyantları sistematik olarak cezalandırır.
+   Adım bütçesi eşitliği (§5) korunur: aynı görevin tüm varyantları aynı E ile koşar.
+3. Tetikleyici gözlem: driver-top3'te 1-SE E=3 seçti; epoch başına 11 adım (bs=128, ~1,35 bin satır),
+   yani toplam 33 optimizer adımı.
+
+**rel-f1 sonucu:**
+
+| Görev | 1-SE E (pilot) | `best_by_mean` E (ana deney) |
+|---|---|---|
+| driver-top3 | 3 | 6 |
+| driver-dnf | 13 | 19 |
+| driver-position | 19 | 21 |
+
+Diğer sabitler pilot kararlarından değiştirilmeden alınır: `configs/rel-f1/<görev>.yaml`.
+
+**Bilinen sınırlama (değiştirilmedi):** `temporal_strategy` en son blokta (b5) seçildi ve üç görevde de
+pilotun en büyük etkisini verdi (`last`, uniform'a karşı top3 +0,084 AUROC). b1–b4 kararları uniform
+altında alındı; koordinat inişinin sıra varsayımı (§4) rel-f1'de tutmadı. Kararlar olduğu gibi dondurulur.

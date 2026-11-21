@@ -1,0 +1,38 @@
+# V0 ana deney sabitleri — rel-f1 / driver-position (regression · nmae (clamp [2, 31]))
+# Kaynak: results/pilot/rel-f1/driver-position/ (5/5 blok decided, dondurulmuş). Protokol: docs/pilot_protocol.md.
+# Tüm hiperparametreler yalnızca buradan okunur; aynı görevin TÜM varyantları bu değerlerle koşar
+# (adım bütçesi eşitliği, protokol §5).
+dataset: rel-f1
+task: driver-position
+seeds: [1, 2, 3, 4, 5]   # ana deney seed'leri (pilot 101–105'ten ayrı, protokol §3)
+
+train:
+  lr: 0.0005                 # pilot b1_bs_lr
+  batch_size: 256           # pilot b1_bs_lr
+  epochs: 21                 # protokol §11: Blok 1b best_by_mean (pilot 1-SE kararı E=19, değişmedi)
+  max_steps_per_epoch: 2000   # RelBench gnn_entity.py
+
+model:
+  channels: 256            # pilot b3_channels
+  aggr: sum                # pilot b4_aggr
+  num_layers: 2            # tasarım gereği sabit (protokol §2)
+  gnn: sage
+  norm: batch_norm
+
+sampler:
+  num_neighbors: 32        # pilot b2_fanout (FK başına)
+  temporal_strategy: last  # pilot b5_temporal
+
+data:
+  text_dim: null        # null = tam 300d GloVe (pilot.yaml datasets.rel-f1)
+  max_text_len: null
+  cache_dir: ../.cache/relbench_examples
+  missing:
+    strategy: median_mode_mask   # protokol §9
+
+runtime:
+  min_free_ram_gb: null
+
+output:
+  results_path: results/v0/rel-f1/driver-position.json
+  pred_dir: results/_preds/rel-f1/driver-position

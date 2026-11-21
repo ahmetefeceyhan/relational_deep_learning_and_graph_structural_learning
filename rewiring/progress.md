@@ -17,7 +17,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 ### Ay 1 — Pipeline Engineering, Bug Remediation & Scalable Solvers
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
-  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); pilot kodu yazıldı; M2'de rel-f1 duman testi üç görevde de geçti (driver-top3 2026-11-04; driver-dnf ve driver-position 2026-11-16), pilotun kendisi koşulmadı
+  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); rel-f1 pilotu üç görevde koşuldu (Windows, 2026-11-16 → 19) ve sabitlendi (`configs/rel-f1/<görev>.yaml`, epoch: protokol §11); diğer veri setlerinin pilotları bekliyor
   - [x] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — S1 (RelBench ile aynı), flag yok; rel-stack/rel-avito/rel-f1'de RelBench kenar kümesiyle birebir (`docs/nullable_fk_literature.md` §10)
 - **Hafta 2: Performance Profiling**
   - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
@@ -52,6 +52,39 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 1 — 2026-11-21 · rel-f1 pilot kararları sabitlendi (Mac)
+
+**Yapılan**
+- Üç görevin pilot kararları `configs/rel-f1/{driver-top3,driver-dnf,driver-position}.yaml`'a aktarıldı
+  (değerler `decision.json`'lardan betikle okundu). Ana deney seed'leri 1–5.
+
+  | Görev | bs | lr | E | fanout | channels | aggr | temporal |
+  |---|---|---|---|---|---|---|---|
+  | driver-top3 | 128 | 1e-3 | 6 | 32 | 64 | sum | last |
+  | driver-dnf | 256 | 5e-3 | 19 | 64 | 128 | sum | last |
+  | driver-position | 256 | 5e-4 | 21 | 32 | 256 | sum | last |
+
+- Epoch: protokol §11 eki (post-hoc, kullanıcı kararı). Ana deneyde E = Blok 1b `best_by_mean` (1-SE değil);
+  pilot kararları değişmedi. Tetikleyici: driver-top3'te 1-SE E=3 = 33 optimizer adımı; Faz 2'nin yavaş
+  yakınsayan varyantlarını cezalandırma riski.
+- `configs/baseline.yaml`'a bunun legacy/duman config'i olduğu notu eklendi.
+
+**Gözlemler**
+- `temporal_strategy=last` üç görevde de pilotun en büyük etkisi: top3 0,778→0,862 AUROC, dnf 0,771→0,794,
+  position 0,439→0,403 NMAE. Sampler'da iki strateji aynı `dst_time <= cutoff` filtresini kullanıyor; RelBench
+  etiket penceresi `(t, t+δ]` olduğundan yeni sızıntı beklenmiyor (test ile doğrulanmadı).
+- b1–b4 uniform altında seçildi; §4'teki sıra varsayımı rel-f1'de tutmadı (§11'de not edildi).
+- Legacy sampler yalnızca uniform destekliyordu; legacy V0 bugünkünden zayıf bir temporal baseline'dı.
+- Pek çok blokta 1-SE eşitliği geniş (ör. position'da 4 fanout adayının hepsi eşit); sağlam seçimler
+  `aggr=sum` ve `temporal=last`.
+
+**Açık uçlar**
+- `scripts/run_baseline.py` yalnızca BINARY_CLASSIFICATION kabul ediyor; driver-position (regresyon) config'i
+  hazır ama ana deney sürücüsü henüz koşturamaz.
+- İsteğe bağlı, etiketli duyarlılık analizi: `last` sabitken b1+1b'nin yeniden koşulması.
+- Diğer veri setlerinin pilot planında `temporal_strategy`'nin öne alınması (koşudan önce ön-kayıt olarak).
+- Eşit zamanlı sınır olayları için sampler testi (`last` ile `t` anındaki olay seçiliyor mu, etikete giriyor mu).
 
 ### Hafta 1 — 2026-11-19 · rel-f1/driver-position pilotu tamamlandı (Windows) — rel-f1 pilotu bitti
 

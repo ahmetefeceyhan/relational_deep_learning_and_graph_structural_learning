@@ -1,5 +1,8 @@
 # V0 baseline (shortcut yok). Tüm hiperparametreler yalnızca buradan okunur.
 #
+# NOT (2026-11-21): rel-f1 ana deney sabitleri pilotla belirlendi -> configs/rel-f1/<görev>.yaml.
+# Bu dosya legacy değerleriyle kalan varsayılan/duman config'idir; ana deney için kullanılmaz.
+#
 # DİKKAT: aşağıdaki lr / batch_size değerleri LEGACY değerleridir (lr=0.005, bs=512).
 # Hafta-1 hedefi olan standardizasyon (bs=256/1024, lr=1e-4) HENÜZ UYGULANMADI;
 # sabitleme ayrı bir iş olarak yapılacak (bkz. docs/week1_notes.md).
