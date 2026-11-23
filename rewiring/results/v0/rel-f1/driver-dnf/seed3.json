@@ -1,0 +1,85 @@
+{
+  "seed": 3,
+  "best_val": 0.8101587301587301,
+  "best_epoch": 17,
+  "val_curve": [
+    0.6219138321995465,
+    0.6930068027210885,
+    0.7104943310657597,
+    0.7152108843537415,
+    0.7211428571428571,
+    0.7224489795918367,
+    0.7372517006802721,
+    0.7568435374149659,
+    0.7797369614512472,
+    0.7990385487528346,
+    0.7881904761904761,
+    0.7874285714285715,
+    0.7939591836734692,
+    0.7955918367346939,
+    0.8093968253968253,
+    0.8027755102040816,
+    0.8101587301587301,
+    0.8000362811791384,
+    0.7858321995464852
+  ],
+  "test": 0.7250085395012932,
+  "test_metrics": {
+    "roc_auc": 0.7250085395012932
+  },
+  "train_seconds": 208.38850309999998,
+  "meta": {
+    "task_type": "TaskType.BINARY_CLASSIFICATION",
+    "tune_metric": "roc_auc",
+    "higher_is_better": true,
+    "clamp": null,
+    "device": "cuda",
+    "git": {
+      "commit": "4dd134f16741d7fdada42be30906304e662413ce",
+      "dirty": false
+    },
+    "config": {
+      "dataset": "rel-f1",
+      "task": "driver-dnf",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.005,
+        "batch_size": 256,
+        "epochs": 19,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "sum",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "last"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-dnf.json",
+        "pred_dir": "results/_preds/rel-f1/driver-dnf"
+      }
+    }
+  }
+}

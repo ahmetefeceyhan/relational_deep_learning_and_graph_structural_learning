@@ -1,0 +1,177 @@
+{
+  "dataset": "rel-f1",
+  "task": "driver-top3",
+  "task_type": "TaskType.BINARY_CLASSIFICATION",
+  "tune_metric": "roc_auc",
+  "higher_is_better": true,
+  "clamp": null,
+  "device": "cuda",
+  "git": {
+    "commit": "4dd134f16741d7fdada42be30906304e662413ce",
+    "dirty": false,
+    "consistent": true
+  },
+  "seed_isolation": "ayr\u0131 OS s\u00fcreci",
+  "config": {
+    "dataset": "rel-f1",
+    "task": "driver-top3",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "train": {
+      "lr": 0.001,
+      "batch_size": 128,
+      "epochs": 6,
+      "max_steps_per_epoch": 2000
+    },
+    "model": {
+      "channels": 64,
+      "aggr": "sum",
+      "num_layers": 2,
+      "gnn": "sage",
+      "norm": "batch_norm"
+    },
+    "sampler": {
+      "num_neighbors": 32,
+      "temporal_strategy": "last"
+    },
+    "data": {
+      "text_dim": null,
+      "max_text_len": null,
+      "cache_dir": "../.cache/relbench_examples",
+      "missing": {
+        "strategy": "median_mode_mask"
+      }
+    },
+    "runtime": {
+      "min_free_ram_gb": null
+    },
+    "output": {
+      "results_path": "results/v0/rel-f1/driver-top3.json",
+      "pred_dir": "results/_preds/rel-f1/driver-top3"
+    }
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "epochs": 6,
+  "hyperparams": {
+    "lr": 0.001,
+    "batch_size": 128,
+    "channels": 64,
+    "aggr": "sum",
+    "num_layers": 2,
+    "num_neighbors": 32,
+    "temporal_strategy": "last",
+    "gnn": "sage"
+  },
+  "runs": [
+    {
+      "seed": 1,
+      "best_val": 0.8604755334969809,
+      "best_epoch": 2,
+      "val_curve": [
+        0.8501370697532745,
+        0.8604755334969809,
+        0.8582716668757054,
+        0.8561394707136586,
+        0.8585762663274266,
+        0.8439734102596262
+      ],
+      "test": 0.8295228887959867,
+      "test_metrics": {
+        "roc_auc": 0.8295228887959867
+      },
+      "train_seconds": 21.02177830000005
+    },
+    {
+      "seed": 2,
+      "best_val": 0.870007704574367,
+      "best_epoch": 1,
+      "val_curve": [
+        0.870007704574367,
+        0.861263908548494,
+        0.8654566304133593,
+        0.8549927433660032,
+        0.8435075522746412,
+        0.8466968877103079
+      ],
+      "test": 0.823003762541806,
+      "test_metrics": {
+        "roc_auc": 0.823003762541806
+      },
+      "train_seconds": 16.683161199999972
+    },
+    {
+      "seed": 3,
+      "best_val": 0.8704377273297379,
+      "best_epoch": 2,
+      "val_curve": [
+        0.8592392180752898,
+        0.8704377273297379,
+        0.867857590797513,
+        0.8579312321943702,
+        0.8609772267115801,
+        0.8458726774291807
+      ],
+      "test": 0.8194437186454848,
+      "test_metrics": {
+        "roc_auc": 0.8194437186454848
+      },
+      "train_seconds": 16.3372574
+    },
+    {
+      "seed": 4,
+      "best_val": 0.8642023973768612,
+      "best_epoch": 3,
+      "val_curve": [
+        0.8562828116321155,
+        0.8548673200623534,
+        0.8642023973768612,
+        0.8541685330848758,
+        0.8587554424754976,
+        0.8540789450108401
+      ],
+      "test": 0.8184181647157189,
+      "test_metrics": {
+        "roc_auc": 0.8184181647157189
+      },
+      "train_seconds": 16.639216799999986
+    },
+    {
+      "seed": 5,
+      "best_val": 0.8672483918940711,
+      "best_epoch": 2,
+      "val_curve": [
+        0.8665316873017863,
+        0.8672483918940711,
+        0.8633961047105408,
+        0.863700704162262,
+        0.8557094479582878,
+        0.846535629177044
+      ],
+      "test": 0.8257342182274248,
+      "test_metrics": {
+        "roc_auc": 0.8257342182274248
+      },
+      "train_seconds": 16.99890830000004
+    }
+  ],
+  "test_mean": 0.8232245505852841,
+  "test_std_ddof1": 0.004566516137459417,
+  "mean_train_seconds_per_seed": 17.536064400000008,
+  "published": {
+    "metric": "roc_auc",
+    "value": 0.7554,
+    "source": "RelBench makalesi (Robinson et al. 2024, arXiv:2407.20060), RDL/GNN, rel-f1/driver-top3, \u00e7oklu-seed ortalamas\u0131 = 0.7554\u00b10.0063. Ba\u011f\u0131ms\u0131z teyit: Wydmuch et al. 2024 (arXiv:2411.11829) Tablo 1."
+  },
+  "deviation_from_published": 0.06782455058528414
+}

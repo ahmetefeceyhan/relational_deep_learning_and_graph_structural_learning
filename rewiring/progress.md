@@ -53,6 +53,16 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-23 · rel-f1 V0 ana koşusu (Windows)
+
+**Yapılan**
+- `docs/windows_v0_runbook.md` uygulandı, commit `4dd134f`, pytest 73/73. Üç görev × 5 seed (1–5), test
+  değerlendirmesiyle; toplam ≈ 37,5 dk, kesinti/yeniden başlatma yok. Tüm kabul ölçütleri ✅.
+- Sonuçlar `results/v0/rel-f1/`, tahminler `results/_preds/rel-f1/`; rapor `docs/windows_v0_report.md`.
+
+**Açık uçlar**
+- Push bekliyor. İzlenmeyen `results/pilot/summary.md` ayrı commit'lenecek.
+
 ### Hafta 1 — 2026-11-23 · Pilot v2: temporal_strategy ilk blokta (ön-kayıt, rel-f1 dışı)
 
 **Yapılan**

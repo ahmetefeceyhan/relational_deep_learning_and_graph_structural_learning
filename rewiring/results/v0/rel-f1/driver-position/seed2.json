@@ -1,0 +1,90 @@
+{
+  "seed": 2,
+  "best_val": 0.40185329511758106,
+  "best_epoch": 16,
+  "val_curve": [
+    0.7237592238320376,
+    0.6054471059161134,
+    0.5509663072113432,
+    0.550511003542426,
+    0.5152852229572163,
+    0.44720492058623323,
+    0.4311905358996014,
+    0.42965369721621116,
+    0.4189505243894337,
+    0.42813595871625404,
+    0.4150687456017771,
+    0.41806457675162506,
+    0.4070542580313131,
+    0.461251837722471,
+    0.4096703192589095,
+    0.40185329511758106,
+    0.40283044412759594,
+    0.4153641773453016,
+    0.4084609016346344,
+    0.42746749994570454,
+    0.41335014018513183
+  ],
+  "test": 0.6158292622225158,
+  "test_metrics": {
+    "nmae": 0.6158292622225158
+  },
+  "train_seconds": 132.46695639999962,
+  "meta": {
+    "task_type": "TaskType.REGRESSION",
+    "tune_metric": "nmae",
+    "higher_is_better": false,
+    "clamp": [
+      2.0,
+      31.0
+    ],
+    "device": "cuda",
+    "git": {
+      "commit": "4dd134f16741d7fdada42be30906304e662413ce",
+      "dirty": false
+    },
+    "config": {
+      "dataset": "rel-f1",
+      "task": "driver-position",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.0005,
+        "batch_size": 256,
+        "epochs": 21,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 256,
+        "aggr": "sum",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 32,
+        "temporal_strategy": "last"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-position.json",
+        "pred_dir": "results/_preds/rel-f1/driver-position"
+      }
+    }
+  }
+}
