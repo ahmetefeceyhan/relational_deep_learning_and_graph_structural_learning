@@ -142,3 +142,34 @@ def test_probe_infeasible_defers_block(setup):
     dec = read_json(p.dir / "blocks" / "b1" / "decision.json")
     assert dec["status"] == "deferred" and len(dec["deferred"]) == 2
     assert "ERTELENDİ" in (p.dir / "report.md").read_text(encoding="utf-8")
+
+
+def test_block_before_bs_lr_runs_with_defaults_and_passes_choice_on(setup):
+    """pilot_v2 düzeni (§12): bs×lr'den önce gelen blok default bs/lr ve max_epochs ile koşar,
+    seçimi sonraki bloğa aktarılır."""
+    def temporal_first(c):
+        c["defaults"].update(batch_size=4, lr=0.01)
+        c["blocks"] = [{"name": "b1_temporal", "params": {"temporal_strategy": ["uniform", "last"]}},
+                       *c["blocks"]]
+    p = setup(temporal_first)
+    assert p.run() == pd.EXIT_OK
+    t_sel = read_json(p.dir / "blocks" / "b1_temporal" / "decision.json")["selected_params"]
+    assert set(t_sel) == {"temporal_strategy"}
+    specs = [json.loads(f.read_text(encoding="utf-8"))
+             for f in (p.dir / "blocks").glob("*/runs/*/seed*/spec.json")]
+    first = [s for s in specs if "b1_temporal" in s["run_dir"]]
+    later = [s for s in specs if "b1_temporal" not in s["run_dir"]]
+    assert first and later
+    assert all(s["params"]["epochs"] == 6 and s["params"]["batch_size"] == 4 for s in first)
+    assert all(s["params"]["temporal_strategy"] == t_sel["temporal_strategy"] for s in later)
+
+
+def test_config_rejects_block_without_values_for_all_params(tmp_path):
+    import yaml
+    cfg = {"defaults": {"num_neighbors": 8, "channels": 8, "aggr": "sum", "temporal_strategy": "uniform"},
+           "blocks": [{"name": "t", "params": {"temporal_strategy": ["uniform", "last"]}},
+                      {"name": "b", "params": {"batch_size": [4], "lr": [0.01]}}]}
+    f = tmp_path / "c.yaml"
+    f.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    with pytest.raises(ValueError, match="t bloğu"):
+        pd.load_config(f)

@@ -76,6 +76,14 @@ def load_config(path: Path) -> dict:
     missing = [k for k in PARAM_KEYS if k not in covered]
     if missing:
         raise ValueError(f"configs: şu parametreler için ne default ne blok var: {missing}")
+    # Her blok koşarken tüm parametrelerin bir değeri olmalı: default'lar + bu bloğa kadarki bloklar.
+    # (ör. bs×lr bloğundan önce gelen bir blok için defaults'ta batch_size/lr gerekir.)
+    known = set(cfg["defaults"])
+    for b in cfg["blocks"]:
+        known |= set(b["params"])
+        gap = [k for k in PARAM_KEYS if k not in known]
+        if gap:
+            raise ValueError(f"configs: {b['name']} bloğu koşarken şu parametrelerin değeri yok: {gap}")
     return cfg
 
 
@@ -555,9 +563,9 @@ class TaskPilot:
         return code
 
 
-def main(dataset: str, task: str, argv=None) -> None:
+def main(dataset: str, task: str, argv=None, default_config: str = "pilot.yaml") -> None:
     ap = argparse.ArgumentParser(description=f"Pilot: {dataset}/{task} (docs/pilot_protocol.md)")
-    ap.add_argument("--config", default=str(REPO_ROOT / "configs" / "pilot.yaml"))
+    ap.add_argument("--config", default=str(REPO_ROOT / "configs" / default_config))
     ap.add_argument("--only-block", default=None, help="yalnızca bu bloğu koş (öncekiler karara bağlı olmalı)")
     ap.add_argument("--report-only", action="store_true", help="koşmadan raporu yeniden üret")
     args = ap.parse_args(argv)

@@ -53,6 +53,29 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-23 · Pilot v2: temporal_strategy ilk blokta (ön-kayıt, rel-f1 dışı)
+
+**Yapılan**
+- Protokol §12: rel-f1 dışındaki veri setlerinde blok sırası temporal → bs×lr (+epoch) → fanout → channels → aggr.
+  Blok 1 tabanı RelBench varsayılanları (bs 512, lr 0,005, fanout 128, ch 128, sum), epoch = `max_epochs`.
+  rel-f1'de hiçbir şey yeniden koşulmuyor. Hiçbir rel-f1 dışı pilot sonucu yokken yazıldı.
+- `configs/pilot_v2.yaml` (rel-f1'in `pilot.yaml`'ı değişmedi, blok hash'leri korunuyor). bs adayları §4'teki
+  {128, 256, 512, 1024}; her veri setinde bellek kapısına tabi.
+- rel-trial/rel-avito/rel-amazon pilot betikleri varsayılan olarak `pilot_v2.yaml`'ı kullanıyor; rel-f1 betikleri
+  `pilot.yaml`'da kaldı.
+- `pilot_driver.load_config`: her blok koşarken tüm parametrelerin değeri olduğunu denetliyor (bs×lr'den önceki
+  blok için defaults'ta bs/lr şart). Yeni testler: temporal-önce düzeni uçtan uca, eksik değer reddi. Suite 73/73.
+
+**Açık uçlar**
+- rel-trial pilotundan önce: bellek ölçümü (§6, §10) ve bs aday kararı (gerekirse §12'ye ek), Windows talimatı.
+
+### Hafta 1 — 2026-11-23 · Gelecek çalışma: zaman-ağırlıklı komşu örnekleme
+
+**Yapılan**
+- `docs/future_work.md` açıldı; ilk madde zaman-ağırlıklı örnekleme (`p ∝ exp(−Δt/τ)` ya da tüm komşuluk +
+  ağırlık). Ana deneyin dışında: maliyet (hub düğümler), pilotlanmamış yeni hiperparametre τ, Faz 2 filtrelemesiyle
+  örtüşme. Faz 2'de öğrenilebilir zamansal filtreleme olarak profesörle konuşulacak.
+
 ### Hafta 1 — 2026-11-23 · V0 sürücüsünde seed başına ayrı süreç
 
 **Yapılan**

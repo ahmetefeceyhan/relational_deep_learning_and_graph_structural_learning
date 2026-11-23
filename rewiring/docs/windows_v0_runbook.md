@@ -41,7 +41,7 @@ cd rewiring
 ..\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-Beklenen: **71 geçti** (Mac'te 71/71). rel-f1 cache'i (`..\.cache\relbench_examples\rel-f1`) yoksa gerçek veri
+Beklenen: **73 geçti** (Mac'te 73/73). rel-f1 cache'i (`..\.cache\relbench_examples\rel-f1`) yoksa gerçek veri
 testleri `skipped` görünür; bu durumda sayıları rapora yaz ve devam et. Başarısız test varsa çıktıyı rapora yaz, dur.
 
 ## 4. Koşu

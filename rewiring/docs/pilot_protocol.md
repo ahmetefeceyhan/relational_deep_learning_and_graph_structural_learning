@@ -169,3 +169,35 @@ Diğer sabitler pilot kararlarından değiştirilmeden alınır: `configs/rel-f1
 **Bilinen sınırlama (değiştirilmedi):** `temporal_strategy` en son blokta (b5) seçildi ve üç görevde de
 pilotun en büyük etkisini verdi (`last`, uniform'a karşı top3 +0,084 AUROC). b1–b4 kararları uniform
 altında alındı; koordinat inişinin sıra varsayımı (§4) rel-f1'de tutmadı. Kararlar olduğu gibi dondurulur.
+
+## 12. Ek — 2026-11-23 (rel-f1 sonuçları görüldükten sonra, diğer veri setlerinin pilotlarından ÖNCE): blok sırası
+
+**Durum:** rel-f1 pilotunun sonuçlarına dayanır (post-hoc rel-f1 için), ama rel-f1 dışındaki hiçbir veri setinde
+pilot koşusu yapılmadan yazılmıştır (o veri setleri için ön-kayıt). rel-f1 yeniden koşulmaz; kararları §4 sırasıyla
+alınmış olarak kalır (§11'deki sınırlama notu).
+
+**Gözlem:** §4'teki sıra "beklenen etki büyükten küçüğe" ilkesine dayanıyordu ve `temporal_strategy` en küçük etki
+sanılıp sona konmuştu. rel-f1'in üç görevinde de en büyük etki bu bloktan geldi (`last`; top3 +0,084 AUROC,
+dnf +0,023 AUROC, position −0,036 NMAE). Önceki bloklar uniform altında seçildi.
+
+**Değişiklik (rel-f1 dışındaki tüm veri setleri, `configs/pilot_v2.yaml`):**
+
+| Blok | Parametre | Adaylar |
+|---|---|---|
+| 1 | `temporal_strategy` | {uniform, last} |
+| 2 | bs × lr (+ epoch, eski 1b kuralı) | bs ∈ {128, 256, 512, 1024} × lr ∈ {1e-4, 5e-4, 1e-3, 5e-3} |
+| 3 | fanout | {32, 64, 128, 256} |
+| 4 | `channels` | {64, 128, 256} |
+| 5 | `aggr` | {sum, mean} |
+
+- Blok 1'in taban değerleri RelBench `examples/gnn_entity.py` varsayılanlarıdır: bs 512, lr 0,005, fanout 128,
+  channels 128, aggr sum. Epoch henüz seçilmediği için Blok 1 `train.max_epochs` ile koşar; skor, seed başı
+  best-val'dir (§5, Blok 1'deki ile aynı). Epoch seçimi Blok 2'nin eğrilerinden yapılır; ana deneyde §11 geçerlidir.
+- Karar kuralı (§5, §5a), seed'ler, eğitim sınırları ve bellek kapısı (§6, §10) değişmez. bs aday kümesi her veri
+  setinde bellek ölçümüne tabidir; sığmayan aday sessizce düşürülmez, karar o veri setinin pilotundan önce bu
+  belgeye ek olarak yazılır (§10a'daki gibi).
+- Sonuç tablolarında rel-f1'in farklı sırayla ayarlandığı belirtilir.
+
+**Gerekçe:** §4'ün kendi ilkesi (en büyük etki önce) ve koordinat inişinde baskın bir parametrenin, diğerlerinin
+seçildiği tabanı belirlemesi gerektiği. Maliyet: tek bir 2 adaylı blok (10 koşu); bs×lr ile birlikte grid'e almak
+(24 aday) en pahalı bloğu iki katına çıkarırdı.
