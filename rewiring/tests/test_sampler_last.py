@@ -42,3 +42,17 @@ def test_uniform_never_leaks_future_and_respects_fanout():
         assert len(ids) == 3 and 6 not in ids
         seen |= set(ids)
     assert len(seen) > 3  # gerçekten rastgele
+
+
+def test_last_includes_event_at_exactly_seed_time():
+    """`time <= seed_time` (PyG/RelBench ile aynı): t anındaki olay görünür ve `last` onu öne alır.
+
+    Bu sızıntı değildir çünkü RelBench etiket penceresi (t, t+δ]'dir (`test_label_window_real.py`).
+    """
+    d = _graph()
+    d["b"].time = torch.tensor([1, 2, 3, 4, 5, 10, 11])  # b5 tam seed zamanında
+    torch.manual_seed(0)
+    loader = TemporalHeteroLoader(
+        d, num_neighbors=[1], time_attr="time", input_nodes=("a", torch.tensor([0])),
+        input_time=torch.tensor([10]), transform=None, batch_size=1, temporal_strategy="last")
+    assert next(iter(loader))["b"].n_id.tolist() == [5]

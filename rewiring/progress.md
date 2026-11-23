@@ -53,6 +53,18 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-23 · `last` stratejisi için sınır-zaman sızıntı testi (Mac)
+
+**Yapılan**
+- `tests/test_label_window_real.py`: rel-f1'in üç görevinin etiketleri ham tablolardan yeniden üretildi
+  (top3: qualifying `position<=3`; dnf: results `statusId!=1`; position: results `positionOrder` ortalaması).
+  Train ve val'da `(t, t+δ]` penceresi etiketleri **birebir** üretiyor; `[t, t+δ]` train'de üretemiyor.
+  Train'de seed zamanına eşit olay var (aynı sürücü: top3 113, dnf 503 satır), yani test boş geçmiyor.
+- `tests/test_sampler_last.py`: `last`'in tam seed zamanındaki olayı seçtiğini (`time <= t`) sabitleyen sentetik test.
+- Sonuç: sampler `t` anındaki olayları görüyor ama bunlar etiketin parçası değil → `last` sızıntı getirmiyor.
+  (Mevcut `test_leakage_real.py` zaten `last` ile hiçbir örneklenen satırın seed'den yeni olmadığını sınıyordu.)
+  Suite 71/71. Val split'te sınır olayı yok; test split'e bakılmadı.
+
 ### Hafta 1 — 2026-11-23 · V0 sürücüsüne regresyon desteği (Mac)
 
 **Yapılan**
@@ -101,7 +113,7 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
   hazır ama ana deney sürücüsü henüz koşturamaz.
 - İsteğe bağlı, etiketli duyarlılık analizi: `last` sabitken b1+1b'nin yeniden koşulması.
 - Diğer veri setlerinin pilot planında `temporal_strategy`'nin öne alınması (koşudan önce ön-kayıt olarak).
-- Eşit zamanlı sınır olayları için sampler testi (`last` ile `t` anındaki olay seçiliyor mu, etikete giriyor mu).
+- ~~Eşit zamanlı sınır olayları için sampler testi~~ → 2026-11-23'te eklendi, sızıntı yok.
 
 ### Hafta 1 — 2026-11-19 · rel-f1/driver-position pilotu tamamlandı (Windows) — rel-f1 pilotu bitti
 
