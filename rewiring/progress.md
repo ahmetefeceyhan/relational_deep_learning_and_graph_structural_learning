@@ -53,6 +53,18 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-23 · V0 sürücüsünde seed başına ayrı süreç
+
+**Yapılan**
+- `run_baseline.py` her seed'i ayrı OS sürecinde koşuyor (`--seed` ile kendini çağırıyor; legacy dersi: bellek
+  birikimi, çökme izolasyonu). Seed sonucu `<results_path gövdesi>/seed<N>.json` (atomik yazım), beş seed bitince
+  özet. Kesilen koşu aynı komutla sürüyor, biten seed'ler atlanıyor. Python istisnası yeniden denenmiyor.
+  Özet, seed JSON'larının aynı config'ten geldiğini denetliyor; farklı commit'ler `git.consistent=false` olarak işaretleniyor.
+- Duman testi (Mac, driver-position, 2 seed × 2 epoch): çıkış kodu 0. seed2 silinip yeniden koşulunca seed1 atlandı,
+  seed2 aynı skoru verdi (MPS'te 1e-7 fark).
+- `docs/windows_v0_runbook.md` buna göre güncellendi (seed dosyaları, devam etme, kabul ölçütü 3).
+- Kararlar (kullanıcı): sonraki pilot **rel-trial**; Hafta 2 profillemesi Windows'ta; duyarlılık analizi şimdilik yapılmayacak.
+
 ### Hafta 1 — 2026-11-23 · rel-f1 V0 ana koşusu için Windows talimatı
 
 **Yapılan**
@@ -88,8 +100,7 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
   position'da clamp `[2, 31]` (pilotla aynı). Skorlar protokol sonucu değildir. Suite 71/71.
 
 **Açık uçlar**
-- Seed'ler hâlâ tek süreçte koşuyor (legacy dersi: ayrı süreç); rel-f1 için sorun beklenmiyor, büyük veri
-  setlerinden önce ele alınmalı.
+- ~~Seed'ler tek süreçte koşuyor~~ → 2026-11-23'te ayrı sürece alındı.
 
 ### Hafta 1 — 2026-11-21 · rel-f1 pilot kararları sabitlendi (Mac)
 

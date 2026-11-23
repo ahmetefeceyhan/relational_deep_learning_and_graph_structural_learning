@@ -58,6 +58,9 @@ foreach ($t in "driver-top3", "driver-dnf", "driver-position") {
 Beklenen süre: kabaca 1 saatin altında (pilot süre ölçümlerinden tahmin; ölçülmedi). İlk görevde graf/metin
 cache'i hazırsa kurulum kısa sürer.
 
+Her seed ayrı bir OS sürecinde koşar; seed sonucu `results/v0/rel-f1/<görev>/seed<N>.json`, beş seed bitince
+özet `results/v0/rel-f1/<görev>.json` yazılır. Log'da `[orkestra] seed N: ...` satırları seed geçişlerini gösterir.
+
 İzleme: `Get-Content results\v0\rel-f1\<görev>.log -Tail 5`. Her epoch'ta `[seed N] epoch EE loss=... val_<metrik>=...`
 satırı, her seed sonunda `best_val_... test_...` satırı görünür.
 
@@ -66,16 +69,17 @@ satırı, her seed sonunda `best_val_... test_...` satırı görünür.
 | # | Ölçüt | Nereden |
 |---|---|---|
 | 1 | Çıkış kodu 0 | döngü çıktısı |
-| 2 | `results/v0/rel-f1/<görev>.json` var, `runs` 5 eleman (seed 1–5) | JSON |
-| 3 | `git.dirty == false`, `git.commit` = §3'te yazdığın commit | JSON |
+| 2 | `results/v0/rel-f1/<görev>.json` var, `runs` 5 eleman (seed 1–5), `seed_isolation` dolu | JSON |
+| 3 | `git.dirty == false`, `git.consistent == true`, `git.commit` = §3'te yazdığın commit | JSON |
 | 4 | `hyperparams` ve `epochs` config ile aynı | JSON ↔ `configs/rel-f1/<görev>.yaml` |
 | 5 | Her seed'de `val_curve` uzunluğu = `epochs`, tüm değerler sonlu | JSON |
 | 6 | `device` ROCm/GPU (cpu değil) | JSON |
 | 7 | driver-position'da `clamp == [2.0, 31.0]` | JSON |
 
 Bir görev çıkış kodu ≠ 0 ile biterse: log'un son 40 satırını rapora yaz. Neden ortamsa (uyku, sürücü çökmesi, Update)
-ortamı düzelt, yarım kalan JSON varsa silme, yalnızca **o görevi aynı komutla bir kez** yeniden başlat
-(sürücü yarım koşuyu kaldığı yerden sürdürmez; görev baştan koşar). Python istisnasıysa dur.
+ortamı düzelt, hiçbir dosyayı silme, yalnızca **o görevi aynı komutla bir kez** yeniden başlat: biten seed'ler
+(`seed<N>.json` olanlar) atlanır, yalnızca eksikler koşar. Log dosyası üzerine yazılacağı için önce eskisini
+`<görev>.log.1` olarak yeniden adlandır. Python istisnasıysa dur.
 
 ## 5. Rapor
 
@@ -88,7 +92,7 @@ Skorları yorumlama.
 ## 6. Commit
 
 **Commit'lenecekler (dosyaları tek tek ekle; `git add -A` kullanma):**
-- `results/v0/rel-f1/<görev>.json` ve `.log` (üç görev)
+- `results/v0/rel-f1/<görev>.json`, `results/v0/rel-f1/<görev>/seed*.json` ve `.log` (üç görev; varsa `.log.1`)
 - `results/_preds/rel-f1/<görev>/*.csv`
 - `docs/windows_v0_report.md`, `progress.md`
 

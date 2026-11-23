@@ -1,8 +1,9 @@
 """Task 1.1 — RelBench resmi GNN baseline'ı (shortcut YOK).
 
-driver-top3 üzerinde, snap-stanford/relbench'in resmi örneği
-(examples/gnn_entity.py) minimal uyarlamayla çalıştırılır: tek script
-içinde 5 sabit seed döngüsü + results/baseline.json çıktısı (Karar D6).
+snap-stanford/relbench'in resmi örneği (examples/gnn_entity.py) minimal uyarlamayla
+çalıştırılır. Her seed ayrı bir OS sürecinde koşar (`--seed` ile kendini çağırır); seed başı
+sonuç `<results_path gövdesi>/seed<N>.json`, özet `results_path`. Kesilen koşu aynı komutla
+kaldığı yerden devam eder (biten seed'ler atlanır).
 Model/metin-gömme kodu (model.py, text_embedder.py) birebir kopyalandı
 (Karar D1 — kendi baseline'ımızı yazmıyoruz, hakemin adil kabul edeceği
 resmi referansı kullanıyoruz).
@@ -53,7 +54,11 @@ def load_config(path: Path) -> dict:
 
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--config", default=str(Path(__file__).resolve().parent.parent / "configs" / "baseline.yaml"))
-CFG = load_config(Path(_ap.parse_args().config))
+_ap.add_argument("--seed", type=int, default=None,
+                 help="Yalnızca bu seed'i koş (iç kullanım). Verilmezse her seed ayrı süreçte koşulur.")
+ARGS = _ap.parse_args()
+CONFIG_PATH = Path(ARGS.config).resolve()
+CFG = load_config(CONFIG_PATH)
 
 DATASET = CFG["dataset"]
 TASK = CFG["task"]
@@ -91,6 +96,125 @@ CACHE_ROOT = (REPO_ROOT / CFG["data"]["cache_dir"]).resolve() / f"{DATASET}{_cac
 MISSING_STRATEGY = CFG["data"]["missing"]["strategy"]
 PRED_DIR = REPO_ROOT / CFG["output"]["pred_dir"]
 RESULTS_PATH = REPO_ROOT / CFG["output"]["results_path"]
+# Seed başı sonuçlar: results/v0/rel-f1/driver-top3.json -> results/v0/rel-f1/driver-top3/seed<N>.json
+SEED_DIR = RESULTS_PATH.with_suffix("")
+
+
+def git_state() -> dict:
+    import subprocess
+
+    def _git(*args):
+        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
+
+    # İzlenmeyen dosyalar sayılmaz: koşu sırasında oluşan results/ klasörü kodu "kirli" göstermesin
+    # (pilotta bütün koşular bu yüzden dirty=true görünmüştü).
+    return {"commit": _git("rev-parse", "HEAD"),
+            "dirty": bool(_git("status", "--porcelain", "--untracked-files=no"))}
+
+
+def seed_path(seed: int) -> Path:
+    return SEED_DIR / f"seed{seed}.json"
+
+
+def write_json_atomic(path: Path, obj) -> None:
+    """Önce geçici dosyaya yazar, sonra yerine koyar: dosya varsa tamdır (devam etme buna dayanır)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=2)
+    os.replace(tmp, path)
+
+
+def orchestrate() -> int:
+    """Her seed'i ayrı bir OS sürecinde koşar (legacy dersi: bellek birikimi; çökme izolasyonu).
+
+    Seed JSON'u zaten varsa o seed atlanır: kesilen bir koşu aynı komutla kaldığı yerden sürer.
+    Python istisnası veya çökme yeniden denenmez; eksik seed varsa özet yazılmaz, çıkış kodu 1.
+    """
+    import subprocess
+    import sys
+
+    failed = []
+    for seed in SEEDS:
+        out = seed_path(seed)
+        if out.exists():
+            print(f"[orkestra] seed {seed}: zaten bitmiş, atlanıyor ({out.relative_to(REPO_ROOT)})", flush=True)
+            continue
+        print(f"[orkestra] seed {seed}: ayrı süreçte başlıyor", flush=True)
+        t0 = time.perf_counter()
+        rc = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--config", str(CONFIG_PATH), "--seed", str(seed)]
+        ).returncode
+        ok = rc == 0 and out.exists()
+        print(f"[orkestra] seed {seed}: çıkış kodu {rc}, {'tamam' if ok else 'BAŞARISIZ'} "
+              f"({time.perf_counter() - t0:.0f} sn)", flush=True)
+        if not ok:
+            failed.append(seed)
+    if failed:
+        print(f"[orkestra] eksik seed'ler: {failed} -- özet yazılmadı. Aynı komutla devam edilebilir.", flush=True)
+        return 1
+    aggregate()
+    return 0
+
+
+def aggregate() -> None:
+    runs = []
+    for seed in SEEDS:
+        with open(seed_path(seed), encoding="utf-8") as f:
+            runs.append(json.load(f))
+    metas = [r.pop("meta") for r in runs]
+    for m in metas:
+        if m["config"] != CFG:
+            raise RuntimeError("seed JSON'larından biri farklı bir config ile üretilmiş -- karıştırılamaz")
+    commits = sorted({m["git"]["commit"] for m in metas})
+    meta = metas[0]
+    tests = np.array([r["test"] for r in runs])
+    summary = {
+        "dataset": DATASET,
+        "task": TASK,
+        "task_type": meta["task_type"],
+        "tune_metric": meta["tune_metric"],
+        "higher_is_better": meta["higher_is_better"],
+        "clamp": meta["clamp"],
+        "device": meta["device"],
+        "git": {
+            "commit": commits[0] if len(commits) == 1 else commits,
+            "dirty": any(m["git"]["dirty"] for m in metas),
+            "consistent": len(commits) == 1,
+        },
+        "seed_isolation": "ayrı OS süreci",
+        "config": CFG,
+        "seeds": SEEDS,
+        "epochs": EPOCHS,
+        "hyperparams": {
+            "lr": LR,
+            "batch_size": BATCH_SIZE,
+            "channels": CHANNELS,
+            "aggr": AGGR,
+            "num_layers": NUM_LAYERS,
+            "num_neighbors": NUM_NEIGHBORS,
+            "temporal_strategy": TEMPORAL_STRATEGY,
+            "gnn": GNN,
+        },
+        "runs": runs,
+        "test_mean": float(tests.mean()),
+        "test_std_ddof1": float(tests.std(ddof=1)) if len(tests) > 1 else None,
+        "mean_train_seconds_per_seed": float(np.mean([r["train_seconds"] for r in runs])),
+    }
+    published = PUBLISHED.get((DATASET, TASK))
+    if published is not None:
+        summary["published"] = published
+        summary["deviation_from_published"] = summary["test_mean"] - published["value"]
+    write_json_atomic(RESULTS_PATH, summary)
+    print(json.dumps({k: summary[k] for k in ("dataset", "task", "tune_metric", "test_mean", "test_std_ddof1")},
+                     indent=2), flush=True)
+
+
+if ARGS.seed is None:
+    raise SystemExit(orchestrate())
+if ARGS.seed not in SEEDS:
+    raise SystemExit(f"--seed {ARGS.seed} config'teki seed'ler arasında değil: {SEEDS}")
+
 
 
 def trim_large_text_columns(db, max_len: int) -> None:
@@ -344,25 +468,10 @@ def run_seed(seed: int) -> dict:
     }
 
 
-def git_state() -> dict:
-    import subprocess
-
-    def _git(*args):
-        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
-
-    # İzlenmeyen dosyalar sayılmaz: koşu sırasında oluşan results/ klasörü kodu "kirli" göstermesin
-    # (pilotta bütün koşular bu yüzden dirty=true görünmüştü).
-    return {"commit": _git("rev-parse", "HEAD"),
-            "dirty": bool(_git("status", "--porcelain", "--untracked-files=no"))}
-
-
 def main():
-    results = [run_seed(seed) for seed in SEEDS]
-
-    tests = np.array([r["test"] for r in results])
-    summary = {
-        "dataset": DATASET,
-        "task": TASK,
+    seed = ARGS.seed
+    run = run_seed(seed)
+    run["meta"] = {
         "task_type": str(task.task_type),
         "tune_metric": tune_metric,
         "higher_is_better": higher_is_better,
@@ -370,33 +479,8 @@ def main():
         "device": str(device),
         "git": git_state(),
         "config": CFG,
-        "seeds": SEEDS,
-        "epochs": EPOCHS,
-        "hyperparams": {
-            "lr": LR,
-            "batch_size": BATCH_SIZE,
-            "channels": CHANNELS,
-            "aggr": AGGR,
-            "num_layers": NUM_LAYERS,
-            "num_neighbors": NUM_NEIGHBORS,
-            "temporal_strategy": TEMPORAL_STRATEGY,
-            "gnn": GNN,
-        },
-        "runs": results,
-        "test_mean": float(tests.mean()),
-        "test_std_ddof1": float(tests.std(ddof=1)) if len(tests) > 1 else None,
-        "mean_train_seconds_per_seed": float(np.mean([r["train_seconds"] for r in results])),
     }
-    published = PUBLISHED.get((DATASET, TASK))
-    if published is not None:
-        summary["published"] = published
-        summary["deviation_from_published"] = summary["test_mean"] - published["value"]
-
-    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
-        json.dump(summary, f, indent=2)
-
-    print(json.dumps(summary, indent=2))
+    write_json_atomic(seed_path(seed), run)
 
 
 if __name__ == "__main__":
