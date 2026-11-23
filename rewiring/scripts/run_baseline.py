@@ -23,7 +23,6 @@ eğitim/değerlendirme mantığı değişmedi.
 import argparse
 import copy
 import json
-import math
 import os
 import time
 from pathlib import Path
@@ -31,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from torch.nn import BCEWithLogitsLoss
+from torch.nn import BCEWithLogitsLoss, L1Loss
 from torch_frame.config.text_embedder import TextEmbedderConfig
 from torch_geometric.seed import seed_everything
 from tqdm import tqdm
@@ -75,14 +74,16 @@ TEXT_DIM = CFG["data"]["text_dim"]
 MAX_TEXT_LEN = CFG["data"]["max_text_len"]
 MIN_FREE_RAM_GB = CFG["runtime"]["min_free_ram_gb"]
 
-# rel-f1/driver-top3'e özgü -- yalnızca o görev için anlamlı, diğer veri
-# setlerinde raporlanmaz (bkz. main()).
-PUBLISHED_AUROC = 0.7554
-PUBLISHED_SOURCE = (
-    "RelBench makalesi (Robinson et al. 2024, arXiv:2407.20060), RDL/GNN, "
-    "rel-f1/driver-top3, çoklu-seed ortalaması = 0.7554±0.0063. "
-    "Bağımsız teyit: Wydmuch et al. 2024 (arXiv:2411.11829) Tablo 1."
-)
+# Yayınlanmış referanslar (yalnızca doğrulanmış olanlar; diğer görevlerde raporlanmaz).
+PUBLISHED = {
+    ("rel-f1", "driver-top3"): {
+        "metric": "roc_auc",
+        "value": 0.7554,
+        "source": "RelBench makalesi (Robinson et al. 2024, arXiv:2407.20060), RDL/GNN, "
+        "rel-f1/driver-top3, çoklu-seed ortalaması = 0.7554±0.0063. "
+        "Bağımsız teyit: Wydmuch et al. 2024 (arXiv:2411.11829) Tablo 1.",
+    },
+}
 
 REPO_ROOT = Path(__file__).resolve().parent.parent  # rewiring/
 _cache_suffix = f"_txt{TEXT_DIM}" if TEXT_DIM else ""
@@ -161,10 +162,9 @@ device = get_device()
 
 dataset: Dataset = load_dataset(DATASET)
 task: EntityTask = dataset.load_task(TASK)
-assert task.task_type == TaskType.BINARY_CLASSIFICATION, (
-    f"{DATASET}/{TASK} BINARY_CLASSIFICATION değil ({task.task_type}) -- "
-    "pipeline yalnızca ikili sınıflandırma görevlerini destekliyor (AUROC metriği,"
-    " D7'nin korelasyon tanımı)."
+assert task.task_type in (TaskType.BINARY_CLASSIFICATION, TaskType.REGRESSION), (
+    f"{DATASET}/{TASK} desteklenmeyen görev tipi ({task.task_type}) -- "
+    "yalnızca BINARY_CLASSIFICATION ve REGRESSION."
 )
 db = dataset.get_db()
 check_ram_or_raise("get_db() sonrasi")
@@ -188,8 +188,33 @@ data, col_stats_dict, missing_plan = make_graph(
 )
 check_ram_or_raise("make_pkey_fkey_graph sonrasi")
 
-loss_fn = BCEWithLogitsLoss()
-tune_metric = "roc_auc"
+# Görev tipine göre kayıp/metrik/çıktı dönüşümü -- pilot_worker.py ve RelBench gnn_entity.py ile aynı:
+# sınıflandırma: BCE, roc_auc (yüksek iyi), sigmoid; regresyon: L1, nmae (düşük iyi), tahminler
+# train hedefinin %2–%98 yüzdelik aralığına kırpılır.
+if task.task_type == TaskType.BINARY_CLASSIFICATION:
+    loss_fn = BCEWithLogitsLoss()
+    tune_metric, higher_is_better = "roc_auc", True
+    CLAMP = None
+else:
+    loss_fn = L1Loss()
+    tune_metric, higher_is_better = "nmae", False
+    _y_train = task.get_table("train").df[task.target_col].to_numpy()
+    CLAMP = tuple(float(v) for v in np.percentile(_y_train, [2, 98]))
+
+
+def is_better(score: float, best) -> bool:
+    """Eşitlikte ilk görülen epoch kalır (pilot_worker.py ile aynı)."""
+    if best is None:
+        return True
+    return score > best if higher_is_better else score < best
+
+
+def to_device(batch):
+    """MPS float64 desteklemez (yalnızca geliştirme makinesi); ROCm/CUDA'da dokunulmaz.
+    pilot_worker.py::to_device ile aynı."""
+    if device.type == "mps":
+        batch = batch.apply(lambda x: x.float() if x.dtype == torch.float64 else x)
+    return batch.to(device)
 
 
 def make_loaders():
@@ -220,7 +245,7 @@ def train_one_epoch(model, optimizer, loader_dict, entity_table) -> float:
     total_steps = min(len(loader_dict["train"]), MAX_STEPS_PER_EPOCH)
     steps = 0
     for batch in tqdm(loader_dict["train"], total=total_steps, leave=False):
-        batch = batch.to(device)
+        batch = to_device(batch)
         optimizer.zero_grad()
         pred = model(batch, task.entity_table)
         pred = pred.view(-1) if pred.size(1) == 1 else pred
@@ -242,11 +267,16 @@ def predict(model, loader) -> np.ndarray:
     model.eval()
     preds = []
     for batch in tqdm(loader, leave=False):
-        batch = batch.to(device)
+        batch = to_device(batch)
         pred = model(batch, task.entity_table)
         pred = pred.view(-1) if pred.size(1) == 1 else pred
-        preds.append(torch.sigmoid(pred).detach().cpu())
+        pred = torch.sigmoid(pred) if CLAMP is None else torch.clamp(pred, *CLAMP)
+        preds.append(pred.detach().cpu())
     return torch.cat(preds, dim=0).numpy()
+
+
+def _floats(metrics: dict) -> dict:
+    return {k: float(v) for k, v in metrics.items()}
 
 
 def run_seed(seed: int) -> dict:
@@ -266,20 +296,19 @@ def run_seed(seed: int) -> dict:
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
 
     val_table = task.get_table("val")
-    best_val_auroc = -math.inf
-    best_state = None
+    best_val, best_epoch, best_state = None, None, None
+    val_curve = []
 
     t0 = time.perf_counter()
     for epoch in range(1, EPOCHS + 1):
         train_loss = train_one_epoch(model, optimizer, loader_dict, entity_table)
         val_pred = predict(model, loader_dict["val"])
         val_metrics = task.evaluate(val_pred, val_table)
-        print(
-            f"[seed {seed}] epoch {epoch:02d} "
-            f"loss={train_loss:.4f} val_auroc={val_metrics['roc_auc']:.4f}"
-        )
-        if val_metrics[tune_metric] >= best_val_auroc:
-            best_val_auroc = val_metrics[tune_metric]
+        score = float(val_metrics[tune_metric])
+        val_curve.append(score)
+        print(f"[seed {seed}] epoch {epoch:02d} loss={train_loss:.4f} val_{tune_metric}={score:.4f}")
+        if is_better(score, best_val):
+            best_val, best_epoch = score, epoch
             best_state = copy.deepcopy(model.state_dict())
         check_ram_or_raise(f"epoch {epoch} sonrasi (seed={seed})")
     train_seconds = time.perf_counter() - t0
@@ -299,28 +328,45 @@ def run_seed(seed: int) -> dict:
     # evaluate_task de bunu yapardi, sadece Hub'dan barindirilan bir kopya
     # uzerinden).
     test_table = task.get_table("test", mask_input_cols=False)
-    test_metrics = task.evaluate(test_pred, test_table)
+    test_metrics = _floats(task.evaluate(test_pred, test_table))
 
-    print(f"[seed {seed}] best_val_auroc={best_val_auroc:.4f} test_auroc={test_metrics['roc_auc']:.4f} "
-          f"({train_seconds:.1f}s)")
+    print(f"[seed {seed}] best_val_{tune_metric}={best_val:.4f} (epoch {best_epoch}) "
+          f"test_{tune_metric}={test_metrics[tune_metric]:.4f} ({train_seconds:.1f}s)")
 
     return {
         "seed": seed,
-        "best_val_auroc": best_val_auroc,
-        "test_auroc": test_metrics["roc_auc"],
+        "best_val": best_val,
+        "best_epoch": best_epoch,
+        "val_curve": val_curve,
+        "test": test_metrics[tune_metric],
+        "test_metrics": test_metrics,
         "train_seconds": train_seconds,
     }
+
+
+def git_state() -> dict:
+    import subprocess
+
+    def _git(*args):
+        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
+
+    return {"commit": _git("rev-parse", "HEAD"), "dirty": bool(_git("status", "--porcelain"))}
 
 
 def main():
     results = [run_seed(seed) for seed in SEEDS]
 
-    test_aurocs = np.array([r["test_auroc"] for r in results])
-    mean_auroc = float(test_aurocs.mean())
+    tests = np.array([r["test"] for r in results])
     summary = {
         "dataset": DATASET,
         "task": TASK,
+        "task_type": str(task.task_type),
+        "tune_metric": tune_metric,
+        "higher_is_better": higher_is_better,
+        "clamp": CLAMP,
         "device": str(device),
+        "git": git_state(),
+        "config": CFG,
         "seeds": SEEDS,
         "epochs": EPOCHS,
         "hyperparams": {
@@ -330,16 +376,18 @@ def main():
             "aggr": AGGR,
             "num_layers": NUM_LAYERS,
             "num_neighbors": NUM_NEIGHBORS,
+            "temporal_strategy": TEMPORAL_STRATEGY,
             "gnn": GNN,
         },
         "runs": results,
-        "test_auroc_mean": mean_auroc,
-        "test_auroc_std": float(test_aurocs.std()),
-        "published_gnn_auroc": PUBLISHED_AUROC,
-        "published_source": PUBLISHED_SOURCE,
-        "deviation_from_published": mean_auroc - PUBLISHED_AUROC,
+        "test_mean": float(tests.mean()),
+        "test_std_ddof1": float(tests.std(ddof=1)) if len(tests) > 1 else None,
         "mean_train_seconds_per_seed": float(np.mean([r["train_seconds"] for r in results])),
     }
+    published = PUBLISHED.get((DATASET, TASK))
+    if published is not None:
+        summary["published"] = published
+        summary["deviation_from_published"] = summary["test_mean"] - published["value"]
 
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(RESULTS_PATH, "w", encoding="utf-8") as f:

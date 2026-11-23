@@ -53,6 +53,23 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-23 · V0 sürücüsüne regresyon desteği (Mac)
+
+**Yapılan**
+- `scripts/run_baseline.py` artık REGRESSION görevlerini de koşuyor; mantık `pilot_worker.py` ile aynı: L1 kaybı,
+  `nmae` (düşük iyi), tahminler train hedefinin %2–%98 yüzdelik aralığına kırpılıyor; best-val eşitliğinde ilk
+  epoch kalıyor (eskiden `>=` ile son epoch kalıyordu; pilotla hizalandı).
+- Çıktı genelleşti: `tune_metric`, seed başına `val_curve`/`best_epoch`, `temporal_strategy`, `git` durumu, config'in
+  tamamı; `test_std_ddof1` (örneklem std). Yayınlanmış referans yalnızca doğrulanmış görevde (driver-top3) yazılıyor.
+- MPS'te float64 tensörler cihaza taşınamıyordu (Mac'e özgü, eski hata); `pilot_worker.py::to_device` ile aynı
+  düzeltme eklendi. ROCm/CUDA yolunu etkilemiyor.
+- Duman testi (Mac, 2 seed × 2 epoch, `results/_smoke/v0/`): driver-position ve driver-top3 çıkış kodu 0;
+  position'da clamp `[2, 31]` (pilotla aynı). Skorlar protokol sonucu değildir. Suite 71/71.
+
+**Açık uçlar**
+- Seed'ler hâlâ tek süreçte koşuyor (legacy dersi: ayrı süreç); rel-f1 için sorun beklenmiyor, büyük veri
+  setlerinden önce ele alınmalı.
+
 ### Hafta 1 — 2026-11-21 · rel-f1 pilot kararları sabitlendi (Mac)
 
 **Yapılan**
