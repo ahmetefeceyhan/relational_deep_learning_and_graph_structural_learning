@@ -53,6 +53,15 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-23 · Testlerde Windows kodlama düzeltmesi
+
+**Yapılan**
+- Windows'ta (cp1252) `test_report_shows_open_stage_and_budget_estimate` düşüyordu: test, UTF-8 yazılan raporu
+  kodlama belirtmeden `read_text()` ile okuyordu (`≥` → `â‰¥`). `test_profile_scoring.py` ve `test_profiling.py`'deki
+  iki `read_text()` çağrısına `encoding="utf-8"` eklendi; üretim kodu değişmedi. Windows'ta `PYTHONUTF8` olmadan 87/87.
+- Kullanıcı onayıyla runbook'un "tests/'e dokunma" kuralının dışında yapıldı; ilk başlatılan profil koşusu
+  (~2 dk, `load_db` sonrası) durdurulup bu commit üzerinden yeniden başlatıldı.
+
 ### Hafta 2 — 2026-11-23 · Windows talimatı: skorlama profili + rel-trial bellek ölçümü
 
 **Yapılan**

@@ -47,7 +47,7 @@ def test_report_shows_open_stage_and_budget_estimate(ps, tmp_path, monkeypatch):
          "est_total_s": 117187.5},
         {"event": "job_end", "status": "stopped_at_10_anchors"},
     ])
-    text = ps.write_report(cfg).read_text()
+    text = ps.write_report(cfg).read_text(encoding="utf-8")
     assert "durum: `job_timeout`" in text and "5.000.000" in text
     assert "| er_factorize |  | ≥2.0 sa | 14.50 |" in text and "kapanmadı" in text
     assert "400.000" in text and "tahmini toplam 32.6 sa" in text
