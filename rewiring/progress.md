@@ -53,6 +53,19 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-23 · Windows talimatı: skorlama profili + rel-trial bellek ölçümü
+
+**Yapılan**
+- `docs/windows_week2_runbook.md`: (A) `scripts/profile_scoring.py` ile dört profil işi (zaman aşımı/bütçe/RAM
+  bekçisi durmaları sonuç sayılır, yeniden koşulmaz); (B) rel-trial study-outcome ve site-success için bellek ölçümü.
+  Kapı kararını Windows ajanı vermiyor. İki ayrı commit; ajan push yapmıyor.
+- `configs/pilot_memprobe_v2.yaml`: rel-f1 ölçümüyle aynı ızgara (bs {512, 1024} × fanout {128, 256} × channels
+  {128, 256}, seed 1, 2 adım), veri seti rel-trial (text_dim 50, max_text_len 100 — pilot_v2 ile aynı).
+
+**Açık uçlar**
+- Bellek sonucu gelince rel-trial bs aday kararı (gerekirse protokol §12'ye ek, pilot sonucu görülmeden).
+- Profil sonucu gelince Hafta 3–4 çözücü tasarımı.
+
 ### Hafta 2 — 2026-11-23 · Skorlama profili betiği (rel-trial / rel-hm)
 
 **Yapılan**

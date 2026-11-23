@@ -1,0 +1,34 @@
+# Bellek ölçümü — rel-f1 dışı pilotlardan önce (protokol §6, §10, §12): pilot_v2 aday kümelerinin en ağır köşesi
+# 8 GB VRAM'e sığıyor mu? Protokol sonucu DEĞİLDİR; results/_smoke_memprobe altına yazar. Pilot seed'leri kullanılmaz.
+# Izgara: bs {512, 1024} (b2_bs_lr'nin üst ucu) × fanout {128, 256} (b3) × channels {128, 256} (b4); temporal
+# stratejisi alt-graf boyutunu değiştirmez (aynı fanout), uniform yeterli. Eğitim bilerek çok kısa (2 adım).
+# configs/pilot_memprobe.yaml (rel-f1) ile aynı; yalnızca veri seti girdileri farklı.
+protocol_doc: docs/pilot_protocol.md
+seeds: [1]
+model: {num_layers: 2, gnn: sage, norm: batch_norm}
+defaults: {num_neighbors: 128, channels: 128, aggr: sum, temporal_strategy: uniform}
+blocks:
+  - name: m1_worst_case
+    params:
+      batch_size: [512, 1024]
+      lr: [0.005]
+      num_neighbors: [128, 256]
+      channels: [128, 256]
+train: {max_epochs: 1, max_total_steps: 2, max_steps_per_epoch: 2}
+data: {cache_dir: ../.cache/relbench_examples, missing: {strategy: median_mode_mask}}
+datasets:
+  rel-trial: {text_dim: 50, max_text_len: 100}   # pilot_v2.yaml ile aynı
+runtime:
+  min_free_ram_gb: 1.5
+  heartbeat_every_steps: 1
+  hang_minutes: 15
+  hang_minutes_setup: 240       # graf/metin cache'i ilk kez üretilebilir (pilot_v2.yaml ile aynı)
+  run_timeout_hours: 1
+  max_attempts: 2
+  retry_wait_seconds: 5
+  poll_seconds: 2
+  probe_batches: 5              # pilot_v2.yaml ile aynı
+  probe_max_device_mem_frac: 0.85   # pilot_v2.yaml ile aynı
+  report_every_runs: 8
+output:
+  root: results/_smoke_memprobe
