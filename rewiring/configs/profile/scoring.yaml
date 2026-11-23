@@ -1,0 +1,26 @@
+# Hafta 2 profili — legacy skorlama hattı (taşındı, legacy ile eşdeğer) rel-trial / rel-hm'de nerede tıkanıyor?
+# Legacy referans koşu: semantic_topm, k=3, m=250, 1000 anchor (seed 0) → iki veri setinde de 4 sa zaman aşımı
+# (legacy/results/multi_dataset.log). Bu bir ölçümdür, ana deney değil; sonuçlar Hafta 3–4 çözücü tasarımına girer.
+datasets:
+  rel-trial: {task: study-outcome, text_dim: 50, max_text_len: 100}   # legacy ile aynı görev
+  rel-hm:    {task: user-churn,    text_dim: 50, max_text_len: 100}   # legacy ile aynı görev
+filters: [semantic_topm, er_topm]   # legacy'nin takıldığı semantik + ER yolu ayrı ayrı (hybrid = ikisinin birleşimi)
+k: 3
+m: 250
+anchor_counts: [10, 100, 1000]      # 1000 = legacy MAX_ANCHORS; küçükler ölçekleme eğrisi için
+anchor_seed: 0                      # legacy ANCHOR_SEED
+
+data:
+  cache_dir: ../.cache/relbench_examples
+  missing:
+    strategy: median_mode_mask      # protokol §9 (V0 ile aynı graf)
+
+runtime:
+  stage_budget_minutes: 20          # döngülü aşama bunu aşarsa tahmin kaydedilip büyük anchor sayıları atlanır
+  job_timeout_minutes: 180          # kesilemeyen aşamalar (faktörizasyon vb.) için üst sınır
+  heartbeat_seconds: 30
+  sample_seconds: 0.5
+  min_free_ram_gb: 1.5
+
+output:
+  root: results/profile/scoring

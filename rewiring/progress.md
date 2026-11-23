@@ -53,6 +53,24 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-23 · Skorlama profili betiği (rel-trial / rel-hm)
+
+**Yapılan**
+- `scripts/profile_scoring.py` + `configs/profile/scoring.yaml`: legacy'nin 4 sa zaman aşımına takıldığı skor
+  ısıtmasını (k=3, m=250, anchor seed 0) aşama aşama ölçer. İşler: {rel-trial/study-outcome, rel-hm/user-churn} ×
+  {semantic_topm, er_topm}; her iş ayrı süreçte, 180 dk zaman aşımıyla. Anchor'dan bağımsız aşamalar bir kez,
+  anchor'a bağlılar 10 → 100 → 1000 anchor ile (ölçekleme eğrisi); döngülü aşama 20 dk bütçeyi aşarsa tahmini toplam
+  süre kaydedilip büyük anchor sayıları atlanır. Rapor: `results/profile/scoring/report.md`.
+- RAM bekçisi döngüsüz aşamalarda da çalışıyor: eşik 10 sn aşılırsa örnekleyici kaydı yazıp süreci 86 koduyla
+  sonlandırıyor (orkestra `job_ram_guard` olarak kaydeder, diğer işlere geçer).
+- Mac duman testi (rel-f1, `configs/profile/scoring_smoke.yaml`): uçtan uca çalışıyor; zaman aşımı ve devam yolu
+  denendi. Ölçüm değil, ama ilk ipucu: ER skoru aday başına ~1 ms (rel-f1'in 3,87 M k=3 adayı → ~1 sa), korelasyon
+  skoru 100 bin adayda 14 sn (kenar başına sütun istatistiği).
+- Testler: rapor (kapanmayan aşama, bütçe tahmini), config doğrulama, RAM bekçisi sert çıkışı. Suite 87/87.
+
+**Açık uçlar**
+- Windows talimatı (profil + rel-trial bellek ölçümü) — sonraki iş.
+
 ### Hafta 2 — 2026-11-23 · Skorlama hattı taşındı (legacy ile eşdeğer) + aşama profilleyici
 
 **Yapılan**

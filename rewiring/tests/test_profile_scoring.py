@@ -1,0 +1,62 @@
+"""Profil betiğinin raporu: zaman aşımında kapanmayan aşama ve bütçe tahmini rapora geçiyor mu."""
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "profile_scoring.py"
+
+
+@pytest.fixture
+def ps():
+    spec = importlib.util.spec_from_file_location("profile_scoring", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _cfg(tmp_path):
+    return {"datasets": {"d": {"task": "t", "text_dim": None, "max_text_len": None}},
+            "filters": ["er_topm", "semantic_topm"], "k": 3, "m": 250, "anchor_counts": [10, 100], "anchor_seed": 0,
+            "data": {"cache_dir": "x", "missing": {"strategy": "s"}},
+            "runtime": {"stage_budget_minutes": 1, "job_timeout_minutes": 1, "heartbeat_seconds": 1,
+                        "sample_seconds": 1, "min_free_ram_gb": 1},
+            "output": {"root": str(tmp_path)}}
+
+
+def _write(path, recs):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in recs))
+
+
+def test_report_shows_open_stage_and_budget_estimate(ps, tmp_path, monkeypatch):
+    monkeypatch.setattr(ps, "REPO_DIR", Path("/"))
+    cfg = _cfg(tmp_path)
+    _write(tmp_path / "d" / "er_topm.jsonl", [
+        {"event": "graph", "n_nodes": 5_000_000, "n_edges_directed": 20_000_000},
+        {"event": "stage_start", "stage": "er_factorize"},
+        {"event": "heartbeat", "stage": "er_factorize", "elapsed_s": 7200.0, "peak_rss_gb": 14.5},
+        {"event": "job_timeout"},
+    ])
+    _write(tmp_path / "d" / "semantic_topm.jsonl", [
+        {"event": "stage_start", "stage": "corr_score", "n_anchors": 10, "n_candidates": 400000},
+        {"event": "stage_abort", "stage": "corr_score", "n_anchors": 10, "secs": 1200.0, "peak_rss_gb": 3.0,
+         "error": "StageBudgetExceeded", "what": "corr_pairs", "done": 4096, "total": 400000,
+         "est_total_s": 117187.5},
+        {"event": "job_end", "status": "stopped_at_10_anchors"},
+    ])
+    text = ps.write_report(cfg).read_text()
+    assert "durum: `job_timeout`" in text and "5.000.000" in text
+    assert "| er_factorize |  | ≥2.0 sa | 14.50 |" in text and "kapanmadı" in text
+    assert "400.000" in text and "tahmini toplam 32.6 sa" in text
+
+
+def test_config_rejects_missing_dataset_fields(ps, tmp_path):
+    cfg = _cfg(tmp_path)
+    del cfg["datasets"]["d"]["text_dim"]
+    p = tmp_path / "c.yaml"
+    p.write_text(json.dumps(cfg))  # JSON geçerli YAML'dır
+    with pytest.raises(ValueError, match="text_dim"):
+        ps.load_config(p)

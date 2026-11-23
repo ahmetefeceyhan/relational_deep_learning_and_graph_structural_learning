@@ -54,3 +54,24 @@ def test_select_anchors_all_when_small_else_seeded_subset():
     a = select_anchors(g, "e", 10, sample_seed=3)
     assert a == select_anchors(g, "e", 10, sample_seed=3) and a == sorted(a) and len(set(a)) == 10
     assert a != select_anchors(g, "e", 10, sample_seed=4)
+
+
+def test_ram_guard_hard_exit_in_loopless_stage(tmp_path):
+    """Döngüsüz aşamada RAM eşiği aşılırsa süreç kayıt yazıp RAM_GUARD_EXIT ile çıkar (OS donmasın)."""
+    import subprocess
+    import sys
+
+    from rewiring.training.profiling import RAM_GUARD_EXIT
+
+    code = f"""
+import time
+from rewiring.training.profiling import StageProfiler
+p = StageProfiler(r"{tmp_path / 'g.jsonl'}", stage_budget_s=60, sample_s=0.02, min_free_ram_gb=1e9,
+                  ram_guard_grace_s=0.1)
+with p.stage("big_alloc"):
+    time.sleep(10)
+"""
+    rc = subprocess.run([sys.executable, "-c", code], timeout=60).returncode
+    assert rc == RAM_GUARD_EXIT
+    last = _records(tmp_path / "g.jsonl")[-1]
+    assert last["event"] == "ram_guard_exit" and last["stage"] == "big_alloc"

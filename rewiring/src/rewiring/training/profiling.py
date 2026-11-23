@@ -7,11 +7,15 @@
   (tahmin kayda geçer). Böylece 4 saatlik bir aşamanın maliyeti 4 saat beklemeden ölçülür.
 - Döngüsüz, kesilemeyen aşamalar (ör. sparse faktörizasyon) için örnekleyici `heartbeat` kaydı düşer;
   süreç dışarıdan öldürülse bile son aşama ve bellek izi JSONL'da kalır.
+- RAM bekçisi (boş RAM+swap < `min_free_ram_gb`): döngüde `progress` `MemoryError` fırlatır (iş kibarca durur);
+  döngüsüz bir aşamada durum `ram_guard_grace_s` boyunca sürerse örnekleyici kaydı yazıp süreci
+  `RAM_GUARD_EXIT` koduyla sonlandırır (legacy dersi: OS donmasın).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from contextlib import contextmanager
@@ -21,6 +25,7 @@ from typing import Optional
 import psutil
 
 GB = 1e9
+RAM_GUARD_EXIT = 86  # örnekleyicinin sert çıkış kodu (orkestra bunu "ram_guard" olarak kaydeder)
 
 
 class StageBudgetExceeded(RuntimeError):
@@ -41,6 +46,7 @@ class StageProfiler:
         heartbeat_s: float = 30.0,
         sample_s: float = 0.5,
         min_free_ram_gb: Optional[float] = None,
+        ram_guard_grace_s: float = 10.0,
     ):
         self.log_path = Path(log_path)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -48,6 +54,7 @@ class StageProfiler:
         self.heartbeat_s = heartbeat_s
         self.sample_s = sample_s
         self.min_free_ram_gb = min_free_ram_gb
+        self.ram_guard_grace_s = ram_guard_grace_s
         self.context: dict = {}  # her kayda eklenir (ör. n_anchors)
 
         self._f = open(self.log_path, "a", encoding="utf-8")
@@ -82,20 +89,29 @@ class StageProfiler:
 
     def _sample_loop(self) -> None:
         last_hb = time.perf_counter()
+        low_since: Optional[float] = None
         while not self._stop.wait(self.sample_s):
             rss = self._proc.memory_info().rss
             avail = self._avail_gb()
             with self._lock:
                 self._peak = max(self._peak, rss)
                 stage, t0, peak = self._stage, self._t0, self._peak
+            now = time.perf_counter()
             if self.min_free_ram_gb is not None and avail < self.min_free_ram_gb:
                 self._low_ram = avail
-            now = time.perf_counter()
+                low_since = low_since if low_since is not None else now
+                if now - low_since >= self.ram_guard_grace_s:
+                    self.log("ram_guard_exit", stage=stage, elapsed_s=round(now - t0, 1) if stage else None,
+                             rss_gb=round(rss / GB, 3), peak_rss_gb=round(peak / GB, 3), avail_gb=round(avail, 2))
+                    os._exit(RAM_GUARD_EXIT)
+            else:
+                self._low_ram, low_since = None, None
             if stage is not None and now - last_hb >= self.heartbeat_s:
                 last_hb = now
                 self.log("heartbeat", stage=stage, elapsed_s=round(now - t0, 1),
                          rss_gb=round(rss / GB, 3), peak_rss_gb=round(peak / GB, 3),
-                         avail_gb=round(avail, 2))
+                         avail_gb=round(avail, 2),
+                         phys_avail_gb=round(psutil.virtual_memory().available / GB, 2))
 
     # --- aşamalar -----------------------------------------------------------------------------
     @contextmanager

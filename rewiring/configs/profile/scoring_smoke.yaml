@@ -1,0 +1,23 @@
+# Mac duman testi: profil betiğinin uçtan uca çalıştığını rel-f1'de doğrular (ölçüm değil).
+datasets:
+  rel-f1: {task: driver-top3, text_dim: null, max_text_len: null}
+filters: [semantic_topm, er_topm]
+k: 3
+m: 250
+anchor_counts: [3, 20]
+anchor_seed: 0
+
+data:
+  cache_dir: ../.cache/relbench_examples
+  missing:
+    strategy: median_mode_mask
+
+runtime:
+  stage_budget_minutes: 0.5
+  job_timeout_minutes: 15
+  heartbeat_seconds: 10
+  sample_seconds: 0.5
+  min_free_ram_gb: 1.0
+
+output:
+  root: results/profile_smoke/scoring
