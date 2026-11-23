@@ -350,7 +350,10 @@ def git_state() -> dict:
     def _git(*args):
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
 
-    return {"commit": _git("rev-parse", "HEAD"), "dirty": bool(_git("status", "--porcelain"))}
+    # İzlenmeyen dosyalar sayılmaz: koşu sırasında oluşan results/ klasörü kodu "kirli" göstermesin
+    # (pilotta bütün koşular bu yüzden dirty=true görünmüştü).
+    return {"commit": _git("rev-parse", "HEAD"),
+            "dirty": bool(_git("status", "--porcelain", "--untracked-files=no"))}
 
 
 def main():
