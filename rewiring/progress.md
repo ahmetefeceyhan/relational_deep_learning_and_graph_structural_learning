@@ -53,6 +53,15 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 1 — 2026-11-23 · rel-f1 V0 ana koşusu için Windows talimatı
+
+**Yapılan**
+- `docs/windows_v0_runbook.md`: üç görev × seed 1–5, `configs/rel-f1/<görev>.yaml` ile; 7 kabul ölçütü, rapor
+  `docs/windows_v0_report.md`. `run_baseline.py`'de `git.dirty` artık izlenmeyen dosyaları saymıyor (ayrı commit).
+
+**Açık uçlar**
+- Koşu Windows'ta başlatılacak (kullanıcı Windows ajanına verecek).
+
 ### Hafta 1 — 2026-11-23 · `last` stratejisi için sınır-zaman sızıntı testi (Mac)
 
 **Yapılan**
