@@ -7,7 +7,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 
 | Hafta | Faz | Başlık | Durum |
 |---|---|---|---|
-| 1–2 | 1 | Codebase Standardization, Bug Fixes & Profiling | 🟡 Hafta 1 başladı |
+| 1–2 | 1 | Codebase Standardization, Bug Fixes & Profiling | 🟡 Hafta 2 hazırlığı |
 | 3–4 | 1 | Scalable O(\|V\|) Resistance & ANN Solver | ⬜ |
 | 5–6 | 2 | Differentiable Column/Table Filtering (L0 + VIB) | ⬜ |
 | 7–8 | 2 | RELGNN Atomic Route & Template Injection Module | ⬜ |
@@ -20,7 +20,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
   - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); rel-f1 pilotu üç görevde koşuldu (Windows, 2026-11-16 → 19) ve sabitlendi (`configs/rel-f1/<görev>.yaml`, epoch: protokol §11); diğer veri setlerinin pilotları bekliyor
   - [x] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — S1 (RelBench ile aynı), flag yok; rel-stack/rel-avito/rel-f1'de RelBench kenar kümesiyle birebir (`docs/nullable_fk_literature.md` §10)
 - **Hafta 2: Performance Profiling**
-  - [ ] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı?
+  - [~] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı? — hat taşındı (legacy ile eşdeğer), aşama profilleyici hazır
 - **Hafta 3–4: Scalable O(\|V\|) Structural Solver**
   - [ ] Localized Subgraph Resistance Solver + FAISS tabanlı ANN (kNN) indeksleyici (Cholesky yerine)
   - [ ] rel-trial skorlama süresi >4 sa → <15 dk doğrulaması
@@ -52,6 +52,26 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 2 — 2026-11-23 · Skorlama hattı taşındı (legacy ile eşdeğer) + aşama profilleyici
+
+**Yapılan**
+- `rewiring/shortcut_injection.py` env değişkenlerinden ve legacy `run_baseline` importundan arındırıldı: `task`,
+  `data`, `col_stats_dict` parametre; `inject_shortcuts` = `prepare_context` (anchor'dan bağımsız: tipli komşuluk,
+  ER faktörizasyonu, gömme) + `score_candidates` (anchor'a bağlı: k-hop, ER skoru, tip korelasyonu, kosinüs,
+  korelasyon skoru, top-m). Algoritma değişmedi; bilinen verimsizlikler profil ölçsün diye bilerek korundu.
+- `data/anchors.py` (legacy `anchor_utils.select_anchors` birebir).
+- `training/profiling.py`: `StageProfiler` — aşama başına süre ve RSS tepesi JSONL'a (süreç ölse de kalır);
+  uzun döngülerde ilerleme + tahmini toplam süre, aşama bütçesi aşılınca `StageBudgetExceeded` (tahmin kayda
+  geçer); kesilemeyen aşamalar için heartbeat; RAM bekçisi.
+- Testler: legacy `test_injection.py` taşındı (Eq.7, k=3 metadata, top-m, sızıntı — artık davranışsal: train dışı
+  split okunursa test patlar); legacy ile eşdeğerlik (rel-f1, k=3 hybrid, 3 anchor: (u, v), skor ve ER/kosinüs/
+  korelasyon bileşenleri bit düzeyinde aynı); profilleyici ve anchor birim testleri. Suite 84/84.
+
+**Açık uçlar**
+- `solvers/effective_resistance.py` hâlâ modül düzeyinde `RDL_DATASET` okuyor (yalnızca `main()` kullanıyor);
+  Hafta 3–4'te çözücü değişirken temizlenecek.
+- Profil betiği + Windows talimatı (sonraki iş).
 
 ### Hafta 1 — 2026-11-23 · rel-f1 V0 ana koşusu (Windows)
 
