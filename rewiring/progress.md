@@ -53,6 +53,21 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · Skorlama profili (Windows)
+
+**Yapılan**
+- `docs/windows_week2_runbook.md` §4, commit `a46bf42`. Dört iş: rel-trial/semantic_topm `stopped_at_1000_anchors`,
+  rel-trial/er_topm `stopped_at_10_anchors`, rel-hm/semantic_topm **`job_crash`**, rel-hm/er_topm `job_timeout`
+  (`er_factorize` kapanmadı). Sonuçlar `results/profile/scoring/` (`report.md` dört bölüm).
+- Kesinti: ilk koşu Claude Code'un bellek baskısı koruması tarafından rel-trial/er_topm'un `er_factorize` aşamasında
+  durduruldu (yarım JSONL `er_topm.jsonl.1`, ilk orkestra log'u `orchestra.log.1`); bağımsız PowerShell penceresinde
+  aynı komutla bir kez yeniden başlatıldı.
+
+**Açık uçlar**
+- rel-hm/semantic_topm çökmesi: `compute_initial_embeddings` (`shortcut_injection.py:198`) tüm tabloları tek
+  çağrıda encode ediyor; `transactions` (15.187.287 satır) için `torch.cat` ≈ 23,3 GB CPU belleği istedi, 16 GB
+  makinede `DefaultCPUAllocator: not enough memory`. Düzeltilmedi (kapsam dışı); ayrıntı `docs/windows_week2_report.md`.
+
 ### Hafta 2 — 2026-11-23 · Testlerde Windows kodlama düzeltmesi
 
 **Yapılan**
