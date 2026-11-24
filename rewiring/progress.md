@@ -53,6 +53,19 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · Windows talimatı: rel-hm profili, ikinci koşu + "bağımsız pencere" kuralı
+
+**Yapılan**
+- `configs/profile/scoring_v2.yaml`: yalnızca rel-hm (iki filtre), çıktı `results/profile/scoring_v2/`. Diğer değerler
+  `scoring.yaml` ile aynı. rel-trial dışarıda: iki işi de ilk koşuda kapandı ve bu değişiklikler sonuçlarını
+  değiştirmiyor. En kötü durumda ~6 sa.
+- `docs/windows_week2b_runbook.md`: koşuyu kullanıcı kendi açtığı bağımsız PowerShell penceresinde başlatıyor, ajan
+  yalnızca okuyarak izliyor; yeni kabul ölçütü: heartbeat boşluğu ≤ 60 sn.
+- Kök `CLAUDE.md`'ye kalıcı kural: uzun koşular her zaman bağımsız pencerede başlatılır.
+
+**Haftanın kalanı**
+- Windows koşusu sürerken: ER çözücü ve korelasyon skorlama darboğazı (Hafta 3–4 tasarımına girdi).
+
 ### Hafta 2 — 2026-11-24 · Heartbeat + RAM bekçisi ayrı süreçte
 
 **Yapılan**

@@ -79,6 +79,11 @@ koşar (bellek birikimi); `pip install pytorch-frame` (`torch_frame` değil); se
 yalnızca train tablosundan hesaplanır (sızıntı); `model.py` RelBench kopyasıdır, gerekmedikçe
 değiştirilmez; her fazda tek değişken değişir; tek seed'e güvenilmez.
 
+**Uzun koşular her zaman bağımsız bir PowerShell/terminal penceresinde başlatılır**: komutu kullanıcı kendi açtığı
+pencerede başlatır, Claude Code'un (arka plan) komutu olarak başlatılmaz. Claude Code'un bellek baskısı koruması
+kendi başlattığı süreçleri öldürebiliyor (Hafta 2 Windows profili yarıda kesildi). Ajan komutu hazırlar, kullanıcıya
+verir ve çıktı dosyalarını yalnızca okuyarak izler. Windows runbook'ları bu kuralı açıkça içerir.
+
 ### Zorunlu iş akışı (haftalık plandaki her iş için)
 
 1. **Takip:** Haftalık plandaki bir iş bittiğinde `rewiring/progress.md`'yi güncelle: haftanın tarihi,
