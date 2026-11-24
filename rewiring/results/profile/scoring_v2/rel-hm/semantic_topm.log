@@ -1,0 +1,86 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\src\rewiring\training\watchdog.py", line 161, in <module>
+    raise SystemExit(main())
+Traceback (most recent call last):
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\scripts\profile_scoring.py", line 328, in <module>
+                     ^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\src\rewiring\training\watchdog.py", line 157, in main
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\scripts\profile_scoring.py", line 322, in main
+    return watch(a.pid, Path(a.events), Path(a.out), a.sample_s, a.heartbeat_s, a.min_free_ram_gb, a.grace_s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\src\rewiring\training\watchdog.py", line 144, in watch
+    run_job(cfg, dataset, filt)
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\scripts\profile_scoring.py", line 147, in run_job
+    time.sleep(sample_s)
+KeyboardInterrupt
+    prof.log("job_start", env=env_snapshot(REPO_DIR.parent), config=cfg)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\src\rewiring\training\runlog.py", line 180, in env_snapshot
+    info[f"ver_{mod}"] = __import__(mod).__version__
+                         ^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\__init__.py", line 22, in <module>
+    import torch_geometric.datasets
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\datasets\__init__.py", line 80, in <module>
+    from .web_qsp_dataset import WebQSPDataset, CWQDataset
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\datasets\web_qsp_dataset.py", line 11, in <module>
+    from torch_geometric.llm.large_graph_indexer import (
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\llm\__init__.py", line 2, in <module>
+    from .rag_loader import RAGQueryLoader
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\llm\rag_loader.py", line 5, in <module>
+    from torch_geometric.llm.utils.vectorrag import VectorRetriever
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\llm\utils\__init__.py", line 1, in <module>
+    from .backend_utils import *  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\llm\utils\backend_utils.py", line 36, in <module>
+    from torch_geometric.llm.models import SentenceTransformer
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\llm\models\__init__.py", line 3, in <module>
+    from .llm import LLM
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_geometric\llm\models\llm.py", line 9, in <module>
+    from transformers.tokenization_utils_base import BatchEncoding
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\transformers\__init__.py", line 30, in <module>
+    from . import dependency_versions_check
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\transformers\dependency_versions_check.py", line 16, in <module>
+    from .utils.versions import require_version, require_version_core
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\transformers\utils\__init__.py", line 22, in <module>
+    from .auto_docstring import (
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\transformers\utils\auto_docstring.py", line 33, in <module>
+    from .generic import ModelOutput
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\transformers\utils\generic.py", line 39, in <module>
+    from .import_utils import is_mlx_available, is_torch_available, is_torch_fx_proxy, resolve_internal_import
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\transformers\utils\import_utils.py", line 47, in <module>
+    PACKAGE_DISTRIBUTION_MAPPING = importlib.metadata.packages_distributions()
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\importlib\metadata\__init__.py", line 947, in packages_distributions
+    for pkg in _top_level_declared(dist) or _top_level_inferred(dist):
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\importlib\metadata\__init__.py", line 959, in _top_level_inferred
+    for f in always_iterable(dist.files)
+                             ^^^^^^^^^^
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\importlib\metadata\__init__.py", line 500, in files
+    return skip_missing_files(
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\importlib\metadata\_functools.py", line 102, in wrapper
+    return func(param, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\importlib\metadata\__init__.py", line 498, in skip_missing_files
+    return list(filter(lambda path: path.locate().exists(), package_paths))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\importlib\metadata\__init__.py", line 498, in <lambda>
+    return list(filter(lambda path: path.locate().exists(), package_paths))
+                                    ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 860, in exists
+    self.stat(follow_symlinks=follow_symlinks)
+  File "C:\Users\ahmet.ceyhan23\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 18 files:   0%|          | 0/18 [00:00<?, ?it/s]Fetching 18 files: 100%|██████████| 18/18 [00:00<00:00, 1384.69it/s]
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\relbench\modeling\graph.py:132: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\b\pytorch\torch\csrc\utils\tensor_numpy.cpp:212.)
+  pkey_index = torch.from_numpy(pkey_index[mask].astype(int).values)

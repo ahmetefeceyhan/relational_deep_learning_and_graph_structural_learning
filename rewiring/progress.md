@@ -53,6 +53,19 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · rel-hm skorlama profili, ikinci koşu (Windows)
+
+**Yapılan**
+- `scoring_v2.yaml` ile rel-hm profili `77c54a4`'te koşuldu (94/94 test). Rapor: `docs/windows_week2b_report.md`,
+  çıktılar `results/profile/scoring_v2/`. 5 kabul ölçütünün hepsi ✅.
+- semantic_topm: OOM yok, embedding 10,5 dk; `corr_score` 10 anchor'da aşama bütçesini aştı
+  (`stopped_at_10_anchors`, tahmini toplam 29 sa). er_topm: `er_factorize` 180 dk'da kapanmadı (`job_timeout`).
+- Bekçi süreci: en uzun heartbeat boşluğu 30,5 sn (er_factorize'da 353 heartbeat). Birçok aşama ⚠️ swap işaretli.
+
+**Açık uçlar**
+- Kullanıcı penceresinden yarım kalan bir deneme `semantic_topm.{jsonl,watch.jsonl}.1` olarak saklandı.
+- rel-hm'de `corr_score` ve `er_factorize` maliyeti; yorum/karar Mac tarafında.
+
 ### Hafta 2 — 2026-11-24 · Raporda swap işareti
 
 **Yapılan**
