@@ -42,10 +42,46 @@ def test_budget_exceeded_logs_extrapolation(tmp_path):
 def test_heartbeat_marks_uninterruptible_stage(tmp_path):
     prof = StageProfiler(tmp_path / "p.jsonl", stage_budget_s=60, heartbeat_s=0.05, sample_s=0.01)
     with prof.stage("factorize"):
-        time.sleep(0.3)
+        time.sleep(1.0)
     prof.close()
-    hb = [r for r in _records(tmp_path / "p.jsonl") if r["event"] == "heartbeat"]
-    assert hb and all(r["stage"] == "factorize" for r in hb)
+    hb = [r for r in _records(tmp_path / "p.watch.jsonl") if r["event"] == "heartbeat"]
+    start = next(r for r in _records(tmp_path / "p.jsonl") if r["event"] == "stage_start")
+    assert hb and all(r["stage"] == "factorize" and r["stage_t"] == start["t"] for r in hb)
+
+
+def test_heartbeat_survives_gil_holding_stage(tmp_path):
+    """Windows Hafta 2 hatası: GIL'i bırakmayan C çağrısında (orada `splu`) heartbeat düşmüyordu.
+    `sum(range(N))` tamamen C'de, GIL'i bırakmadan koşar; süreç-dışı bekçi yine de yazmalı."""
+    prof = StageProfiler(tmp_path / "p.jsonl", stage_budget_s=60, heartbeat_s=0.1, sample_s=0.02)
+    time.sleep(0.5)  # bekçi süreci ayağa kalksın
+    with prof.stage("gil_bound"):
+        t0 = time.perf_counter()
+        while time.perf_counter() - t0 < 1.5:
+            sum(range(30_000_000))  # her çağrı GIL'i bırakmadan ~0,3+ sn
+    prof.close()
+    hb = [r for r in _records(tmp_path / "p.watch.jsonl") if r["event"] == "heartbeat" and r["stage"] == "gil_bound"]
+    assert len(hb) >= 5, hb
+
+
+def test_watchdog_exits_when_parent_dies(tmp_path):
+    import subprocess
+    import sys
+
+    import psutil
+
+    code = f"""
+import os, time
+from rewiring.training.profiling import StageProfiler
+p = StageProfiler(r"{tmp_path / 'd.jsonl'}", stage_budget_s=60, sample_s=0.02)
+print(p._watchdog.pid, flush=True)
+os._exit(0)
+"""
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60).stdout
+    wd = int(out.strip())
+    deadline = time.time() + 10
+    while psutil.pid_exists(wd) and psutil.Process(wd).status() != psutil.STATUS_ZOMBIE and time.time() < deadline:
+        time.sleep(0.05)
+    assert not psutil.pid_exists(wd) or psutil.Process(wd).status() == psutil.STATUS_ZOMBIE
 
 
 def test_select_anchors_all_when_small_else_seeded_subset():
@@ -57,7 +93,8 @@ def test_select_anchors_all_when_small_else_seeded_subset():
 
 
 def test_ram_guard_hard_exit_in_loopless_stage(tmp_path):
-    """Döngüsüz aşamada RAM eşiği aşılırsa süreç kayıt yazıp RAM_GUARD_EXIT ile çıkar (OS donmasın)."""
+    """Döngüsüz aşamada RAM eşiği aşılırsa bekçi süreç kayıt yazıp izlenen süreci öldürür (OS donmasın)."""
+    import os
     import subprocess
     import sys
 
@@ -69,9 +106,11 @@ from rewiring.training.profiling import StageProfiler
 p = StageProfiler(r"{tmp_path / 'g.jsonl'}", stage_budget_s=60, sample_s=0.02, min_free_ram_gb=1e9,
                   ram_guard_grace_s=0.1)
 with p.stage("big_alloc"):
-    time.sleep(10)
+    t0 = time.perf_counter()
+    while time.perf_counter() - t0 < 20:
+        sum(range(30_000_000))  # GIL'i tutan aşama: süreç içi thread koşamaz
 """
     rc = subprocess.run([sys.executable, "-c", code], timeout=60).returncode
-    assert rc == RAM_GUARD_EXIT
-    last = _records(tmp_path / "g.jsonl")[-1]
+    assert rc == (RAM_GUARD_EXIT if os.name == "nt" else -9)
+    last = _records(tmp_path / "g.watch.jsonl")[-1]
     assert last["event"] == "ram_guard_exit" and last["stage"] == "big_alloc"

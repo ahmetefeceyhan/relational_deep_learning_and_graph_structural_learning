@@ -61,3 +61,24 @@ def test_config_rejects_missing_dataset_fields(ps, tmp_path):
     p.write_text(json.dumps(cfg))  # JSON geçerli YAML'dır
     with pytest.raises(ValueError, match="text_dim"):
         ps.load_config(p)
+
+
+def test_report_reads_watchdog_heartbeats_and_peak(ps, tmp_path, monkeypatch):
+    """Bekçi kayıtları ayrı dosyada: açık aşamanın süresi ve kapalı aşamanın tepesi oradan da okunur."""
+    monkeypatch.setattr(ps, "REPO_DIR", Path("/"))
+    cfg = _cfg(tmp_path)
+    _write(tmp_path / "d" / "er_topm.jsonl", [
+        {"t": 1.0, "event": "stage_start", "stage": "er_laplacian"},
+        {"t": 2.0, "event": "stage_end", "stage": "er_laplacian", "secs": 1.0, "peak_rss_gb": 1.0},
+        {"t": 3.0, "event": "stage_start", "stage": "er_factorize"},
+        {"t": 9.0, "event": "job_timeout"},
+    ])
+    _write(tmp_path / "d" / "er_topm.watch.jsonl", [
+        {"t": 1.5, "event": "heartbeat", "stage": "er_laplacian", "stage_t": 1.0, "elapsed_s": 0.5,
+         "peak_rss_gb": 6.0},
+        {"t": 8.0, "event": "heartbeat", "stage": "er_factorize", "stage_t": 3.0, "elapsed_s": 7200.0,
+         "peak_rss_gb": 14.5},
+    ])
+    text = ps.write_report(cfg).read_text(encoding="utf-8")
+    assert "| er_laplacian |  | 1.0 sn | 6.00 |" in text
+    assert "| er_factorize |  | ≥2.0 sa | 14.50 |" in text

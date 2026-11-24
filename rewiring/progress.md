@@ -53,6 +53,28 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · Heartbeat + RAM bekçisi ayrı süreçte
+
+**Yapılan**
+- Windows profilinde `er_factorize` sırasında heartbeat yoktu: rel-trial'da aşamanın ilk ~73 dk'sı, rel-hm'de 3 saatin
+  tamamı. Neden: süreç içi örnekleyici thread, GIL'i bırakmayan `splu` çağrısında koşamıyor; aynı anda RAM bekçisi de
+  kördü (gece Claude Code'un bellek korumasının koşuyu tam bu aşamada öldürmesiyle örtüşüyor).
+- Yeni `rewiring.training.watchdog`: `StageProfiler` her işte ayrı bir bekçi süreci başlatıyor. Bekçi JSONL'ı yalnızca
+  okuyup açık aşamayı izliyor, RSS'i ve boş RAM'i dışarıdan örnekliyor; heartbeat ve `ram_guard_exit` kayıtlarını
+  `<filtre>.watch.jsonl`'a yazıyor (yazma çakışması olmasın diye ayrı dosya). RAM eşiği aşılırsa izlenen süreci
+  öldürüyor (Windows'ta çıkış kodu 86). Süreç içi thread yalnızca aşama tepesi ve `progress`'in `MemoryError`
+  bayrağı için kaldı.
+- Orkestra `job_ram_guard`'ı bekçi kaydından da tanıyor; yarım iş yeniden koşarken `.watch.jsonl` da `.N` olarak
+  saklanıyor. Rapor bekçi kayıtlarını birleştiriyor: açık aşama süresi + kapalı aşamalarda iki tepenin büyüğü.
+  Eski Windows verisiyle üretilen rapor birebir aynı.
+- Testler: GIL tutan aşamada (`sum(range(N))`; süreç içi thread 1,5 sn'de 75 yerine 5 tık atıyor) bekçi heartbeat
+  yazıyor; ebeveyn ölünce bekçi çıkıyor; RAM bekçisi GIL tutan aşamada da süreci öldürüyor. 92/92; Mac dumanı temiz,
+  geride yetim süreç kalmıyor.
+
+**Açık uçlar**
+- RAM bekçisi eşiği RAM+swap toplamına bakıyor; Windows'ta fiziksel boş RAM 0'a düştüğünde (swap > 20 GB) tetiklenmedi.
+  Fiziksel eşik eklenmedi (değer kararı).
+
 ### Hafta 2 — 2026-11-24 · Embedding'ler sabit parçalarla (rel-hm/semantic_topm OOM düzeltmesi)
 
 **Yapılan**

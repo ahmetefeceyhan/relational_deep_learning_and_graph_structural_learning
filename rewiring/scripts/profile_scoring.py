@@ -30,6 +30,7 @@ import yaml
 REPO_DIR = Path(__file__).resolve().parent.parent  # rewiring/
 
 from rewiring.training.profiling import RAM_GUARD_EXIT  # noqa: E402
+from rewiring.training.watchdog import watch_path_for  # noqa: E402
 from rewiring.training.runlog import describe_returncode, env_snapshot, read_jsonl  # noqa: E402
 
 REQUIRED = {
@@ -67,6 +68,11 @@ def _events(path: Path) -> list:
     return read_jsonl(path) if path.exists() else []
 
 
+def _watch_events(path: Path) -> list:
+    """Süreç-dışı bekçinin kayıtları (`<filtre>.watch.jsonl`): heartbeat + ram_guard_exit."""
+    return _events(watch_path_for(path))
+
+
 def _append(path: Path, rec: dict) -> None:
     import json
     import time
@@ -86,11 +92,14 @@ def orchestrate(cfg: dict, config_path: Path) -> int:
             if any(r["event"] in ("job_end", "job_timeout", "job_ram_guard") for r in ev):
                 print(f"[orkestra] {dataset}/{filt}: kayıt var, atlanıyor", flush=True)
                 continue
-            if path.exists():  # yarım kalmış (çökme/kesinti): sakla, yeniden koş
+            wpath = watch_path_for(path)
+            if path.exists() or wpath.exists():  # yarım kalmış (çökme/kesinti): sakla, yeniden koş
                 n = 1
-                while path.with_name(f"{path.name}.{n}").exists():
+                while path.with_name(f"{path.name}.{n}").exists() or wpath.with_name(f"{wpath.name}.{n}").exists():
                     n += 1
-                path.rename(path.with_name(f"{path.name}.{n}"))
+                for q in (path, wpath):
+                    if q.exists():
+                        q.rename(q.with_name(f"{q.name}.{n}"))
             path.parent.mkdir(parents=True, exist_ok=True)
             cmd = [sys.executable, str(Path(__file__).resolve()), "--config", str(config_path),
                    "--job", f"{dataset}:{filt}"]
@@ -103,7 +112,7 @@ def orchestrate(cfg: dict, config_path: Path) -> int:
                     _append(path, {"event": "job_timeout", "timeout_minutes": timeout / 60})
                     print(f"[orkestra] {dataset}/{filt}: ZAMAN AŞIMI (ölçüm kaydı korunuyor)", flush=True)
                     continue
-            if rc == RAM_GUARD_EXIT:
+            if rc == RAM_GUARD_EXIT or any(r["event"] == "ram_guard_exit" for r in _watch_events(path)):
                 _append(path, {"event": "job_ram_guard", "returncode": rc})
                 print(f"[orkestra] {dataset}/{filt}: RAM bekçisi durdurdu (ölçüm kaydı korunuyor)", flush=True)
             elif rc != 0:
@@ -227,6 +236,8 @@ def write_report(cfg: dict) -> Path:
             ev = _events(job_path(cfg, dataset, filt))
             if not ev:
                 continue
+            wev = _watch_events(job_path(cfg, dataset, filt))
+            ev_all = sorted(ev + wev, key=lambda r: r.get("t", 0))  # bekçi kayıtları zaman sırasıyla araya
             end = next((r for r in ev if r["event"] in ("job_end", "job_timeout", "job_crash", "job_ram_guard")), None)
             status = (end.get("status") or end["event"]) if end else "yarım"
             graph = next((r for r in ev if r["event"] == "graph"), {})
@@ -249,17 +260,21 @@ def write_report(cfg: dict) -> Path:
                                      f"tahmini toplam {_fmt_s(r['est_total_s'])})")
                     start = next((s for s in reversed(ev[: ev.index(r)]) if s["event"] == "stage_start"
                                   and s["stage"] == r["stage"]), {})
+                    # GIL'i tutan aşamada süreç içi örnekleyici tepeyi kaçırabilir; bekçinin gördüğü tepe de alınır
+                    peak = max([r["peak_rss_gb"]] + [h["peak_rss_gb"] for h in wev if h["event"] == "heartbeat"
+                                                     and "t" in start and h.get("stage_t") == start["t"]])
                     lines.append(f"| {r['stage']} | {r.get('n_anchors', '')} | {_fmt_s(r['secs'])} | "
-                                 f"{r['peak_rss_gb']:.2f} | {_n(start.get('n_candidates', ''))} | {note} |")
+                                 f"{peak:.2f} | {_n(start.get('n_candidates', ''))} | {note} |")
             if open_stage is not None:  # zaman aşımı/çökme: son aşama kapanmadı
-                hb = [r for r in ev if r["event"] == "heartbeat" and r["stage"] == open_stage["stage"]]
+                hb = [r for r in ev_all if r["event"] == "heartbeat" and r["stage"] == open_stage["stage"]
+                      and r.get("stage_t", open_stage.get("t")) == open_stage.get("t")]
                 last = hb[-1] if hb else {}
                 lines.append(f"| {open_stage['stage']} | {open_stage.get('n_anchors', '')} | "
                              f"≥{_fmt_s(last.get('elapsed_s', 0))} | {last.get('peak_rss_gb', 0):.2f} | | "
                              f"⛔ kapanmadı ({status}) |")
             elif status in ("job_timeout", "job_crash", "job_ram_guard"):
                 lines.append(f"| — | | | | | ⛔ {status}: aşamalar arasında kesildi |")
-            for r in ev:
+            for r in ev_all:
                 if r["event"] == "anchors_end":
                     lines.append(f"\n- {r['n_anchors']} anchor: {_n(r['n_candidates_before_filter'])} aday")
                 if r["event"] in ("anchors_stopped", "prepare_stopped"):

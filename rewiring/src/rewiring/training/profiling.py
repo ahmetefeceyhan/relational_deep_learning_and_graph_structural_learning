@@ -1,21 +1,25 @@
 """Aşama profili: her aşamanın süresi ve bellek tepesi, süreç ölse bile okunabilir bir JSONL'a yazılır.
 
 - `stage(name)` bir aşamayı sarar: `stage_start` / `stage_end` (ya da hata ile `stage_abort`) kayıtları;
-  süre, başlangıç/bitiş RSS'i ve aşama içindeki RSS tepesi (arka plan örnekleyici).
+  süre, başlangıç/bitiş RSS'i ve aşama içindeki RSS tepesi (süreç içi örnekleyici thread).
 - `progress(done, total, what)` uzun döngülerin içinden çağrılır: belirli aralıklarla ilerleme ve
   tahmini toplam süreyi yazar; aşama `stage_budget_s`'yi aşarsa `StageBudgetExceeded` fırlatır
   (tahmin kayda geçer). Böylece 4 saatlik bir aşamanın maliyeti 4 saat beklemeden ölçülür.
-- Döngüsüz, kesilemeyen aşamalar (ör. sparse faktörizasyon) için örnekleyici `heartbeat` kaydı düşer;
-  süreç dışarıdan öldürülse bile son aşama ve bellek izi JSONL'da kalır.
-- RAM bekçisi (boş RAM+swap < `min_free_ram_gb`): döngüde `progress` `MemoryError` fırlatır (iş kibarca durur);
-  döngüsüz bir aşamada durum `ram_guard_grace_s` boyunca sürerse örnekleyici kaydı yazıp süreci
-  `RAM_GUARD_EXIT` koduyla sonlandırır (legacy dersi: OS donmasın).
+- Heartbeat ve sert RAM bekçisi **ayrı bir süreçte** (`rewiring.training.watchdog`) koşar ve
+  `<ad>.watch.jsonl`'a yazar: süreç içi thread, GIL'i bırakmayan uzun C çağrılarında (ör. `splu`) hiç
+  koşamıyordu (Windows Hafta 2: rel-hm `er_factorize`'da 3 saat sıfır heartbeat). Süreç dışarıdan
+  öldürülse bile son aşama ve bellek izi iki dosyada kalır.
+- RAM bekçisi (boş RAM+swap < `min_free_ram_gb`): döngüde `progress` `MemoryError` fırlatır (iş kibarca durur;
+  süreç içi thread'in bayrağı); durum `ram_guard_grace_s` boyunca sürerse bekçi süreç `ram_guard_exit` yazıp
+  süreci öldürür (legacy dersi: OS donmasın).
 """
 
 from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -24,8 +28,9 @@ from typing import Optional
 
 import psutil
 
+from rewiring.training.watchdog import RAM_GUARD_EXIT, avail_gb, watch_path_for  # noqa: F401 (yeniden ihraç)
+
 GB = 1e9
-RAM_GUARD_EXIT = 86  # örnekleyicinin sert çıkış kodu (orkestra bunu "ram_guard" olarak kaydeder)
 
 
 class StageBudgetExceeded(RuntimeError):
@@ -69,6 +74,14 @@ class StageProfiler:
         self._thread = threading.Thread(target=self._sample_loop, daemon=True)
         self._thread.start()
 
+        self.watch_path = watch_path_for(self.log_path)
+        cmd = [sys.executable, "-m", "rewiring.training.watchdog", "--pid", str(os.getpid()),
+               "--events", str(self.log_path), "--out", str(self.watch_path),
+               "--sample-s", str(sample_s), "--heartbeat-s", str(heartbeat_s), "--grace-s", str(ram_guard_grace_s)]
+        if min_free_ram_gb is not None:
+            cmd += ["--min-free-ram-gb", str(min_free_ram_gb)]
+        self._watchdog = subprocess.Popen(cmd, stdin=subprocess.DEVNULL)
+
     # --- kayıt -------------------------------------------------------------------------------
     def log(self, event: str, **fields) -> None:
         rec = {"t": round(time.time(), 3), "event": event, **self.context, **fields}
@@ -80,38 +93,25 @@ class StageProfiler:
     def close(self) -> None:
         self._stop.set()
         self._thread.join(timeout=5)
+        self._watchdog.terminate()
+        try:
+            self._watchdog.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self._watchdog.kill()
         self._f.close()
 
-    # --- örnekleyici --------------------------------------------------------------------------
+    # --- örnekleyici (süreç içi: aşama tepesi + progress'in RAM bayrağı) -----------------------
     @staticmethod
     def _avail_gb() -> float:
-        return (psutil.virtual_memory().available + psutil.swap_memory().free) / GB
+        return avail_gb()
 
     def _sample_loop(self) -> None:
-        last_hb = time.perf_counter()
-        low_since: Optional[float] = None
         while not self._stop.wait(self.sample_s):
             rss = self._proc.memory_info().rss
-            avail = self._avail_gb()
             with self._lock:
                 self._peak = max(self._peak, rss)
-                stage, t0, peak = self._stage, self._t0, self._peak
-            now = time.perf_counter()
-            if self.min_free_ram_gb is not None and avail < self.min_free_ram_gb:
-                self._low_ram = avail
-                low_since = low_since if low_since is not None else now
-                if now - low_since >= self.ram_guard_grace_s:
-                    self.log("ram_guard_exit", stage=stage, elapsed_s=round(now - t0, 1) if stage else None,
-                             rss_gb=round(rss / GB, 3), peak_rss_gb=round(peak / GB, 3), avail_gb=round(avail, 2))
-                    os._exit(RAM_GUARD_EXIT)
-            else:
-                self._low_ram, low_since = None, None
-            if stage is not None and now - last_hb >= self.heartbeat_s:
-                last_hb = now
-                self.log("heartbeat", stage=stage, elapsed_s=round(now - t0, 1),
-                         rss_gb=round(rss / GB, 3), peak_rss_gb=round(peak / GB, 3),
-                         avail_gb=round(avail, 2),
-                         phys_avail_gb=round(psutil.virtual_memory().available / GB, 2))
+            low = self.min_free_ram_gb is not None and (avail := self._avail_gb()) < self.min_free_ram_gb
+            self._low_ram = avail if low else None
 
     # --- aşamalar -----------------------------------------------------------------------------
     @contextmanager
