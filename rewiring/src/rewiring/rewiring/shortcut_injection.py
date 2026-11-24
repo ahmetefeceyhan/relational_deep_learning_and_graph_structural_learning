@@ -249,7 +249,9 @@ def compute_type_correlations(
 
     `anchors` verilirse yalnızca anchor'lar (çağıranın bütçesi) kullanılır; aksi halde train'deki
     tüm entity'ler (legacy Faz 6 düzeltmesi: büyük veri setlerinde k=3 patlamasını önler).
-    Not (legacy davranışı, korunuyor): k-hop taraması her tablo için yeniden yapılır.
+    Uygulama (Hafta 2 profilinden sonra vektörleştirildi; sonuç legacy döngüsüyle bit düzeyinde aynı,
+    `tests/test_shortcut_injection.py`): k-hop taraması tablo başına yeniden yapılmaz, bir kez yapılır; satır
+    başına `df.iloc` yerine sütun dizileri indekslenir.
     """
     train_df = task.get_table("train").df
     # entity_id -> ortalama train etiketi (aynı entity birden çok kez görünebilir)
@@ -262,46 +264,41 @@ def compute_type_correlations(
     out: dict[str, tuple[Optional[str], float]] = {}
 
     tables = [t for t in table_order if t != task.entity_table]
+    numeric_by_table = {
+        t: [c for c in db.table_dict[t].df.columns
+            if db.table_dict[t].df[c].dtype.kind in "fi" and c != db.table_dict[t].pkey_col]
+        for t in tables
+    }
+    if any(numeric_by_table.values()):
+        candidates = find_k_hop_candidates(
+            typed_adj, anchors=[driver_offset + int(d) for d in driver_label.index], k=k, progress=progress
+        )
+        uv = np.fromiter((x for pair in candidates for x in pair), dtype=np.int64, count=2 * len(candidates))
+        cu, cv = uv[0::2], uv[1::2]  # sözlük sırası korunur (legacy'deki ekleme sırası)
+        driver_ids = cu - driver_offset
+        in_label = np.isin(driver_ids, driver_label.index.to_numpy())
+
     for ti, t in enumerate(tables):
-        numeric_cols = [
-            c
-            for c in db.table_dict[t].df.columns
-            if db.table_dict[t].df[c].dtype.kind in "fi" and c != db.table_dict[t].pkey_col
-        ]
+        numeric_cols = numeric_by_table[t]
         if not numeric_cols:
             out[t] = (None, 0.0)
             progress(ti + 1, len(tables), "type_corr_tables")
             continue
 
-        candidates = find_k_hop_candidates(
-            typed_adj, anchors=[driver_offset + int(d) for d in driver_label.index], k=k, progress=progress
-        )
+        df = db.table_dict[t].df
         t_offset = offsets[t]
-        t_end = t_offset + len(db.table_dict[t].df)
-
-        pairs_by_col: dict[str, list[tuple[float, float]]] = {c: [] for c in numeric_cols}
-        for ci, ((u, v), _paths) in enumerate(candidates.items()):
-            if ci % PROGRESS_EVERY == 0:
-                progress(ci, len(candidates), "type_corr_pairs")
-            if not (t_offset <= v < t_end):
-                continue
-            driver_id = u - driver_offset
-            if driver_id not in driver_label.index:
-                continue
-            y = float(driver_label.loc[driver_id])
-            local_v = v - t_offset
-            row = db.table_dict[t].df.iloc[local_v]
-            for c in numeric_cols:
-                val = row[c]
-                if val is not None and val == val:  # NaN kontrolü
-                    pairs_by_col[c].append((float(val), y))
+        t_end = t_offset + len(df)
+        sel = (cv >= t_offset) & (cv < t_end) & in_label
+        local_v = cv[sel] - t_offset
+        ys_all = driver_label.reindex(driver_ids[sel]).to_numpy(dtype=float)
 
         best_col, best_r = None, 0.0
-        for c, pairs in pairs_by_col.items():
-            if len(pairs) < 5:
+        for c in numeric_cols:
+            vals = df[c].to_numpy(dtype=float, na_value=np.nan)[local_v]
+            ok = ~np.isnan(vals)
+            if int(ok.sum()) < 5:
                 continue
-            xs = np.array([p[0] for p in pairs])
-            ys = np.array([p[1] for p in pairs])
+            xs, ys = vals[ok], ys_all[ok]
             if xs.std() == 0 or ys.std() == 0:
                 continue
             r = float(np.corrcoef(xs, ys)[0, 1])
@@ -433,23 +430,23 @@ def score_candidates(
             cos_norm = (cos_raw + 1.0) / 2.0
 
         with prof.stage("corr_score", n_candidates=len(edges)):
+            # vektörleştirildi: sütun ortalaması/std'si (tablo, sütun) başına bir kez (legacy kenar başına
+            # tüm sütunu yeniden tarıyordu; rel-hm'de 438 bin aday için ~29 sa). Sonuç bit düzeyinde aynı.
             corr_raw = np.zeros(len(edges))
-            for i, e in enumerate(edges):
-                if i % PROGRESS_EVERY == 0:
-                    prof.progress(i, len(edges), "corr_pairs")
-                v_table = full_graph.table_of[e.v]
+            v_arr = np.fromiter((e.v for e in edges), dtype=np.int64, count=len(edges))
+            v_tables = full_graph.table_of[v_arr] if len(edges) else np.array([], dtype=object)
+            uniq = list(dict.fromkeys(v_tables.tolist()))
+            for ti, v_table in enumerate(uniq):
                 col, r = type_corr.get(v_table, (None, 0.0))
-                if col is None:
-                    continue
-                local_v = e.v - full_graph.offsets[v_table]
-                val = db.table_dict[v_table].df.iloc[local_v][col]
-                # legacy verimsizliği (kenar başına tüm sütunun ortalaması/std'si) bilerek korunuyor
-                col_series = db.table_dict[v_table].df[col].astype(float)
-                mu, sigma = col_series.mean(), col_series.std()
-                if sigma == 0 or val != val:
-                    continue
-                z = (float(val) - mu) / sigma
-                corr_raw[i] = r * z
+                if col is not None:
+                    col_series = db.table_dict[v_table].df[col].astype(float)
+                    mu, sigma = col_series.mean(), col_series.std()
+                    if sigma != 0:
+                        idx = np.nonzero(v_tables == v_table)[0]
+                        vals = col_series.to_numpy()[v_arr[idx] - full_graph.offsets[v_table]]
+                        ok = ~np.isnan(vals)
+                        corr_raw[idx[ok]] = r * ((vals[ok] - mu) / sigma)
+                prof.progress(ti + 1, len(uniq), "corr_tables")
             corr_norm = _minmax_norm(np.abs(corr_raw))
 
         semantic = 0.5 * cos_norm + 0.5 * corr_norm

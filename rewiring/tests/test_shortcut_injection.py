@@ -177,3 +177,86 @@ def test_embeddings_require_batch_rows(env, materialized):
     with pytest.raises(ValueError, match="pozitif"):
         si.compute_initial_embeddings(data, col_stats_dict, env.graph.table_order, env.graph.offsets, env.graph.n,
                                       batch_rows=0)
+
+
+# --- vektörleştirme eşdeğerliği (Hafta 2 sonrası) ----------------------------------------------
+# Aşağıdaki iki referans, vektörleştirmeden önceki (legacy'den birebir taşınmış) döngülerin kopyasıdır.
+
+def _type_corr_reference(db, task, typed_adj, table_order, offsets, k, anchors):
+    train_df = task.get_table("train").df
+    driver_label = train_df.groupby(task.entity_col)[task.target_col].mean()
+    driver_offset = offsets[task.entity_table]
+    ids = {a - driver_offset for a in anchors}
+    driver_label = driver_label[driver_label.index.isin(ids)]
+    out = {}
+    for t in [t for t in table_order if t != task.entity_table]:
+        df = db.table_dict[t].df
+        numeric_cols = [c for c in df.columns if df[c].dtype.kind in "fi" and c != db.table_dict[t].pkey_col]
+        if not numeric_cols:
+            out[t] = (None, 0.0)
+            continue
+        candidates = si.find_k_hop_candidates(typed_adj, anchors=[driver_offset + int(d) for d in driver_label.index], k=k)
+        t_offset, t_end = offsets[t], offsets[t] + len(df)
+        pairs_by_col = {c: [] for c in numeric_cols}
+        for (u, v), _ in candidates.items():
+            if not (t_offset <= v < t_end):
+                continue
+            driver_id = u - driver_offset
+            if driver_id not in driver_label.index:
+                continue
+            y = float(driver_label.loc[driver_id])
+            row = df.iloc[v - t_offset]
+            for c in numeric_cols:
+                val = row[c]
+                if val is not None and val == val:
+                    pairs_by_col[c].append((float(val), y))
+        best_col, best_r = None, 0.0
+        for c, pairs in pairs_by_col.items():
+            if len(pairs) < 5:
+                continue
+            xs, ys = np.array([p[0] for p in pairs]), np.array([p[1] for p in pairs])
+            if xs.std() == 0 or ys.std() == 0:
+                continue
+            r = float(np.corrcoef(xs, ys)[0, 1])
+            if abs(r) > abs(best_r):
+                best_col, best_r = c, r
+        out[t] = (best_col, best_r)
+    return out
+
+
+def _corr_raw_reference(db, graph, edges, type_corr):
+    corr_raw = np.zeros(len(edges))
+    for i, e in enumerate(edges):
+        v_table = graph.table_of[e.v]
+        col, r = type_corr.get(v_table, (None, 0.0))
+        if col is None:
+            continue
+        val = db.table_dict[v_table].df.iloc[e.v - graph.offsets[v_table]][col]
+        col_series = db.table_dict[v_table].df[col].astype(float)
+        mu, sigma = col_series.mean(), col_series.std()
+        if sigma == 0 or val != val:
+            continue
+        corr_raw[i] = r * ((float(val) - mu) / sigma)
+    return corr_raw
+
+
+def test_vectorized_type_correlations_match_reference(env):
+    anchors = _train_driver_anchors(env, 30)
+    args = (env.db, env.task, env.typed_adj, env.graph.table_order, env.graph.offsets)
+    ours = si.compute_type_correlations(*args, k=3, anchors=anchors)
+    ref = _type_corr_reference(*args, k=3, anchors=anchors)
+    assert ours == ref and sum(col is not None for col, _ in ours.values()) >= 2
+
+
+def test_vectorized_corr_score_matches_reference(env, materialized):
+    data, col_stats_dict = materialized
+    anchors = _train_driver_anchors(env, 30)
+    ctx = si.prepare_context(env.db, "semantic_topm", data=data, col_stats_dict=col_stats_dict,
+                             full_graph=env.graph, embed_batch_rows=4096)
+    edges, _ = si.score_candidates(ctx, env.db, env.task, 3, "semantic_topm", None, anchors)
+    type_corr = si.compute_type_correlations(env.db, env.task, env.typed_adj, env.graph.table_order,
+                                             env.graph.offsets, k=3, anchors=anchors)
+    ref = si._minmax_norm(np.abs(_corr_raw_reference(env.db, env.graph, edges, type_corr)))
+    ours = np.array([e.score_breakdown["corr_norm"] for e in edges])
+    assert len(edges) > 10_000 and (ours > 0).any()
+    np.testing.assert_array_equal(ours, ref)

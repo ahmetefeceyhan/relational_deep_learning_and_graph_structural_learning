@@ -20,7 +20,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
   - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); rel-f1 pilotu üç görevde koşuldu (Windows, 2026-11-16 → 19) ve sabitlendi (`configs/rel-f1/<görev>.yaml`, epoch: protokol §11); diğer veri setlerinin pilotları bekliyor
   - [x] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — S1 (RelBench ile aynı), flag yok; rel-stack/rel-avito/rel-f1'de RelBench kenar kümesiyle birebir (`docs/nullable_fk_literature.md` §10)
 - **Hafta 2: Performance Profiling**
-  - [~] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı? — hat taşındı (legacy ile eşdeğer), aşama profilleyici hazır
+  - [x] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı? — ikisi de değil: korelasyon skorlaması (uygulama hatası, düzeltildi) ve ER çözücü (faktörizasyon + çift başına çözüm → Hafta 3–4)
 - **Hafta 3–4: Scalable O(\|V\|) Structural Solver**
   - [ ] Localized Subgraph Resistance Solver + FAISS tabanlı ANN (kNN) indeksleyici (Cholesky yerine)
   - [ ] rel-trial skorlama süresi >4 sa → <15 dk doğrulaması
@@ -52,6 +52,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 2 — 2026-11-24 · Korelasyon skorlaması vektörleştirildi + profil sonucu
+
+**Profil sonucu (rel-hm ikinci koşu, `docs/windows_week2b_report.md`)**
+- Aday madenciliği ve embedding darboğaz değil (rel-hm: `khop_candidates` 2 sn, embedding 10,5 dk swap'lı, kosinüs
+  24 sn). Darboğaz iki adımda: (1) `corr_score` çift başına ~0,24 sn, 10 anchor'da 438 bin aday için ~29 sa;
+  sebebi uygulama hatası. (2) ER: `er_factorize` 3 sa'te kapanmadı, RSS 6,4–7,6 GB'ta sabit, swap yok (çıkarım:
+  SuperLU sıralama aşamasında); rel-trial'da `er_score` çift başına ~1 sn. ER yeniden koşulmuyor → Hafta 3–4 çözücü.
+- Bekçi: en uzun heartbeat boşluğu 30,5 sn; swap işaretleri doğru aşamalarda.
+
+**Yapılan**
+- `corr_score`: sütun ortalaması ve std'si (tablo, sütun) başına bir kez hesaplanıyor (eskiden her kenar için tüm
+  sütun taranıyordu), değerler dizi indeksleme ile okunuyor. `compute_type_correlations`: k-hop taraması tablo
+  başına değil bir kez yapılıyor, `df.iloc` yerine sütun dizileri. Legacy döngülerinin birebir kopyası referans
+  alınarak bit düzeyinde eşitlik testi (rel-f1, 30 anchor, >10 bin aday); legacy hybrid eşdeğerlik testi de geçiyor.
+  96/96.
 
 ### Hafta 2 — 2026-11-24 · rel-hm skorlama profili, ikinci koşu (Windows)
 
