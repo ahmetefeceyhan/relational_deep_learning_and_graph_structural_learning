@@ -55,6 +55,9 @@ def load_config(path: Path) -> dict:
         missing = {"task", "text_dim", "max_text_len"} - set(d)
         if missing:
             raise ValueError(f"{path}: datasets.{name} içinde eksik: {sorted(missing)}")
+    warn = cfg["runtime"].get("swap_warn_phys_gb")  # isteğe bağlı: yoksa raporda swap işareti yok
+    if warn is not None and not float(warn) >= 0:
+        raise ValueError(f"{path}: runtime.swap_warn_phys_gb negatif olamaz")
     if list(cfg["anchor_counts"]) != sorted(cfg["anchor_counts"]):
         raise ValueError("anchor_counts artan sırada olmalı (bütçe aşılınca büyükler atlanır)")
     return cfg
@@ -231,6 +234,15 @@ def write_report(cfg: dict) -> Path:
              f"k={cfg['k']}, m={cfg['m']}, anchor sayıları {cfg['anchor_counts']}, "
              f"aşama bütçesi {cfg['runtime']['stage_budget_minutes']} dk, "
              f"iş zaman aşımı {cfg['runtime']['job_timeout_minutes']} dk.", ""]
+    warn = cfg["runtime"].get("swap_warn_phys_gb")
+    if warn is not None:
+        lines += [f"⚠️ swap = aşama sırasında boş fiziksel RAM {warn} GB altına indi; o aşamanın süresi diski de "
+                      "ölçer, algoritma maliyeti olarak okunmamalı.", ""]
+
+    def _swap_note(min_phys) -> str:
+        if warn is None or min_phys is None or min_phys >= warn:
+            return ""
+        return f"⚠️ swap (boş fiziksel RAM en az {min_phys:.2f} GB)"
     for dataset in cfg["datasets"]:
         for filt in cfg["filters"]:
             ev = _events(job_path(cfg, dataset, filt))
@@ -261,17 +273,22 @@ def write_report(cfg: dict) -> Path:
                     start = next((s for s in reversed(ev[: ev.index(r)]) if s["event"] == "stage_start"
                                   and s["stage"] == r["stage"]), {})
                     # GIL'i tutan aşamada süreç içi örnekleyici tepeyi kaçırabilir; bekçinin gördüğü tepe de alınır
-                    peak = max([r["peak_rss_gb"]] + [h["peak_rss_gb"] for h in wev if h["event"] == "heartbeat"
-                                                     and "t" in start and h.get("stage_t") == start["t"]])
+                    mine = [h for h in wev if h["event"] in ("heartbeat", "stage_watch")
+                            and "t" in start and h.get("stage_t") == start["t"]]
+                    peak = max([r["peak_rss_gb"]] + [h["peak_rss_gb"] for h in mine])
+                    phys = [h["min_phys_avail_gb"] for h in mine if "min_phys_avail_gb" in h]
+                    note = " ".join(x for x in (note, _swap_note(min(phys) if phys else None)) if x)
                     lines.append(f"| {r['stage']} | {r.get('n_anchors', '')} | {_fmt_s(r['secs'])} | "
                                  f"{peak:.2f} | {_n(start.get('n_candidates', ''))} | {note} |")
             if open_stage is not None:  # zaman aşımı/çökme: son aşama kapanmadı
                 hb = [r for r in ev_all if r["event"] == "heartbeat" and r["stage"] == open_stage["stage"]
                       and r.get("stage_t", open_stage.get("t")) == open_stage.get("t")]
                 last = hb[-1] if hb else {}
+                phys = [h["min_phys_avail_gb"] for h in hb if "min_phys_avail_gb" in h]
+                note = " ".join(x for x in (f"⛔ kapanmadı ({status})", _swap_note(min(phys) if phys else None)) if x)
                 lines.append(f"| {open_stage['stage']} | {open_stage.get('n_anchors', '')} | "
                              f"≥{_fmt_s(last.get('elapsed_s', 0))} | {last.get('peak_rss_gb', 0):.2f} | | "
-                             f"⛔ kapanmadı ({status}) |")
+                             f"{note} |")
             elif status in ("job_timeout", "job_crash", "job_ram_guard"):
                 lines.append(f"| — | | | | | ⛔ {status}: aşamalar arasında kesildi |")
             for r in ev_all:

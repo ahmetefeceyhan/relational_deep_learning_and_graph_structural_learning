@@ -9,8 +9,9 @@ Bekçi `StageProfiler` tarafından başlatılır ve:
   bilir;
 - her `sample_s`'de izlenen sürecin RSS'ini ve sistemin boş RAM+swap'ını dışarıdan örnekler;
 - açık bir aşama varken her `heartbeat_s`'de kendi dosyasına (`<ad>.watch.jsonl`, yazma çakışması olmasın diye
-  ayrı) `heartbeat` yazar; kayıtta aşamanın `stage_t`'si (stage_start zamanı) ve bekçinin gördüğü aşama tepesi
-  vardır;
+  ayrı) `heartbeat` yazar; kayıtta aşamanın `stage_t`'si (stage_start zamanı), bekçinin gördüğü aşama tepesi ve
+  aşamadaki en düşük boş fiziksel RAM vardır; aşama kapanınca aynı bilgilerle `stage_watch` özeti yazar (rapor
+  swap altında geçen aşamaları bununla işaretler);
 - boş RAM+swap `min_free_ram_gb` altında `grace_s` boyunca kalırsa `ram_guard_exit` yazar ve izlenen süreci
   öldürür (Windows'ta çıkış kodu `RAM_GUARD_EXIT`; POSIX'te SIGKILL — orkestra durumu bu kayıttan okur);
 - izlenen süreç bitince kendisi de çıkar.
@@ -92,6 +93,7 @@ def watch(pid: int, events: Path, out: Path, sample_s: float, heartbeat_s: float
     tail = _EventTail(events)
     stage: Optional[dict] = None  # açık aşamanın stage_start kaydı
     peak = 0
+    min_phys = float("inf")  # açık aşamadaki en düşük boş fiziksel RAM (swap uyarısı için)
     last_hb = time.time()
     low_since: Optional[float] = None
 
@@ -108,12 +110,18 @@ def watch(pid: int, events: Path, out: Path, sample_s: float, heartbeat_s: float
                 rss = proc.memory_info().rss
             except psutil.NoSuchProcess:
                 return 0
+            phys = psutil.virtual_memory().available / GB
             for r in tail.new_records():
                 if r.get("event") == "stage_start":
-                    stage, peak = r, 0
-                elif r.get("event") in ("stage_end", "stage_abort"):
+                    stage, peak, min_phys = r, rss, phys
+                elif r.get("event") in ("stage_end", "stage_abort") and stage is not None:
+                    # aşama özeti: kısa (heartbeat'siz) aşamalarda da bekçinin gördüğü tepe + en düşük boş RAM
+                    log("stage_watch", **{k: stage[k] for k in STAGE_FIELDS if k in stage}, stage=stage["stage"],
+                        stage_t=stage["t"], peak_rss_gb=round(max(peak, rss) / GB, 3),
+                        min_phys_avail_gb=round(min(min_phys, phys), 2))
                     stage = None
             peak = max(peak, rss)
+            min_phys = min(min_phys, phys)
             now = time.time()
             avail = avail_gb()
             ctx = {k: stage[k] for k in STAGE_FIELDS if stage and k in stage}
@@ -132,7 +140,7 @@ def watch(pid: int, events: Path, out: Path, sample_s: float, heartbeat_s: float
                 log("heartbeat", **ctx, stage=stage["stage"], stage_t=stage["t"],
                     elapsed_s=round(now - stage["t"], 1), rss_gb=round(rss / GB, 3),
                     peak_rss_gb=round(peak / GB, 3), avail_gb=round(avail, 2),
-                    phys_avail_gb=round(psutil.virtual_memory().available / GB, 2))
+                    phys_avail_gb=round(phys, 2), min_phys_avail_gb=round(min_phys, 2))
             time.sleep(sample_s)
 
 

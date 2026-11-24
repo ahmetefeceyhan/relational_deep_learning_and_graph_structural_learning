@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -82,3 +83,46 @@ def test_report_reads_watchdog_heartbeats_and_peak(ps, tmp_path, monkeypatch):
     text = ps.write_report(cfg).read_text(encoding="utf-8")
     assert "| er_laplacian |  | 1.0 sn | 6.00 |" in text
     assert "| er_factorize |  | ≥2.0 sa | 14.50 |" in text
+
+
+def test_report_flags_stages_under_swap(ps, tmp_path, monkeypatch):
+    """Boş fiziksel RAM eşiğin altına indiği aşama işaretlenir (koşu durmaz); eşik yoksa işaret yok."""
+    monkeypatch.setattr(ps, "REPO_DIR", Path("/"))
+    cfg = _cfg(tmp_path)
+    _write(tmp_path / "d" / "er_topm.jsonl", [
+        {"t": 1.0, "event": "stage_start", "stage": "ok_stage"},
+        {"t": 2.0, "event": "stage_end", "stage": "ok_stage", "secs": 1.0, "peak_rss_gb": 1.0},
+        {"t": 3.0, "event": "stage_start", "stage": "swappy"},
+        {"t": 4.0, "event": "stage_end", "stage": "swappy", "secs": 1.0, "peak_rss_gb": 1.0},
+        {"t": 5.0, "event": "stage_start", "stage": "er_factorize"},
+        {"t": 9.0, "event": "job_timeout"},
+    ])
+    _write(tmp_path / "d" / "er_topm.watch.jsonl", [
+        {"t": 2.1, "event": "stage_watch", "stage": "ok_stage", "stage_t": 1.0, "peak_rss_gb": 1.0,
+         "min_phys_avail_gb": 3.0},
+        {"t": 4.1, "event": "stage_watch", "stage": "swappy", "stage_t": 3.0, "peak_rss_gb": 9.0,
+         "min_phys_avail_gb": 0.12},
+        {"t": 8.0, "event": "heartbeat", "stage": "er_factorize", "stage_t": 5.0, "elapsed_s": 60.0,
+         "peak_rss_gb": 11.0, "min_phys_avail_gb": 0.0},
+    ])
+    plain = ps.write_report(cfg).read_text(encoding="utf-8")
+    assert "⚠️" not in plain
+    cfg["runtime"]["swap_warn_phys_gb"] = 0.5
+    text = ps.write_report(cfg).read_text(encoding="utf-8")
+    assert "| ok_stage |  | 1.0 sn | 1.00 |  |  |" in text
+    assert "| swappy |  | 1.0 sn | 9.00 |  | ⚠️ swap (boş fiziksel RAM en az 0.12 GB) |" in text
+    assert "⛔ kapanmadı (job_timeout) ⚠️ swap (boş fiziksel RAM en az 0.00 GB)" in text
+
+
+def test_watchdog_writes_stage_summary_with_min_phys(tmp_path):
+    from rewiring.training.profiling import StageProfiler
+
+    prof = StageProfiler(tmp_path / "p.jsonl", stage_budget_s=60, heartbeat_s=10, sample_s=0.02)
+    time.sleep(0.5)
+    with prof.stage("short"):
+        time.sleep(0.3)
+    time.sleep(0.3)  # bekçi stage_end'i okusun
+    prof.close()
+    recs = [json.loads(x) for x in (tmp_path / "p.watch.jsonl").read_text(encoding="utf-8").splitlines()]
+    summ = [r for r in recs if r["event"] == "stage_watch"]
+    assert len(summ) == 1 and summ[0]["stage"] == "short" and summ[0]["min_phys_avail_gb"] > 0

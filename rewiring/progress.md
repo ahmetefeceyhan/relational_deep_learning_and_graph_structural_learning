@@ -53,6 +53,16 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · Raporda swap işareti
+
+**Yapılan**
+- Bekçi, aşama kapanınca `stage_watch` özetini yazıyor (bekçinin gördüğü tepe ve en düşük boş fiziksel RAM).
+  Heartbeat'lere de `min_phys_avail_gb` eklendi. Rapor, boş fiziksel RAM'in `runtime.swap_warn_phys_gb` altına
+  indiği aşamaları `⚠️ swap` diye işaretliyor: bu aşamaların süresi diski de ölçüyor. Koşu durmuyor (kullanıcı
+  kararı; RAM+swap bekçisi aynen kaldı). Eşik 0,5 GB (kullanıcı kararı), `scoring_v2.yaml` ve dumanda; anahtar
+  isteğe bağlı, ilk koşunun config'i ve raporu değişmedi.
+- 94/94; Mac dumanı temiz.
+
 ### Hafta 2 — 2026-11-24 · Windows talimatı: rel-hm profili, ikinci koşu + "bağımsız pencere" kuralı
 
 **Yapılan**
@@ -86,7 +96,7 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 **Açık uçlar**
 - RAM bekçisi eşiği RAM+swap toplamına bakıyor; Windows'ta fiziksel boş RAM 0'a düştüğünde (swap > 20 GB) tetiklenmedi.
-  Fiziksel eşik eklenmedi (değer kararı).
+  Karar: durdurma yok, yalnızca raporda işaret (bkz. "Raporda swap işareti").
 
 ### Hafta 2 — 2026-11-24 · Embedding'ler sabit parçalarla (rel-hm/semantic_topm OOM düzeltmesi)
 

@@ -21,6 +21,7 @@ runtime:
   heartbeat_seconds: 10
   sample_seconds: 0.5
   min_free_ram_gb: 1.0
+  swap_warn_phys_gb: 0.5            # yalnızca raporda işaret; koşuyu durdurmaz
 
 output:
   root: results/profile_smoke/scoring

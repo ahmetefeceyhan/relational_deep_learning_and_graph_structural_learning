@@ -38,7 +38,7 @@ cd rewiring
 ..\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-Beklenen: **92 geçti** (Mac'te 92/92). Başarısız test varsa çıktıyı rapora yaz, dur. Testler bittikten sonra
+Beklenen: **94 geçti** (Mac'te 94/94). Başarısız test varsa çıktıyı rapora yaz, dur. Testler bittikten sonra
 `Get-Process python` ile geride Python süreci kalmadığını doğrula.
 
 ## 4. Koşu (kullanıcının bağımsız PowerShell penceresinde)
@@ -63,6 +63,10 @@ durumda ~6 sa.
 - `Get-Content results\profile\scoring_v2\rel-hm\<filtre>.watch.jsonl -Tail 2`: bekçi `heartbeat`'i (her 30 sn;
   geçen süre, RSS, boş RAM+swap, boş fiziksel RAM). Açık bir aşama varken 1 dakikadan uzun süre yeni heartbeat
   gelmiyorsa bunu saatiyle birlikte rapora yaz.
+
+**Swap işareti:** Bir aşama sırasında boş fiziksel RAM 0,5 GB'ın altına inerse (`runtime.swap_warn_phys_gb`) rapor o
+aşamaya `⚠️ swap` notu düşer. Koşu durmaz, bu da geçerli bir sonuçtur. İşaretli aşamaların sürelerini rapora olduğu
+gibi aktar.
 
 **Durum anlamları:** `docs/windows_week2_runbook.md` §4'teki tablo aynen geçerli. Tek fark: RAM bekçisi artık ayrı bir
 süreç. Durum `job_ram_guard` olur, kayıt `.watch.jsonl`'daki `ram_guard_exit` satırıdır.
