@@ -12,6 +12,9 @@ data:
   missing:
     strategy: median_mode_mask
 
+embeddings:
+  batch_rows: 4096                # duman: rel-f1 tablolarında da parçalamayı çalıştırır
+
 runtime:
   stage_budget_minutes: 0.5
   job_timeout_minutes: 15

@@ -173,7 +173,16 @@ def cheng_luo_2hop_reference(typed_adj: dict[int, list[tuple[int, str]]], all_no
 
 
 def compute_initial_embeddings(
-    data, col_stats_dict, table_order: list[str], offsets: dict, n: int, channels: int = 32, seed: int = 0
+    data,
+    col_stats_dict,
+    table_order: list[str],
+    offsets: dict,
+    n: int,
+    *,
+    batch_rows: int,
+    channels: int = 32,
+    seed: int = 0,
+    progress=_noop_progress,
 ) -> np.ndarray:
     """HeteroEncoder'ın (UNTRAINED, rastgele başlatılmış) çıktısı — tüm node
     type'lar için ORTAK `channels`-boyutlu, karşılaştırılabilir "başlangıç
@@ -181,11 +190,22 @@ def compute_initial_embeddings(
 
     `data`/`col_stats_dict`: çağıranın zaten materyalize ettiği temiz (shortcut'suz) graf
     (legacy'de `run_baseline` modülünden okunuyordu; ikinci materyalizasyon yapılmaz).
+
+    Bellek: encoder her tabloda `batch_rows` satırlık sabit parçalarla, veri seti boyutundan bağımsız
+    olarak koşar (legacy tüm `tf_dict`'i tek çağrıda encode ediyordu; rel-hm `transactions` için tek bir
+    ≈23 GB `[N, kolon, channels]` ara tensörü istiyordu). Encoder `eval()`'de satır-bağımsız olduğundan
+    çıktı tek çağrıyla aynıdır (`tests/test_shortcut_injection.py`). Dönen dizi float32'dir (encoder'ın
+    kendi çıktı tipi; legacy aynı değerleri float64 tamponda tutuyordu — kosinüs float64'e yükseltilerek
+    hesaplanır, sonuç bit düzeyinde aynı).
     """
     import gc as _gc
 
     import torch
     from relbench.modeling.nn import HeteroEncoder
+
+    if int(batch_rows) < 1:
+        raise ValueError(f"batch_rows pozitif olmalı: {batch_rows}")
+    batch_rows = int(batch_rows)
 
     torch.manual_seed(seed)
     encoder = HeteroEncoder(
@@ -194,16 +214,21 @@ def compute_initial_embeddings(
         node_to_col_stats=col_stats_dict,
     )
     encoder.eval()
+
+    emb = np.zeros((n, channels), dtype=np.float32)
+    done = 0
     with torch.no_grad():
-        x_dict = encoder(data.tf_dict)
+        for t in table_order:
+            tf = data[t].tf
+            table_encoder = encoder.encoders[t]
+            start, rows = offsets[t], tf.num_rows
+            for lo in range(0, rows, batch_rows):
+                hi = min(lo + batch_rows, rows)
+                emb[start + lo : start + hi] = table_encoder(tf[lo:hi]).numpy()
+                done += hi - lo
+                progress(done, n, "embed_rows")
 
-    emb = np.zeros((n, channels), dtype=np.float64)
-    for t in table_order:
-        start = offsets[t]
-        vec = x_dict[t].numpy()
-        emb[start : start + len(vec)] = vec
-
-    del encoder, x_dict
+    del encoder
     _gc.collect()
     return emb
 
@@ -313,7 +338,10 @@ def prepare_context(
     col_stats_dict=None,
     full_graph: Optional[HomogeneousGraph] = None,
     prof=None,
+    embed_batch_rows: Optional[int] = None,
 ) -> ScoringContext:
+    """`embed_batch_rows`: semantik/hybrid filtrelerde zorunlu (config'ten gelir; bkz.
+    `compute_initial_embeddings`)."""
     prof = prof or _NullProfiler()
     if full_graph is None:
         with prof.stage("homogeneous_graph"):
@@ -335,9 +363,12 @@ def prepare_context(
     if filter_name in SEMANTIC_FILTERS:
         if data is None or col_stats_dict is None:
             raise ValueError(f"{filter_name} materyalize edilmiş `data` ve `col_stats_dict` ister")
-        with prof.stage("embeddings"):
+        if embed_batch_rows is None:
+            raise ValueError(f"{filter_name} `embed_batch_rows` ister (config'ten)")
+        with prof.stage("embeddings", batch_rows=int(embed_batch_rows)):
             ctx.emb = compute_initial_embeddings(
-                data, col_stats_dict, full_graph.table_order, full_graph.offsets, full_graph.n
+                data, col_stats_dict, full_graph.table_order, full_graph.offsets, full_graph.n,
+                batch_rows=embed_batch_rows, progress=prof.progress,
             )
     return ctx
 
@@ -396,9 +427,8 @@ def score_candidates(
             for i, e in enumerate(edges):
                 if i % PROGRESS_EVERY == 0:
                     prof.progress(i, len(edges), "cosine_pairs")
-                cos_list.append(
-                    float(np.dot(emb[e.u], emb[e.v]) / (np.linalg.norm(emb[e.u]) * np.linalg.norm(emb[e.v]) + 1e-12))
-                )
+                eu, ev = emb[e.u].astype(np.float64), emb[e.v].astype(np.float64)
+                cos_list.append(float(np.dot(eu, ev) / (np.linalg.norm(eu) * np.linalg.norm(ev) + 1e-12)))
             cos_raw = np.array(cos_list)
             cos_norm = (cos_raw + 1.0) / 2.0
 
@@ -463,6 +493,7 @@ def inject_shortcuts(
     data=None,
     col_stats_dict=None,
     prof=None,
+    embed_batch_rows: Optional[int] = None,
 ) -> tuple[list[ShortcutEdge], dict]:
     """Ana enjeksiyon fonksiyonu. `anchors=None` ise TÜM graf düğümleri anchor
     (Cheng & Luo Eq.7 ile tam eşleşme testi için); pratik deneyde `anchors`
@@ -472,7 +503,8 @@ def inject_shortcuts(
     `data`/`col_stats_dict` yalnızca semantic/hybrid filtrelerde gerekir.
     Döner: `(edges, log)` — `log` içinde eklenen kenar sayısı ve filtre bilgisi.
     """
-    ctx = prepare_context(db, filter_name, data=data, col_stats_dict=col_stats_dict, prof=prof)
+    ctx = prepare_context(db, filter_name, data=data, col_stats_dict=col_stats_dict, prof=prof,
+                          embed_batch_rows=embed_batch_rows)
     if anchors is None:
         anchors = list(range(ctx.full_graph.n))
     return score_candidates(ctx, db, task, k, filter_name, m, anchors, prof=prof)

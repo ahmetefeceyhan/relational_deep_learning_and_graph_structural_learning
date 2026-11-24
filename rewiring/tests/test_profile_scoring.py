@@ -21,6 +21,7 @@ def _cfg(tmp_path):
     return {"datasets": {"d": {"task": "t", "text_dim": None, "max_text_len": None}},
             "filters": ["er_topm", "semantic_topm"], "k": 3, "m": 250, "anchor_counts": [10, 100], "anchor_seed": 0,
             "data": {"cache_dir": "x", "missing": {"strategy": "s"}},
+            "embeddings": {"batch_rows": 8},
             "runtime": {"stage_budget_minutes": 1, "job_timeout_minutes": 1, "heartbeat_seconds": 1,
                         "sample_seconds": 1, "min_free_ram_gb": 1},
             "output": {"root": str(tmp_path)}}

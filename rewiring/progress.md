@@ -53,6 +53,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · Embedding'ler sabit parçalarla (rel-hm/semantic_topm OOM düzeltmesi)
+
+**Yapılan**
+- `compute_initial_embeddings` encoder'ı artık her tabloda `embeddings.batch_rows` satırlık sabit parçalarla,
+  veri seti boyutundan bağımsız koşturuyor (eski hâl: tüm `tf_dict` tek çağrı → rel-hm `transactions` için ≈23,3 GB
+  tek tensör). Değer config'ten: `configs/profile/scoring.yaml` 65.536, duman 4.096; `prepare_context` /
+  `inject_shortcuts` semantik filtrelerde değeri zorunlu ister.
+- Gömme tamponu float64 → float32 (encoder'ın kendi tipi; rel-hm'de ≈4,3 → 2,1 GB); kosinüs float64'e yükseltilerek
+  hesaplanıyor. Legacy eşdeğerlik testi (parçalı yol, `batch_rows=1000`) bit düzeyinde geçiyor; yeni test parçalı =
+  tek çağrı. Aşama artık `progress` bildiriyor: aşama bütçesi ve RAM bekçisi embedding'e de uygulanıyor.
+- 89/89 test; Mac dumanı (rel-f1) temiz.
+
+**Haftanın kalanı**
+- Örnekleyiciyi ayrı sürece taşımak (`er_factorize` sırasında heartbeat/RAM bekçisi kör), runbook'a "bağımsız
+  PowerShell" kuralı, ardından Windows'ta yeniden koşu; koşu sürerken ER/korelasyon çözücü darboğazı.
+
 ### Hafta 2 — 2026-11-24 · rel-trial bellek ölçümü (Windows)
 
 **Yapılan**

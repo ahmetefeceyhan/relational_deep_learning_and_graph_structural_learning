@@ -35,6 +35,7 @@ from rewiring.training.runlog import describe_returncode, env_snapshot, read_jso
 REQUIRED = {
     "datasets": None, "filters": None, "k": None, "m": None, "anchor_counts": None, "anchor_seed": None,
     "data": ("cache_dir", "missing"),
+    "embeddings": ("batch_rows",),
     "runtime": ("stage_budget_minutes", "job_timeout_minutes", "heartbeat_seconds", "sample_seconds",
                 "min_free_ram_gb"),
     "output": ("root",),
@@ -172,7 +173,8 @@ def run_job(cfg: dict, dataset_name: str, filt: str) -> None:
             full_graph = build_homogeneous_graph(db)
         prof.log("graph", n_nodes=int(full_graph.n), n_edges_directed=int(full_graph.edge_index.shape[1]))
 
-        ctx = prepare_context(db, filt, data=data, col_stats_dict=col_stats_dict, full_graph=full_graph, prof=prof)
+        ctx = prepare_context(db, filt, data=data, col_stats_dict=col_stats_dict, full_graph=full_graph, prof=prof,
+                              embed_batch_rows=cfg["embeddings"]["batch_rows"])
         del data, col_stats_dict
         gc.collect()
 

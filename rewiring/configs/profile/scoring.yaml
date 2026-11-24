@@ -15,6 +15,9 @@ data:
   missing:
     strategy: median_mode_mask      # protokol §9 (V0 ile aynı graf)
 
+embeddings:
+  batch_rows: 65536               # sabit satır parçası, veri setinden bağımsız (tek çağrı rel-hm'de ≈23 GB istiyordu)
+
 runtime:
   stage_budget_minutes: 20          # döngülü aşama bunu aşarsa tahmin kaydedilip büyük anchor sayıları atlanır
   job_timeout_minutes: 180          # kesilemeyen aşamalar (faktörizasyon vb.) için üst sınır

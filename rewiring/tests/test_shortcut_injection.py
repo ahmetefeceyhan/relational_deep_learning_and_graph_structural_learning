@@ -143,7 +143,8 @@ def test_hybrid_scores_identical_to_legacy(env, materialized, legacy_si):
     data, col_stats_dict = materialized
     anchors = _train_driver_anchors(env, 3)
     ours, log = si.inject_shortcuts(env.db, env.task, k=3, filter_name="hybrid_topm", m=None, anchors=anchors,
-                                    data=data, col_stats_dict=col_stats_dict)
+                                    data=data, col_stats_dict=col_stats_dict,
+                                    embed_batch_rows=1000)  # parçalı yol; legacy tek çağrı
     theirs, log_l = legacy_si.inject_shortcuts(env.db, k=3, filter_name="hybrid_topm", m=None, anchors=anchors)
 
     assert log == log_l and log["n_candidates_before_filter"] > 1000
@@ -153,3 +154,26 @@ def test_hybrid_scores_identical_to_legacy(env, materialized, legacy_si):
         np.testing.assert_array_equal([e.score_breakdown[key] for e in ours],
                                       [e.score_breakdown[key] for e in theirs])
     assert any(e.score_breakdown["corr_norm"] > 0 for e in ours)  # korelasyon bileşeni boş değil
+
+
+def test_chunked_embeddings_match_single_call(env, materialized):
+    """Parça boyutu çıktıyı değiştirmez: 1000'lik parçalar = tek parça (en büyük tablodan büyük)."""
+    data, col_stats_dict = materialized
+    args = (data, col_stats_dict, env.graph.table_order, env.graph.offsets, env.graph.n)
+    max_rows = max(data[t].tf.num_rows for t in env.graph.table_order)
+    assert max_rows > 1000  # parçalama gerçekten devrede
+    seen = []
+    chunked = si.compute_initial_embeddings(*args, batch_rows=1000, progress=lambda d, t, w: seen.append((d, t)))
+    single = si.compute_initial_embeddings(*args, batch_rows=max_rows)
+    assert chunked.dtype == np.float32 and chunked.shape == (env.graph.n, 32)
+    np.testing.assert_array_equal(chunked, single)
+    assert seen[-1] == (env.graph.n, env.graph.n)
+
+
+def test_embeddings_require_batch_rows(env, materialized):
+    data, col_stats_dict = materialized
+    with pytest.raises(ValueError, match="embed_batch_rows"):
+        si.prepare_context(env.db, "semantic_topm", data=data, col_stats_dict=col_stats_dict, full_graph=env.graph)
+    with pytest.raises(ValueError, match="pozitif"):
+        si.compute_initial_embeddings(data, col_stats_dict, env.graph.table_order, env.graph.offsets, env.graph.n,
+                                      batch_rows=0)
