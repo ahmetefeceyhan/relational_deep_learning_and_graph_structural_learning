@@ -53,6 +53,19 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · rel-trial bellek kapısı (§12a) + pilot talimatı
+
+**Yapılan**
+- `docs/pilot_protocol.md` §12a (ön-kayıt, rel-trial pilotundan önce): 8 ağır-köşe adayının hepsi sığdı, aday kümeleri
+  değişmiyor (bs=1024 dahil). study-adverse study-outcome ile aynı grafı kullanıyor; koşu başına prob yine geçerli.
+- Süre tahmini (probe adım süreleri × 100 epoch / 20.000 adım üst sınırı, erken durdurma yok): seed başına
+  study-outcome ~12 dk, site-success ~80–120 dk → site-success pilotu lokalde ~8–9 gün.
+- `docs/windows_trial_pilot_runbook.md`: study-outcome → study-adverse zinciri, bağımsız pencerede.
+
+**Açık uçlar**
+- site-success pilotunun nasıl koşulacağı (lokal ~8–9 gün / kiralık donanım / ön-kayıtlı bütçe eki): karar
+  koşudan önce §12a'ya ek olarak yazılacak.
+
 ### Hafta 2 — 2026-11-24 · Korelasyon skorlaması vektörleştirildi + profil sonucu
 
 **Profil sonucu (rel-hm ikinci koşu, `docs/windows_week2b_report.md`)**

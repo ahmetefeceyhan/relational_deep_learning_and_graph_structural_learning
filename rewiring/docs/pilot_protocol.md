@@ -201,3 +201,21 @@ dnf +0,023 AUROC, position −0,036 NMAE). Önceki bloklar uniform altında seç
 **Gerekçe:** §4'ün kendi ilkesi (en büyük etki önce) ve koordinat inişinde baskın bir parametrenin, diğerlerinin
 seçildiği tabanı belirlemesi gerektiği. Maliyet: tek bir 2 adaylı blok (10 koşu); bs×lr ile birlikte grid'e almak
 (24 aday) en pahalı bloğu iki katına çıkarırdı.
+
+### 12a. Ek — 2026-11-24 (rel-trial pilot koşuları başlamadan önce): rel-trial bellek kapısı
+
+**Durum:** rel-trial'da hiçbir pilot koşusu yapılmadan yazılmıştır (ön-kayıt). Yalnızca bellek ve süre ölçümüne
+dayanır. Ölçümün 2 adımlık skorları kullanılmamıştır.
+
+**Ölçüm** (`configs/pilot_memprobe_v2.yaml`, `docs/windows_memprobe_rel-trial/`, `docs/windows_week2_report.md` §B):
+en ağır köşenin (bs ∈ {512, 1024} × fanout ∈ {128, 256} × channels ∈ {128, 256}) 8 adayının hepsi study-outcome ve
+site-success'te sığdı. Tepe GPU belleği 0,88–3,91 GB, eşik 0,85 × 8,54 = 7,26 GB.
+
+**Karar:** rel-trial'da §12'deki aday kümeleri **değişmez**; bs=1024 dahil. study-adverse ölçülmedi. study-outcome
+ile aynı varlık tablosunu (`studies`) ve aynı grafı kullanır. Her koşunun kendi bellek probu (§6) yine uygulanır.
+Sığmayan çıkarsa blok §6'ya göre ertelenir.
+
+**Süre (bilgi; seçim kurallarını değiştirmez):** probe adım süreleriyle §5 üst sınırları altında (100 epoch / 20.000
+adım; erken durdurma yok), taban yapılandırmada seed başına tahmin: study-outcome ~12 dk, site-success ~80–120 dk.
+Görev başına ~135 koşu. site-success'in lokal maliyeti (~8–9 gün) ayrıca karara bağlanacak ve bu karar o görevin
+koşusundan önce buraya ek olarak yazılacak. study-outcome ve study-adverse lokalde koşar.
