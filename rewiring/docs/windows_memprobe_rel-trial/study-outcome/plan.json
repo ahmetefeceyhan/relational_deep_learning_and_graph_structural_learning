@@ -1,0 +1,124 @@
+{
+  "dataset": "rel-trial",
+  "task": "study-outcome",
+  "seeds": [
+    1
+  ],
+  "protocol": "docs/pilot_protocol.md",
+  "config_path": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\configs\\pilot_memprobe_v2.yaml",
+  "config_sha256": "2abfe7fc8d01d3af96f00430b876715cc7db9101745b460faccb1c72f3e2b64f",
+  "defaults": {
+    "num_neighbors": 128,
+    "channels": 128,
+    "aggr": "sum",
+    "temporal_strategy": "uniform"
+  },
+  "model": {
+    "num_layers": 2,
+    "gnn": "sage",
+    "norm": "batch_norm"
+  },
+  "train": {
+    "max_epochs": 1,
+    "max_total_steps": 2,
+    "max_steps_per_epoch": 2
+  },
+  "blocks": [
+    {
+      "name": "m1_worst_case",
+      "params": {
+        "batch_size": [
+          512,
+          1024
+        ],
+        "lr": [
+          0.005
+        ],
+        "num_neighbors": [
+          128,
+          256
+        ],
+        "channels": [
+          128,
+          256
+        ]
+      },
+      "select_epochs": false,
+      "hash": "176a889199519cdd",
+      "candidates": [
+        {
+          "id": "bs512_lr0.005_fan128_ch128",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.005,
+            "num_neighbors": 128,
+            "channels": 128
+          }
+        },
+        {
+          "id": "bs512_lr0.005_fan128_ch256",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.005,
+            "num_neighbors": 128,
+            "channels": 256
+          }
+        },
+        {
+          "id": "bs512_lr0.005_fan256_ch128",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.005,
+            "num_neighbors": 256,
+            "channels": 128
+          }
+        },
+        {
+          "id": "bs512_lr0.005_fan256_ch256",
+          "params": {
+            "batch_size": 512,
+            "lr": 0.005,
+            "num_neighbors": 256,
+            "channels": 256
+          }
+        },
+        {
+          "id": "bs1024_lr0.005_fan128_ch128",
+          "params": {
+            "batch_size": 1024,
+            "lr": 0.005,
+            "num_neighbors": 128,
+            "channels": 128
+          }
+        },
+        {
+          "id": "bs1024_lr0.005_fan128_ch256",
+          "params": {
+            "batch_size": 1024,
+            "lr": 0.005,
+            "num_neighbors": 128,
+            "channels": 256
+          }
+        },
+        {
+          "id": "bs1024_lr0.005_fan256_ch128",
+          "params": {
+            "batch_size": 1024,
+            "lr": 0.005,
+            "num_neighbors": 256,
+            "channels": 128
+          }
+        },
+        {
+          "id": "bs1024_lr0.005_fan256_ch256",
+          "params": {
+            "batch_size": 1024,
+            "lr": 0.005,
+            "num_neighbors": 256,
+            "channels": 256
+          }
+        }
+      ]
+    }
+  ]
+}

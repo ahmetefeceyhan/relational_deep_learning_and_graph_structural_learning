@@ -1,0 +1,122 @@
+{
+  "status": "decided",
+  "block": "m1_worst_case",
+  "block_hash": "176a889199519cdd",
+  "t": "2026-11-24T06:13:12+03:00",
+  "decision": {
+    "chosen": "bs512_lr0.005_fan128_ch128",
+    "best_by_mean": "bs512_lr0.005_fan128_ch128",
+    "higher_is_better": false,
+    "n_seeds": 1,
+    "tied_with_best": [
+      "bs512_lr0.005_fan128_ch128"
+    ],
+    "excluded": {},
+    "stats": {
+      "bs512_lr0.005_fan128_ch128": {
+        "mean": 0.9986525031264227,
+        "std": 0.0,
+        "scores": {
+          "1": 0.9986525031264227
+        },
+        "cost": 4.033851000000141,
+        "peak_mem": 1.601336832,
+        "mean_gap_to_best": 0.0,
+        "se_gap": 0.0,
+        "tied_with_best": true
+      },
+      "bs512_lr0.005_fan128_ch256": {
+        "mean": 1.103390147735353,
+        "std": 0.0,
+        "scores": {
+          "1": 1.103390147735353
+        },
+        "cost": 4.124732900003437,
+        "peak_mem": 1.6575872,
+        "mean_gap_to_best": 0.1047376446089302,
+        "se_gap": 0.0,
+        "tied_with_best": false
+      },
+      "bs512_lr0.005_fan256_ch128": {
+        "mean": 0.9996320469138879,
+        "std": 0.0,
+        "scores": {
+          "1": 0.9996320469138879
+        },
+        "cost": 4.638674500005436,
+        "peak_mem": 2.246808576,
+        "mean_gap_to_best": 0.0009795437874651203,
+        "se_gap": 0.0,
+        "tied_with_best": false
+      },
+      "bs512_lr0.005_fan256_ch256": {
+        "mean": 1.103390147735353,
+        "std": 0.0,
+        "scores": {
+          "1": 1.103390147735353
+        },
+        "cost": 4.6841977999938536,
+        "peak_mem": 2.312422912,
+        "mean_gap_to_best": 0.1047376446089302,
+        "se_gap": 0.0,
+        "tied_with_best": false
+      },
+      "bs1024_lr0.005_fan128_ch128": {
+        "mean": 1.001653142705071,
+        "std": 0.0,
+        "scores": {
+          "1": 1.001653142705071
+        },
+        "cost": 4.969592900000862,
+        "peak_mem": 2.850510336,
+        "mean_gap_to_best": 0.0030006395786482676,
+        "se_gap": 0.0,
+        "tied_with_best": false
+      },
+      "bs1024_lr0.005_fan128_ch256": {
+        "mean": 1.103390147735353,
+        "std": 0.0,
+        "scores": {
+          "1": 1.103390147735353
+        },
+        "cost": 4.969684900002903,
+        "peak_mem": 2.915495424,
+        "mean_gap_to_best": 0.1047376446089302,
+        "se_gap": 0.0,
+        "tied_with_best": false
+      },
+      "bs1024_lr0.005_fan256_ch128": {
+        "mean": 1.0039374581088545,
+        "std": 0.0,
+        "scores": {
+          "1": 1.0039374581088545
+        },
+        "cost": 4.856416299997363,
+        "peak_mem": 3.831284224,
+        "mean_gap_to_best": 0.005284954982431755,
+        "se_gap": 0.0,
+        "tied_with_best": false
+      },
+      "bs1024_lr0.005_fan256_ch256": {
+        "mean": 1.103390147735353,
+        "std": 0.0,
+        "scores": {
+          "1": 1.103390147735353
+        },
+        "cost": 4.936505700003181,
+        "peak_mem": 3.912076288,
+        "mean_gap_to_best": 0.1047376446089302,
+        "se_gap": 0.0,
+        "tied_with_best": false
+      }
+    },
+    "rule": "1-SE seed-eşli; eşitlerden en ucuz (maliyet > tepe bellek > ortalama)"
+  },
+  "selected_params": {
+    "batch_size": 512,
+    "lr": 0.005,
+    "num_neighbors": 128,
+    "channels": 128
+  },
+  "warnings": []
+}

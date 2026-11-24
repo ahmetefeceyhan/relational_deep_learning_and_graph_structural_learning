@@ -1,0 +1,41 @@
+{
+  "mode": "train",
+  "tune_metric": "roc_auc",
+  "higher_is_better": true,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9933202266693115,
+      "val": {
+        "roc_auc": 0.4974713968522018
+      },
+      "score": 0.4974713968522018,
+      "steps": 2,
+      "cum_steps": 2,
+      "train_secs": 5.19405689999985,
+      "val_secs": 0.34027100000093924,
+      "cum_train_secs": 5.19405689999985,
+      "grad_norm_mean": 2.1381939180976812,
+      "grad_norm_max": 2.81895602147927,
+      "sampled_nodes_mean": 56100.0,
+      "sampled_nodes_max": 56913,
+      "rss_gb": 6.720884736,
+      "sys_avail_gb": 4.20519936,
+      "sys_total_gb": 17.101824,
+      "swap_free_gb": 21.160435712,
+      "dev_alloc_gb": 0.324309504,
+      "dev_reserved_gb": 2.109734912,
+      "dev_peak_gb": 1.606163456
+    }
+  ],
+  "best_score": 0.4974713968522018,
+  "best_epoch": 1,
+  "cost_secs_to_best": 5.19405689999985,
+  "total_train_secs": 5.19405689999985,
+  "total_steps": 2,
+  "diverged": false,
+  "stop_reason": "max_total_steps",
+  "epochs_completed": 1,
+  "peak_dev_gb": 1.606163456,
+  "wall_secs": 138.9541648999948
+}

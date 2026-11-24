@@ -53,6 +53,17 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-24 · rel-trial bellek ölçümü (Windows)
+
+**Yapılan**
+- `docs/windows_week2_runbook.md` §5, commit `a46bf42`. study_outcome ve site_success çıkış kodu 0; en ağır köşenin
+  (bs {512, 1024} × fanout {128, 256} × channels {128, 256}) 8 adayının tamamı her iki görevde `feasible=True`
+  (tepe GPU 0,88–3,91 / 8,54 GB). Çıktı kopyası `docs/windows_memprobe_rel-trial/`; rapor `docs/windows_week2_report.md`.
+
+**Açık uçlar**
+- Kapı kararı verilmedi (rel-trial pilotunda §6/§10'a göre). rel-hm/semantic_topm çökmesi ve rel-hm/er_topm'da
+  `er_factorize` sırasında heartbeat yazılmaması raporda.
+
 ### Hafta 2 — 2026-11-24 · Skorlama profili (Windows)
 
 **Yapılan**
