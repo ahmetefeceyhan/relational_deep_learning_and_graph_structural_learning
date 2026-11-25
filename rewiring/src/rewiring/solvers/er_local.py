@@ -53,7 +53,9 @@ class _CGSolver:
         if precond == "amg":  # cebirsel çok-ızgaralı ön-koşullayıcı: büyük Laplacian'larda yineleme sayısı ~sabit
             import pyamg
 
-            self._M = pyamg.smoothed_aggregation_solver(self._Lg, symmetry="symmetric").aspreconditioner(
+            # smooth=None (düz kümeleme): varsayılan yumuşatma, çok yüksek dereceli hub'larda (rel-stack: 70k
+            # komşulu tek düğüm) prolongasyonu yoğunlaştırıp belleği patlatıyor (2026-11-25 probunda süreç öldü).
+            self._M = pyamg.smoothed_aggregation_solver(self._Lg, symmetry="symmetric", smooth=None).aspreconditioner(
                 cycle="V")
         elif precond == "jacobi":
             self._M = sp.diags(1.0 / self._Lg.diagonal())
@@ -91,19 +93,21 @@ class ComponentER:
         self.sizes = np.bincount(self.labels)
         self.method, self.cg_rtol, self.cg_maxiter, self.cg_min_size = method, cg_rtol, cg_maxiter, cg_min_size
         self._solvers: dict[int, tuple] = {}
+        # Bileşen düğümleri: etiket sırasına göre dizilmiş tek dizi (bileşen başına O(n) tarama ve n boyutlu
+        # eşleme dizisi yok — rel-stack'te ~290k bileşen var).
+        self._order = np.argsort(self.labels, kind="stable")
+        self._starts = np.concatenate([[0], np.cumsum(self.sizes)])
 
     def _solver(self, c: int):
         if c not in self._solvers:
-            nodes = np.where(self.labels == c)[0]
-            local = -np.ones(self.A.shape[0], dtype=np.int64)
-            local[nodes] = np.arange(len(nodes))
+            nodes = self._order[self._starts[c]:self._starts[c + 1]]  # artan sırada (kararlı sıralama)
             L = _laplacian(self.A[nodes][:, nodes].tocsr())
             if self.method in ("cg", "amg") and len(nodes) >= self.cg_min_size:
                 solver = _CGSolver(L, self.cg_rtol, self.cg_maxiter,
                                    precond="amg" if self.method == "amg" else "jacobi")
             else:
                 solver = EffectiveResistanceSolver(L)
-            self._solvers[c] = (solver, local)
+            self._solvers[c] = (solver, nodes)
         return self._solvers[c]
 
     def pair(self, u: int, v: int) -> tuple[float, float, int]:
@@ -111,8 +115,9 @@ class ComponentER:
         cu, cv = self.labels[u], self.labels[v]
         if cu != cv:
             return float("inf"), float("nan"), -1
-        solver, local = self._solver(int(cu))
-        r, b2 = solver.resistance_and_biharmonic_sq(int(local[u]), int(local[v]))
+        solver, nodes = self._solver(int(cu))
+        lu, lv = np.searchsorted(nodes, [u, v])
+        r, b2 = solver.resistance_and_biharmonic_sq(int(lu), int(lv))
         return r, b2, int(self.sizes[cu])
 
 

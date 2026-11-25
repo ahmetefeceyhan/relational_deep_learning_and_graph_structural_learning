@@ -27,7 +27,11 @@ class Log:
         self.path, self.t0 = path, time.time()
 
     def __call__(self, msg: str) -> None:
-        line = f"[{time.strftime('%H:%M:%S')} +{time.time() - self.t0:7.1f}s] {msg}"
+        import psutil
+
+        rss = psutil.Process().memory_info().rss / 2**30
+        free = psutil.virtual_memory().available / 2**30
+        line = f"[{time.strftime('%H:%M:%S')} +{time.time() - self.t0:7.1f}s rss {rss:4.1f}G boş {free:4.1f}G] {msg}"
         print(line, flush=True)
         with self.path.open("a", encoding="utf-8") as f:
             f.write(line + "\n")
@@ -70,6 +74,12 @@ def run_dataset(cfg: dict, name: str) -> None:
 
     dataset = load_dataset(name)
     db = dataset.get_db()
+    # Bellek: yalnızca anahtar, zaman ve sayısal sütunlar gerekiyor (M2 öznitelikleri sayısal); metin vb. atılır.
+    for tbl in db.table_dict.values():
+        keep = {tbl.pkey_col, tbl.time_col, *tbl.fkey_col_to_pkey_table.keys()}
+        drop = [c for c in tbl.df.columns if c not in keep and tbl.df[c].dtype.kind not in "fiub"]
+        tbl.df = tbl.df.drop(columns=drop)
+    log("db yüklendi (sayısal olmayan sütunlar atıldı)")
     tasks = {t: dataset.load_task(t) for t in dcfg["tasks"]}
     entity_tables = {tk.entity_table for tk in tasks.values()}
     if len(entity_tables) != 1:

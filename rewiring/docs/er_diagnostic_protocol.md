@@ -87,3 +87,9 @@ CG'ye pyamg cebirsel çok-ızgaralı ön-koşullayıcı eklendi (`solver: amg`).
 büyüklük de aynı: kesin ER ve B², sayısal tolerans içinde. Bu değişiklik yalnızca hızı etkiler. Karar kuralları
 (§4), örnek boyutları ve seed'ler değişmedi. Doğruluk testi: `tests/test_er_local.py` (yoğun pseudoinverse ile
 karşılaştırma, üç yöntem).
+
+**Ek düzeltme (aynı gün, rel-stack koşusundan önce; yalnızca mühendislik):** (1) İlk rel-stack denemesi bellek
+yetersizliğinden öldü: bileşen başına n boyutlu eşleme dizisi tutuluyordu (rel-stack'te ~290k bileşen). Bileşen
+düğümleri artık tek bir sıralı diziden okunuyor. (2) AMG'nin varsayılan yumuşatmalı kipi 70k komşulu hub'da belleği
+patlattı; yumuşatmasız kümeleme (`smooth=None`) kullanılıyor. Prob (k başına 20 çift, `results/_smoke/`): tepe
+RSS 4,1 GB, büyük bileşende ~6 sn/çift. Örnek boyutları ve karar kuralları değişmedi.
