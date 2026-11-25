@@ -176,4 +176,4 @@ hocanın yerel fikri olarak **R_uv için ek bir doğrulama/ablasyon** şeklinde 
 
 *Not: Bu tarama yapay zekâ destekli araçlarla yapıldı; teorem numaraları birincil kaynakların HTML
 sürümlerinden kontrol edildi, Black vd. Teorem 4.1'in tam ifadesi ise legacy'deki sayısal doğrulamaya
-(`tests/test_er.py`) dayanıyor.*
+(`legacy/tests/test_er.py`; henüz `rewiring/tests/`e taşınmadı) dayanıyor.*
