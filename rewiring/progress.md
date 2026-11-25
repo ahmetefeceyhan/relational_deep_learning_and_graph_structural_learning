@@ -53,6 +53,17 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 2 — 2026-11-25 · site-success zamanlama kararı (§12b)
+
+**Yapılan**
+- `docs/pilot_protocol.md` §12b: site-success pilotu şimdi lokalde koşulmuyor. Önce lokal görevlerle hattın her adımı
+  uçtan uca doğrulanacak, sonra site-success kiralık donanımda rel-amazon ve rel-hm ile birlikte koşulacak.
+  Protokol değerleri değişmedi.
+
+**Açık uçlar**
+- Kiralık donanım seçimi ve zamanı (lokal doğrulama bittikten sonra).
+- Sıradaki iş: rel-stack LCC kararı (Hafta 3–4 çözücü tasarımına girdi).
+
 ### Hafta 2 — 2026-11-24 · rel-trial bellek kapısı (§12a) + pilot talimatı
 
 **Yapılan**

@@ -219,3 +219,11 @@ Sığmayan çıkarsa blok §6'ya göre ertelenir.
 adım; erken durdurma yok), taban yapılandırmada seed başına tahmin: study-outcome ~12 dk, site-success ~80–120 dk.
 Görev başına ~135 koşu. site-success'in lokal maliyeti (~8–9 gün) ayrıca karara bağlanacak ve bu karar o görevin
 koşusundan önce buraya ek olarak yazılacak. study-outcome ve study-adverse lokalde koşar.
+
+### 12b. Ek — 2026-11-25 (site-success pilotu başlamadan önce): site-success zamanlaması
+
+**Karar (kullanıcı):** site-success pilotu şimdi lokalde **koşulmaz**. Kiralık donanıma geçmeden önce, lokalde
+koşabilen görevlerle deney hattının her adımı uçtan uca doğrulanır. Her şey uygunsa site-success, kiralık
+donanımda diğer büyük görevlerle (rel-amazon, rel-hm) birlikte koşulur. Pilot protokolü (§5 karar kuralı, aday
+kümeleri, üst sınırlar) site-success için değişmez; yalnızca koşunun zamanı ve donanımı değişir. Donanım değişikliği
+§10'daki ilkeye tabidir: kiralık donanımda her koşunun kendi bellek probu (§6) yeniden uygulanır.
