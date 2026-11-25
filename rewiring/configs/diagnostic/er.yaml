@@ -1,0 +1,26 @@
+# ER tanı deneyi (M1–M3). Ön-kayıt: docs/er_diagnostic_protocol.md — buradaki eşikler oradaki kuralların değerleridir.
+# Model eğitilmez; yalnızca graf + train etiketleri.
+datasets:
+  rel-f1:
+    tasks: [driver-top3, driver-dnf, driver-position]
+    max_anchors: 1000          # 857 sürücünün hepsi
+    pairs_per_k: 20000
+    m3_pairs: 1000
+    solver: splu               # 74k düğüm, faktörizasyon <1 sn
+  rel-stack:
+    tasks: [user-engagement, user-badge]
+    max_anchors: 2000
+    pairs_per_k: 3000          # kesin çözüm çift başına pahalı (büyük LCC)
+    m3_pairs: 500
+    solver: cg                 # LCC ~3,85M düğüm; faktörizasyon riskli
+ks: [2, 3]
+seeds: {anchor: 0, pairs: 0, bootstrap: 0}
+
+cg: {rtol: 1.0e-8, maxiter: 20000, min_size: 50000}   # min_size altındaki bileşenler splu ile
+
+m1: {degenerate_rho: 0.90}
+m2: {n_bins: 5, min_pairs: 30, n_boot: 1000}
+m3: {depths: [1, 2, 3], decision_depth: 2, ball_cap_frac: 0.01, gap_max: 0.10, share_min: 0.90}
+
+checkpoint_every: 500          # kesin ER döngüsünde ara kayıt (yarıda kalırsa devam)
+output: {root: results/diagnostic/er}
