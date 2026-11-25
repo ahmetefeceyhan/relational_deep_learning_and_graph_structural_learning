@@ -34,10 +34,16 @@ tabanlıları "yerel" olarak sınıflıyor.
 4. Hesap: tüm tablolar tek bir tipsiz homojen grafa birleştirilir; **yalnızca en büyük bağlı bileşen (LCC)**
    alınır; grounded Laplacian SuperLU ile bir kez faktörize edilir; her aday çift için bir çözüm yapılır.
 
-**Yeni çalışmadaki rolü.** Dört bileşenli planda ER bir enjeksiyon şablonu değil (şablonlar: type-wise kNN,
-two-hop, behavioral similarity, temporal continuity). ER legacy'nin V1/V5 varyantlarının skorudur; yeni
-çalışmada **baseline ve doğrulama referansı** olarak bütün veri setlerinde koşabilmesi gerekiyor (CLAUDE.md,
-taşıma tablosu). Bu, gereken doğruluk düzeyini belirliyor: sıralama (top-m) doğru olmalı, mutlak değer değil.
+**Yeni çalışmadaki rolü.** Karşılaştırma noktası RelBench'tir (rewiring'siz graf); legacy yalnızca kod kaynağı.
+ER, "yalnızca yapıya bakarak kenar ekleme" yönteminin skoru: görevden habersiz, grafın darboğazlarını açmaya
+çalışır. Dört bileşenli planda görev-güdümlü şablonlar (öğrenilebilir kapılar) bunun karşısında durur; ER
+bir yapısal rewiring karşılaştırması ve/veya şablonlar için aday filtresi olarak kullanılabilir. Bütün veri
+setlerinde koşabilmesi gerekiyor. Gereken doğruluk: sıralama (top-m) doğru olmalı, mutlak değer değil.
+
+**İki olası seçim kriteri (K0):**
+- `R_uv` büyük olan çiftleri bağlamak (çift düzeyi darboğaz; Miquel-Oliver vd. 2026 ERR).
+- `ΔR_tot` büyük olan kenarı eklemek, yani grafın toplam direncini en çok düşürmek (Black vd. 2023 GTR; mevcut
+  kod). İki kriter aynı şey değil: ikincisi kenarın grafın geneline etkisini de sayar.
 
 ## 2. Sorunumuz (ölçülmüş)
 
@@ -93,7 +99,7 @@ ilişkisel graflarda ER-rewiring yapan bir çalışma bulmadım. Bu boşluk bizi
 von Luxburg, Radl & Hein (JMLR 2014): büyük rastgele komşuluk graflarında commute time (∝ ER), uygun
 ölçeklemeyle `1/d_u + 1/d_v`'ye yakınsıyor; yani yalnızca uç düğüm derecelerini yansıtıyor, global yapıyı
 değil. DiffWire'ın Lovász sınırı da aynı şeyi söylüyor: spektral boşluk büyüdükçe commute time bilgisizleşiyor.
-Bu, legacy'deki negatif sonucun (V1 ≈ V0) olası açıklamalarından biri ve **test edilebilir**: rel-f1'de
+Bu **test edilebilir**: rel-f1'de
 `R_uv` ile `1/d_u + 1/d_v` arasındaki korelasyonu ölçmek. `B²` (dolayısıyla `ΔR_tot`) bu yozlaşmaya daha
 dayanıklı (biharmonik uzaklığın motivasyonu bu), ama bizim graflarda ölçülmedi.
 
@@ -109,9 +115,8 @@ ve Liao vd.'nin yerel algoritmaları.
   Sınırlar daralmıyorsa d büyütülür (uyarlamalı, hata kontrollü).
 - ✔ LCC sorununu kendiliğinden çözer: adacıktaki aday kendi küçük alt grafında kesin skorlanır.
 - ✔ Çift başına maliyet grafın boyutundan bağımsız (alt graf boyutuna bağlı) → O(|V|) hedefiyle uyumlu.
-- ✘ **`ΔR_tot`'u (dolayısıyla legacy'nin `er_topm` skorunu) yerelleştiremez:** `B²` küresel. Yerel çözücüyle
-  ya skor `R_uv`'ye (ya da yerel bir vekile) değişir, ki bu legacy V1 ile karşılaştırılabilirliği bozar, ya da
-  `B²` için ayrı bir küresel tahmin gerekir.
+- ✘ **`ΔR_tot`'u yerelleştiremez:** `B²` küresel. Kriter `R_uv` ise sorun değil; kriter `ΔR_tot` ise `B²`
+  için ayrı bir küresel tahmin gerekir (S4).
 - ✘ Hub düğümlerde (rel-f1 races, rel-hm articles) 2–3 hop top grafın büyük kısmını kapsayabilir; yerellik
   ilişkisel graflarda düşündüğümüzden zayıf olabilir. Ölçülmeli.
 
@@ -132,23 +137,24 @@ bileşen-farkında yerel hesap. LCC kısıtı kalkıyor; `0.0` ataması kaldır�
 
 | | Seçenek | Ne hesaplar | Maliyet (kaba) | Artı | Eksi |
 |---|---|---|---|---|---|
-| **S1** | **JL sketch (R ve B² için)**, iteratif çözücü (CG + AMG ön-koşullayıcı), bileşen başına | `ΔR_tot` (legacy ile aynı skor), (1±ε) | ~2k Laplacian çözümü, her biri ~O(m); sorgu O(k). Faktörizasyon yok | Skor korunur → V1/V5 legacy ile karşılaştırılabilir; LCC sorunu matematiksel olarak çözülür; ANN ile birleşebilir | k–ε dengesi: teorik k binler, pratikte 100–400 ile sıralama hatası ölçülmeli; AMG bağımlılığı (`pyamg`) |
-| **S2** | **Anchor merkezli tek-kaynak** (Liao tarzı): anchor başına `L⁺e_u` ve `L⁺²e_u` çözümü + köşegenler için sketch (Hutchinson/JL) | `ΔR_tot`; anchor sütunu kesin, köşegenler yaklaşık | anchor sayısı × 2 çözüm + k sketch çözümü | Adaylarımız zaten anchor merkezli; kesinliğe S1'den yakın | Köşegen tahmini yine sketch; anchor sayısı büyürse (rel-hm) maliyet artar |
-| **S3** | **Rayleigh yerel alt graf** (hocanın (a)'sı): aday başına d-hop top, kesme/kısa devre iki taraflı sınır | Yalnızca `R_uv` (sınırlarla) | aday başına küçük çözüm; hub'larda büyüyebilir | Hata sınırı deterministik; teorik olarak temiz; tamamen yerel | **Skor değişir** (`ΔR_tot` → `R_uv`), legacy V1 ile birebir karşılaştırma kaybolur; hub'larda yerellik zayıf |
-| **S4** | **Hibrit:** `R_uv` yerel (S3), `B²` küresel sketch (S1'in yarısı) | `ΔR_tot` | S1'den biraz ucuz | Hocanın yerel fikrini kullanır, skoru korur | İki farklı yaklaşıklık türü; hata analizi karmaşık |
+| **S1** | **JL sketch (R ve B² için)**, iteratif çözücü (CG + AMG ön-koşullayıcı), bileşen başına | `R_uv` ve `ΔR_tot`, (1±ε) | ~2k Laplacian çözümü, her biri ~O(m); sorgu O(k). Faktörizasyon yok | İki kriteri de destekler; LCC sorunu matematiksel olarak çözülür; ANN ile birleşebilir | k–ε dengesi: teorik k binler, pratikte 100–400 ile sıralama hatası ölçülmeli; tek seferlik küresel maliyet; AMG bağımlılığı (`pyamg`) |
+| **S2** | **Anchor merkezli tek-kaynak** (Liao tarzı): anchor başına `L⁺e_u` ve `L⁺²e_u` çözümü + köşegenler için sketch (Hutchinson/JL) | `R_uv` ve `ΔR_tot`; anchor sütunu kesin, köşegenler yaklaşık | anchor sayısı × 2 çözüm + k sketch çözümü | Adaylarımız zaten anchor merkezli; kesinliğe S1'den yakın | Köşegen tahmini yine sketch; anchor sayısı büyürse (rel-hm) maliyet artar |
+| **S3** | **Rayleigh yerel alt graf** (hocanın (a)'sı): aday başına d-hop top, kesme/kısa devre iki taraflı sınır | Yalnızca `R_uv` (sınırlarla) | aday başına küçük çözüm; hub'larda büyüyebilir | Hata sınırı deterministik; en basit; tamamen yerel; LCC sorunu kendiliğinden yok | `ΔR_tot`'u hesaplayamaz; hub'larda yerellik zayıf |
+| **S4** | **Hibrit:** `R_uv` yerel (S3), `B²` küresel sketch (S1'in yarısı) | `ΔR_tot` | S1'den biraz ucuz | Hocanın yerel fikrini kullanır, ΔR_tot'u destekler | İki farklı yaklaşıklık türü; hata analizi karmaşık |
 
-Her seçenekte doğrulama aynı: mevcut kesin çözücü (`EffectiveResistanceSolver`) rel-f1'de referans; ölçüt
-top-m kesişimi ve Spearman sıra korelasyonu; ayrıca rel-trial'da süre (<15 dk hedefi).
+Her seçenekte doğrulama aynı: kesin çözücü (`EffectiveResistanceSolver`) rel-f1'de referans; ölçüt top-m
+kesişimi ve Spearman sıra korelasyonu; ayrıca rel-trial'da süre (<15 dk hedefi).
 
-**Önerim: S1.** Gerekçe: (i) legacy'nin skorunu (`ΔR_tot`) değiştirmeden ölçekliyor; baseline karşılaştırması
-bozulmuyor. (ii) Bağlantısızlık matematiksel olarak doğal çözülüyor. (iii) FAISS ile (hocanın (b)'si, 2.
-okuma) aynı gömme üzerinde birleşebiliyor. (iv) Literatürde en yerleşik ve hata analizi en net yol. S3'ü
-hocanın yerel fikri olarak **R_uv için ek bir doğrulama/ablasyon** şeklinde tutmak mümkün.
+**Seçenek, kriter kararına (K0) bağlı.** Karşılaştırma noktamız RelBench (rewiring'siz); legacy ile
+karşılaştırılabilirlik bir ölçüt değil. Kriter `R_uv` ise S3 (hocanın önerisi) en doğal ve en basit yol.
+Kriter `ΔR_tot` ise S1 (veya S4). Kriteri seçmeden önce K4 ölçümleri, `R_uv`'nin k-hop adaylarımız arasında
+bilgi taşıyıp taşımadığını (yoksa yalnızca derece mi yansıttığını) gösterir.
 
 ## 6. Karar bekleyenler
 
+- **K0 — Kriter:** `R_uv` mi, `ΔR_tot` mi (§1). Çözücü seçimi buna bağlı.
 - **K1 — Seçenek:** S1 / S2 / S3 / S4.
-- **K2 — Bağlantısız graf ölçeği:** Teorem 4.1'de `n` (tüm graf) mı, `n_c` (adayın bileşeni) mı? `n_c`
+- **K2 — Bağlantısız graf ölçeği (yalnızca kriter `ΔR_tot` ise):** Teorem 4.1'de `n` (tüm graf) mı, `n_c` (adayın bileşeni) mı? `n_c`
   teoremin bileşen içi okuması; `n` tüm adaylarda sabit bir çarpan (sıralamayı yalnızca B²/(1+R) belirler,
   adacık adayları LCC adaylarıyla aynı ölçekte yarışır).
 - **K3 — Hocaya:** "localized subgraph" ve "FAISS ANN"in tam olarak neyi kastettiği (§4).
