@@ -53,6 +53,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3–4 hazırlık — 2026-11-25 · ER çözücü literatür taraması + kapsam kararı
+
+**Karar (kullanıcı)**
+- Bütün veri setleri kapsamda (rel-stack dahil). Yalnızca koşu sırası farklı: bazıları önce, bazıları sonra.
+- LCC sorunu için yön B: yerel/ölçeklenebilir çözücü, LCC kavramını ortadan kaldıracak.
+
+**Yapılan**
+- `docs/er_solver_literature.md`: ER'nin tanımı ve bizdeki kullanımı (skor `ΔR_tot = n·B²/(1+R)`, Black vd.
+  Teorem 4.1). Büyük graf yöntemleri (JL sketch, yerel/yürüyüş tabanlı, landmark, biharmonik, Rayleigh sınırları).
+  Bağlantısız graflar: k-hop adayları hep aynı bileşende, `0.0` ataması gereksiz. Hocanın önerisinin
+  değerlendirmesi ve seçenekler S1–S4 (öneri: S1, JL sketch).
+
+**Açık uçlar**
+- K1 seçenek, K2 `n` / `n_c`, K3 hocaya "localized subgraph" ve "FAISS ANN"in kapsamı, K4 rel-f1 ön ölçümleri
+  (`docs/er_solver_literature.md` §6).
+
 ### Hafta 2 — 2026-11-25 · site-success zamanlama kararı (§12b)
 
 **Yapılan**
