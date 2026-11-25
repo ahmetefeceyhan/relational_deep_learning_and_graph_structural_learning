@@ -43,7 +43,7 @@ def _dense_pair(A, u, v):
     return float(b @ Lp @ b), float(np.sum((Lp @ b) ** 2))
 
 
-@pytest.mark.parametrize("method", ["splu", "cg"])
+@pytest.mark.parametrize("method", ["splu", "cg", "amg"])
 def test_component_er_matches_dense(method):
     A = _two_component_graph()
     cer = ComponentER(A, method=method)

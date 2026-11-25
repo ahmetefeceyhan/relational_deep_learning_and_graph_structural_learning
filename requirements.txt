@@ -26,6 +26,7 @@ tensorboard
 pandas>=3.0
 numpy>=2.5
 scipy>=1.18  # sparse Cholesky/LU çözücü (splu) — effective resistance için, dense L+ YOK
+pyamg>=5.0  # büyük bileşenlerde CG ön-koşullayıcı (ER tanı deneyi, rel-stack)
 # scikit-sparse>=0.4  # opsiyonel: CHOLMOD daha hızlı faktörizasyon verir, SuiteSparse sistem bağımlılığı gerekir
 duckdb>=1.5
 pyarrow>=25.0

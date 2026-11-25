@@ -7,7 +7,7 @@ Kullanım yeri: ER tanı deneyi (`docs/er_diagnostic_protocol.md`). İleride S3/
   değerle birebir aynıdır. Farklı bileşenlerdeki çiftler için direnç sonsuzdur (`inf` döner).
   Bileşen çözücüsü tembel kurulur ve önbelleğe alınır. Yöntemler: "splu" (doğrudan, mevcut
   `EffectiveResistanceSolver`) veya "cg" (Jacobi ön-koşullu eşlenik gradyan; faktörizasyonun bitmediği büyük
-  bileşenler için).
+  bileşenler için) veya "amg" (CG + pyamg cebirsel çok-ızgaralı ön-koşullayıcı).
 - `rayleigh_bounds`: (u,v) çevresindeki d-hop top. Dışarıyı KESMEK direnci artırır (üst sınır), dışarıyı tek düğüme
   KISA DEVRE etmek azaltır (alt sınır) — Rayleigh monotonluk yasası (Doyle & Snell).
 """
@@ -43,15 +43,22 @@ def _laplacian(A: sp.csr_matrix) -> sp.csc_matrix:
 class _CGSolver:
     """`EffectiveResistanceSolver` ile aynı arayüz (`resistance_and_biharmonic_sq`), faktörizasyonsuz."""
 
-    def __init__(self, L: sp.csc_matrix, rtol: float, maxiter: int, ground: int = 0):
+    def __init__(self, L: sp.csc_matrix, rtol: float, maxiter: int, ground: int = 0, precond: str = "jacobi"):
         self.n = L.shape[0]
         keep = np.delete(np.arange(self.n), ground)
         self._pos = -np.ones(self.n, dtype=np.int64)
         self._pos[keep] = np.arange(len(keep))
         self.ground = ground
         self._Lg = L[keep][:, keep].tocsr()
-        d = self._Lg.diagonal()
-        self._M = sp.diags(1.0 / d)
+        if precond == "amg":  # cebirsel çok-ızgaralı ön-koşullayıcı: büyük Laplacian'larda yineleme sayısı ~sabit
+            import pyamg
+
+            self._M = pyamg.smoothed_aggregation_solver(self._Lg, symmetry="symmetric").aspreconditioner(
+                cycle="V")
+        elif precond == "jacobi":
+            self._M = sp.diags(1.0 / self._Lg.diagonal())
+        else:
+            raise ValueError(f"bilinmeyen ön-koşullayıcı: {precond}")
         self.rtol, self.maxiter = rtol, maxiter
 
     def resistance_and_biharmonic_sq(self, u: int, v: int) -> tuple[float, float]:
@@ -75,8 +82,9 @@ class _CGSolver:
 class ComponentER:
     def __init__(self, A: sp.csr_matrix, method: str = "splu", cg_rtol: float = 1e-10, cg_maxiter: int = 20000,
                  cg_min_size: int = 0):
-        """`method`: "splu" | "cg". `cg_min_size`: method="cg" olsa bile bundan küçük bileşenlerde splu."""
-        if method not in ("splu", "cg"):
+        """`method`: "splu" | "cg" (Jacobi) | "amg" (CG + pyamg ön-koşullayıcı).
+        `cg_min_size`: yinelemeli yöntem seçilse bile bundan küçük bileşenlerde splu."""
+        if method not in ("splu", "cg", "amg"):
             raise ValueError(f"bilinmeyen yöntem: {method}")
         self.A = A
         self.n_components, self.labels = connected_components(A, directed=False)
@@ -90,8 +98,9 @@ class ComponentER:
             local = -np.ones(self.A.shape[0], dtype=np.int64)
             local[nodes] = np.arange(len(nodes))
             L = _laplacian(self.A[nodes][:, nodes].tocsr())
-            if self.method == "cg" and len(nodes) >= self.cg_min_size:
-                solver = _CGSolver(L, self.cg_rtol, self.cg_maxiter)
+            if self.method in ("cg", "amg") and len(nodes) >= self.cg_min_size:
+                solver = _CGSolver(L, self.cg_rtol, self.cg_maxiter,
+                                   precond="amg" if self.method == "amg" else "jacobi")
             else:
                 solver = EffectiveResistanceSolver(L)
             self._solvers[c] = (solver, local)

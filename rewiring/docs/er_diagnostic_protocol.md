@@ -79,3 +79,11 @@ için landmark) çözümde kaç çiftin yedek yönteme düşeceğinin tahmini ol
 - Model RelBench'te örneklenmiş komşuluk görür. Bütün graf üzerindeki ER, modelin yaşadığı darboğazla birebir
   aynı değildir.
 - rel-f1 küçük ve F1'e özgü; bu yüzden rel-stack de ölçülür.
+
+## 6. Ek — 2026-11-25 (rel-f1 sonuçları görüldükten SONRA, rel-stack koşusundan ÖNCE): çözücü
+
+rel-stack'in büyük bileşeninde (~3,85M düğüm) Jacobi ön-koşullu CG'nin çift başına süresi pratik değil. Bu yüzden
+CG'ye pyamg cebirsel çok-ızgaralı ön-koşullayıcı eklendi (`solver: amg`). Göreli tolerans aynı (1e-8). Hesaplanan
+büyüklük de aynı: kesin ER ve B², sayısal tolerans içinde. Bu değişiklik yalnızca hızı etkiler. Karar kuralları
+(§4), örnek boyutları ve seed'ler değişmedi. Doğruluk testi: `tests/test_er_local.py` (yoğun pseudoinverse ile
+karşılaştırma, üç yöntem).

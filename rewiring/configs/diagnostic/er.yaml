@@ -12,7 +12,7 @@ datasets:
     max_anchors: 2000
     pairs_per_k: 3000          # kesin çözüm çift başına pahalı (büyük LCC)
     m3_pairs: 500
-    solver: cg                 # LCC ~3,85M düğüm; faktörizasyon riskli
+    solver: amg                # LCC ~3,85M düğüm; faktörizasyon riskli → CG + AMG ön-koşullayıcı (protokol §6)
 ks: [2, 3]
 seeds: {anchor: 0, pairs: 0, bootstrap: 0}
 
