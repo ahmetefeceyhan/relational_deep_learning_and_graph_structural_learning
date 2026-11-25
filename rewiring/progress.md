@@ -53,6 +53,25 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-11-25 · ER tanı deneyi (M1–M3): protokol + rel-f1 sonucu
+
+**Yapılan**
+- `docs/er_diagnostic_protocol.md` (ön-kayıt, ölçümden önce commit `21c9d5c`). Kod: `solvers/er_local.py`
+  (bileşen başına kesin ER, Rayleigh iki taraflı sınırlar), `eval/er_diagnostic.py`, `scripts/er_diagnostic.py`,
+  `configs/diagnostic/er.yaml`. Testler: `tests/test_er_local.py`, `tests/test_er_diagnostic.py` (15/15).
+- rel-f1 koşuldu (Mac, 1 dk 40 sn): `results/diagnostic/er/rel-f1/report.md`.
+  - **M1:** ρ(R, 1/d_u+1/d_v) = 0,997 (k=2), 0,966 (k=3) → "R ≈ derece" (eşik 0,90). ΔR_tot için 0,94 / 0,93.
+  - **M2:** 12 karşılaştırmanın 10'u "ayırt edilemez". k=3 driver-dnf'de iki ölçütte de "yüksek ER daha alakasız"
+    (Δ ≈ −0,15, GA üst sınırı ≈ 0). k=3'te Δ 6 durumun 5'inde negatif, k=2'de 6'nın 5'inde pozitif.
+    Tablo kırılımı: k=3'te ER dilimleri büyük ölçüde tablo türünü ayırıyor (düşük ER → results/qualifying,
+    yüksek ER → standings/constructor_*). k=2 adaylarının neredeyse tamamı races.
+  - **M3:** d=2'de göreli aralık medyanı 4,5 (k=2) / 0,13 (k=3); d=3 %1 sınırını (740 düğüm) hemen her
+    çiftte aşıyor → S3 rel-f1'de tek başına yeterli değil. Rayleigh sınırları her çiftte tuttu.
+
+**Açık uçlar**
+- Birleşik karar (protokol §4) rel-stack ölçülmeden verilmez. rel-stack: Mac'te boş disk ~3 GB (indirme riskli);
+  büyük bileşende CG süresi ölçülmedi. Nerede/nasıl koşulacağı kararı kullanıcıda.
+
 ### Hafta 3–4 hazırlık — 2026-11-25 · ER çözücü literatür taraması + kapsam kararı
 
 **Karar (kullanıcı)**
