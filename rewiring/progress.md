@@ -53,6 +53,31 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-11-26 · Kenar ekleme ölçütü literatür taraması (ER sonrası)
+
+**Yapılan**
+- ER tanı sonucunun ardından (ER tek başına ölçüt olamaz), görevden bağımsız kenar ekleme ölçütü için literatür
+  taraması: `docs/rewiring_criterion_literature.md`.
+- Bulgular:
+  - Yapısal rewiring'in (ER, FoSR, eğrilik, DIGL) gerçek düğüm görevlerindeki kaydı zayıf (Tortorella & Micheli
+    2025; Saber & Salehi-Abari 2025). Bu, M2 ile aynı yönde.
+  - Cheng & Luo (ICML 2026): şablon faydası görev ailesine bağlı.
+  - **Planın 1. bileşeni (L0 + VIB + dört şablon + g_k) Cheng & Luo'da birebir var.** Katkı değil, baseline olur.
+  - RDB'de görevden bağımsız, öğrenilen bir kenar seçici bulunamadı. GraphGLOW ve SUBLIME genel graflarda var.
+    Bu bir boşluk.
+- Seçenekler A–E ve öneri (D: sabit girdiler + etiketsiz vekil hedef, veritabanları arası transfer; önce M2
+  altyapısıyla ucuz tanı) dokümanın §6'sında.
+
+**Sıradaki**
+- K0/K1 kararı kullanıcıyla (seçenek seçimi). D seçilirse: genişletilmiş tanının (§6 adım 1) ön-kaydı, test
+  setlerinin (rel-avito, rel-amazon, rel-hm) tanıdan önce ayrılması.
+
+**Açık uçlar**
+- Cheng & Luo tabloları özetten okundu. Baseline yapılmadan önce kod (`cy623/Structural_Optimizer_RDL`) ve
+  sayılar doğrulanacak.
+- Plan şemasındaki Faz 2 maddeleri (L0/VIB/şablon kapıları) karar sonrası yeniden etiketlenecek
+  (katkı → baseline).
+
 ### Hafta 3 — 2026-11-26 · ER tanı deneyi: rel-stack sonucu + birleşik karar (§4)
 
 **Yapılan**
