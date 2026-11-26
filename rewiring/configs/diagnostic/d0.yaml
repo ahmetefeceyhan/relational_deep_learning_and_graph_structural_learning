@@ -1,0 +1,20 @@
+# D0 tanı deneyi. Ön-kayıt: docs/d0_diagnostic_protocol.md — buradaki değerler oradaki kuralların değerleridir.
+# GNN/scorer eğitilmez; yalnızca sabit ayarlı probe (HistGradientBoosting).
+datasets:
+  rel-f1:
+    tasks: [driver-top3, driver-dnf, driver-position]
+    n_samples: 20000
+  rel-stack:
+    tasks: [user-engagement, user-badge]
+    n_samples: 8000
+ks: [2, 3]
+m: 10                      # örnek başına seçilen aday
+cand_cap: 5000             # |C| bunu aşarsa düzgün alt-örnekleme
+ppr_alpha: 0.15
+proxy_days: {primary: 90, robustness: 365}
+rules: [random, ppr_high, walks_high, recent, deg_high, deg_low]
+split_quantile: 0.7        # fit: t < bu quantile; eval: sonrası (hepsi val_timestamp öncesi)
+probe: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, l2_regularization: 1.0, min_samples_leaf: 20}
+n_boot: 1000
+seeds: {samples: 0, candidates: 0, random_rule: 0, probe: 0, bootstrap: 0}
+output: {root: results/diagnostic/d0}

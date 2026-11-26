@@ -53,6 +53,19 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-11-26 · D0 tanısı ön-kaydı (ölçümden önce) + Cheng & Luo rel-f1 koşusu başladı
+
+**Yapılan**
+- D0 ön-kaydı: `docs/d0_diagnostic_protocol.md`, `configs/diagnostic/d0.yaml`. Soru: proxy target görev faydasını
+  yakalıyor mu, hangi ölçütler faydalı komşu seçiyor. §4: overfit önlemleri.
+- Cheng & Luo kodu `external/` altında (gitignore) ayrı bir venv ile kuruldu. Torch 2.7.1 CPU, sürümler
+  repo'dakilerle aynı.
+- Yayınlanan ağırlıklar, resmi test label'larıyla skorlandı (`scripts/cheng_luo/score_test.py`). HF snapshot'ın
+  test label'ları bizim RelBench'imizle birebir aynı.
+  - driver-top3 AUROC **0.9033**, driver-dnf **0.8041**.
+- Kendi eğitimimiz (varsayılan ayarlar, seed 42, CPU tek thread) koşuyor:
+  `scripts/cheng_luo/run_repro_f1.sh`.
+
 ### Hafta 3 — 2026-11-26 · Karar: Cheng & Luo baseline, katkı yönü D; Cheng & Luo kodu incelendi
 
 **Yapılan**
