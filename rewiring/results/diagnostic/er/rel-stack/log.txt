@@ -1,0 +1,50 @@
+[15:22:49 +    0.0s] === rel-stack başladı; config: {"tasks": ["user-engagement", "user-badge"], "max_anchors": 2000, "pairs_per_k": 3000, "m3_pairs": 500, "solver": "amg"}
+[15:24:59 +  130.0s] graf: 4247264 düğüm, 5812887 kenar; varlık tablosu users
+[15:25:00 +  130.4s] bileşen: 288590, LCC 3850310 (%90.65)
+[15:25:00 +  130.5s] anchor: 2000 (LCC dışında 1342)
+[15:25:00 +  130.5s] k=2: aday örnekleme
+[15:25:00 +  130.6s] k=2: toplam aday 21600, örneklenen 3000
+[15:42:10 +    0.0s rss  0.2G boş  6.9G] === rel-stack başladı; config: {"tasks": ["user-engagement", "user-badge"], "max_anchors": 2000, "pairs_per_k": 3000, "m3_pairs": 500, "solver": "amg"}
+[15:42:16 +    6.5s rss  3.7G boş  7.3G] db yüklendi (sayısal olmayan sütunlar atıldı)
+[15:42:17 +    7.1s rss  4.6G boş  6.3G] graf: 4247264 düğüm, 5812887 kenar; varlık tablosu users
+[15:42:17 +    7.5s rss  4.6G boş  6.3G] bileşen: 288590, LCC 3850310 (%90.65)
+[15:42:18 +    7.6s rss  4.6G boş  6.3G] anchor: 2000 (LCC dışında 1342)
+[15:42:18 +    7.6s rss  4.6G boş  6.3G] k=2: aday örnekleme
+[15:42:18 +    7.7s rss  4.6G boş  6.3G] k=2: toplam aday 21600, örneklenen 3000
+[17:20:43 + 5913.5s rss  0.8G boş  4.9G]   kesin ER 500/3000  (11.812 sn/çift, kalan ~492.2 dk)
+[18:06:18 + 8648.0s rss  0.8G boş  5.1G]   kesin ER 1000/3000  (8.640 sn/çift, kalan ~288.0 dk)
+[21:01:46 +19176.4s rss  0.8G boş  4.7G]   kesin ER 1500/3000  (12.779 sn/çift, kalan ~319.5 dk)
+[21:47:50 +21940.2s rss  0.7G boş  4.7G]   kesin ER 2000/3000  (10.966 sn/çift, kalan ~182.8 dk)
+[22:31:30 +24560.4s rss  0.7G boş  4.8G]   kesin ER 2500/3000  (9.821 sn/çift, kalan ~81.8 dk)
+[23:12:35 +27025.3s rss  0.7G boş  4.7G]   kesin ER 3000/3000  (9.006 sn/çift, kalan ~0.0 dk)
+[23:12:45 +27034.6s rss  1.0G boş  4.7G]   M3 100/500 (0.09 sn/çift)
+[23:12:53 +27043.4s rss  1.0G boş  4.7G]   M3 200/500 (0.09 sn/çift)
+[23:13:03 +27053.3s rss  1.0G boş  4.7G]   M3 300/500 (0.09 sn/çift)
+[23:13:13 +27063.2s rss  1.0G boş  4.7G]   M3 400/500 (0.09 sn/çift)
+[23:13:24 +27074.4s rss  1.0G boş  4.7G]   M3 500/500 (0.10 sn/çift)
+[23:13:24 +27074.4s rss  1.0G boş  4.7G] k=3: aday örnekleme
+[23:13:25 +27074.5s rss  0.9G boş  4.6G] k=3: toplam aday 67433, örneklenen 3000
+[00:00:22 +29891.9s rss  0.7G boş  4.8G]   kesin ER 500/3000  (5.635 sn/çift, kalan ~234.8 dk)
+[00:46:34 +32664.4s rss  0.7G boş  5.0G]   kesin ER 1000/3000  (5.590 sn/çift, kalan ~186.3 dk)
+[01:32:47 +35437.1s rss  0.7G boş  5.0G]   kesin ER 1500/3000  (5.575 sn/çift, kalan ~139.4 dk)
+[02:19:45 +38255.5s rss  0.7G boş  5.0G]   kesin ER 2000/3000  (5.590 sn/çift, kalan ~93.2 dk)
+[03:08:12 +41161.6s rss  0.7G boş  5.0G]   kesin ER 2500/3000  (5.635 sn/çift, kalan ~47.0 dk)
+[03:51:58 +43788.2s rss  0.7G boş  4.9G]   kesin ER 3000/3000  (5.571 sn/çift, kalan ~0.0 dk)
+[03:52:06 +43795.8s rss  1.0G boş  5.0G]   M3 100/500 (0.08 sn/çift)
+[03:52:12 +43802.4s rss  1.0G boş  5.0G]   M3 200/500 (0.07 sn/çift)
+[03:52:22 +43811.7s rss  1.0G boş  5.0G]   M3 300/500 (0.08 sn/çift)
+[03:52:30 +43820.3s rss  1.0G boş  5.0G]   M3 400/500 (0.08 sn/çift)
+[03:52:37 +43827.1s rss  1.0G boş  5.1G]   M3 500/500 (0.08 sn/çift)
+[03:52:37 +43827.1s rss  1.0G boş  5.0G] k=2 M1: ρ(R, 1/du+1/dv)=0.833  ρ(ΔRtot, ·)=0.253  ρ(R, ΔRtot)=0.610
+[03:52:38 +43828.0s rss  1.2G boş  6.4G] k=2 M2 user-engagement [R]: alaka Q1..Q5 = 0.089 0.007 0.182 0.205 0.168  Δ=+0.079 GA[-0.106, +0.152] → ayırt edilemez
+[03:52:39 +43828.8s rss  1.2G boş  6.4G] k=2 M2 user-engagement [dRtot_nc]: alaka Q1..Q5 = 0.122 0.105 0.292 0.103 0.266  Δ=+0.144 GA[-0.117, +0.305] → ayırt edilemez
+[03:52:40 +43829.6s rss  1.3G boş  6.3G] k=2 M2 user-badge [R]: alaka Q1..Q5 = 0.083 0.098 0.161 0.302 0.212  Δ=+0.130 GA[-0.121, +0.221] → ayırt edilemez
+[03:52:40 +43830.4s rss  1.3G boş  6.3G] k=2 M2 user-badge [dRtot_nc]: alaka Q1..Q5 = 0.154 0.129 0.330 0.130 0.276  Δ=+0.121 GA[-0.140, +0.283] → ayırt edilemez
+[03:52:40 +43830.4s rss  1.3G boş  6.3G] k=2 M3: {"1": {"share_within_cap": 1.0, "ball_size_median": 51.0, "ball_size_p90": 2639.0, "rel_gap_median": 0.22413038667864624, "bounds_hold": true}, "2": {"share_within_cap": 0.96, "ball_size_median": 191.0, "ball_size_p90": 4783.7, "rel_gap_median": 0.09754916651781545, "bounds_hold": true}, "3": {"share_within_cap": 0.888, "ball_size_median": 584.0, "ball_size_p90": 18390.4, "rel_gap_median": 0.03709146898823082, "bounds_hold": true}}  S3 tek başına yeterli: False
+[03:52:40 +43830.4s rss  1.3G boş  6.3G] k=3 M1: ρ(R, 1/du+1/dv)=0.746  ρ(ΔRtot, ·)=0.289  ρ(R, ΔRtot)=0.738
+[03:52:41 +43831.3s rss  1.3G boş  6.3G] k=3 M2 user-engagement [R]: alaka Q1..Q5 = 0.266 0.116 0.310 0.086 0.161  Δ=-0.105 GA[-0.227, +0.066] → ayırt edilemez
+[03:52:42 +43832.3s rss  1.3G boş  6.3G] k=3 M2 user-engagement [dRtot_nc]: alaka Q1..Q5 = 0.254 0.292 0.146 0.045 0.209  Δ=-0.045 GA[-0.213, +0.047] → ayırt edilemez
+[03:52:43 +43833.2s rss  1.4G boş  6.3G] k=3 M2 user-badge [R]: alaka Q1..Q5 = 0.322 0.167 0.311 0.028 0.147  Δ=-0.175 GA[-0.283, +0.021] → ayırt edilemez
+[03:52:44 +43834.2s rss  1.4G boş  6.3G] k=3 M2 user-badge [dRtot_nc]: alaka Q1..Q5 = 0.311 0.246 0.120 0.068 0.228  Δ=-0.083 GA[-0.210, +0.012] → ayırt edilemez
+[03:52:44 +43834.2s rss  1.4G boş  6.3G] k=3 M3: {"1": {"share_within_cap": 0.996, "ball_size_median": 78.5, "ball_size_p90": 2642.0, "rel_gap_median": 1.132834347949399, "bounds_hold": true}, "2": {"share_within_cap": 0.932, "ball_size_median": 520.0, "ball_size_p90": 4868.5, "rel_gap_median": 0.6538144156129418, "bounds_hold": true}, "3": {"share_within_cap": 0.886, "ball_size_median": 2052.0, "ball_size_p90": 18515.4, "rel_gap_median": 0.13900377487235654, "bounds_hold": true}}  S3 tek başına yeterli: False
+[03:52:44 +43834.2s rss  1.4G boş  6.3G] === rel-stack bitti; rapor: /Users/tefe/relational_deep_learning_and_graph_structural_learning/rewiring/results/diagnostic/er/rel-stack/report.md

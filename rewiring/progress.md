@@ -53,6 +53,31 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-11-26 · ER tanı deneyi: rel-stack sonucu + birleşik karar (§4)
+
+**Yapılan**
+- rel-stack koşuldu (Mac, 2026-11-25 15:42 → 11-26 03:52; kapak kapalıyken uyku nedeniyle ~4,5 sa durakladı,
+  veri kaybı yok; büyük bileşende AMG-CG ~5,6 sn/çift). Rapor: `results/diagnostic/er/rel-stack/report.md`,
+  birleşik tablo: `results/diagnostic/er/report.md`.
+  - **M1:** ρ(R, 1/d_u+1/d_v) = 0,833 (k=2), 0,746 (k=3) → "R ≈ derece" **değil** (eşik 0,90). ΔR_tot için
+    0,25 / 0,29 (dereceden büyük ölçüde bağımsız).
+  - **M2:** 8 karşılaştırmanın 8'i "ayırt edilemez". Nokta tahminleri: k=2'de 4/4 pozitif (+0,08…+0,14),
+    k=3'te 4/4 negatif (−0,05…−0,18); hiçbir GA sıfırı dışlamıyor. rel-f1'deki işaret örüntüsüyle aynı yön.
+  - **M3:** d=2'de çiftlerin %96 (k=2) / %93 (k=3)'ü sınır içinde, ama göreli aralık ≤ 0,10 koşuluyla birlikte
+    uygun oran 0,48 / 0,20 → S3 tek başına yeterli değil. Hibritte yedek yönteme düşecek çift oranı tahmini
+    ~%52 (k=2) / ~%80 (k=3). Rayleigh sınırları her çiftte tuttu.
+
+**Birleşik kural (§4) uygulaması**
+- Kural 1 ("daha alakasız" tutarlı): sağlanmadı — yalnızca rel-f1 k=3 driver-dnf.
+- Kural 2 ("ayırt edilemez" + M1 "≈ derece"): rel-f1 için sağlanıyor; rel-stack'te M1 "≈ derece" değil.
+- Kural 3 ("daha alakalı" tutarlı): sağlanmadı — iki veri setinde hiçbir karşılaştırmada "daha alakalı" çıkmadı.
+- → **Kural 4 (karışık): otomatik karar yok, sonuç kullanıcıyla yorumlanır.**
+
+**Açık uçlar**
+- K0 (ölçüt) ve K1 (çözücü) kararı kullanıcıyla. Hiçbir sonuç "yüksek ER'yi bağla"yı desteklemiyor; M3 yerel
+  çözümün tek başına yetmediğini gösteriyor.
+- K3: hocaya "localized subgraph" ve "FAISS ANN" kapsamı sorulacak.
+
 ### Hafta 3 — 2026-11-25 · ER tanı deneyi (M1–M3): protokol + rel-f1 sonucu
 
 **Yapılan**
@@ -69,8 +94,7 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
     çiftte aşıyor → S3 rel-f1'de tek başına yeterli değil. Rayleigh sınırları her çiftte tuttu.
 
 **Açık uçlar**
-- Birleşik karar (protokol §4) rel-stack ölçülmeden verilmez. rel-stack: Mac'te boş disk ~3 GB (indirme riskli);
-  büyük bileşende CG süresi ölçülmedi. Nerede/nasıl koşulacağı kararı kullanıcıda.
+- ~~Birleşik karar rel-stack ölçülmeden verilmez~~ → rel-stack 2026-11-26'da ölçüldü (üstteki kayıt).
 
 ### Hafta 3–4 hazırlık — 2026-11-25 · ER çözücü literatür taraması + kapsam kararı
 
