@@ -13,6 +13,7 @@ cand_cap: 5000             # |C| bunu aşarsa düzgün alt-örnekleme
 ppr_alpha: 0.15
 proxy_days: {primary: 90, robustness: 365}
 rules: [random, ppr_high, walks_high, recent, deg_high, deg_low]
+n_random: 5               # random kontrolü: 5 bağımsız çekiliş, referans = metriklerinin ortalaması (§6 ek)
 split_quantile: 0.7        # fit: t < bu quantile; eval: sonrası (hepsi val_timestamp öncesi)
 probe: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, l2_regularization: 1.0, min_samples_leaf: 20}
 n_boot: 1000

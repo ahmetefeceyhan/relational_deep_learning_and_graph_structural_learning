@@ -136,3 +136,18 @@ D'nin kendisi için (bu tanının kapsamı dışında, tasarım şartı olarak n
 - Örnekler görevlerin train tablolarından geliyor. Hangi (u, t)'lerin seçildiği görevden etkileniyor. Scorer
   eğitiminde örnekler görevden bağımsız seçilecek.
 - rel-stack alt-örneklendi (`n_samples`).
+
+## 6. Ek — 2026-11-26 (duman testinden SONRA, gerçek koşudan ÖNCE): random kontrolü
+
+Duman testi (`results/_smoke/d0/`, rel-f1, görev başına 600 örnek, n_boot 50) yalnızca hattın çalıştığını
+doğrulamak için koşuldu; sayıları yorumlanmadı ve karar girdisi değildir.
+
+Görülen sorun: `random` kontrolü **tek** bir rastgele çekiliş. Referansın kendisi çekiliş gürültüsü taşıyor ve
+bootstrap CI bu gürültüyü kapsamıyor. Bu nedenle:
+- `random` referansı `n_random = 5` bağımsız çekilişe çıkarıldı. Her çekiliş için ayrı probe fit edilir.
+- Referans metriği, 5 çekilişin metriklerinin ortalamasıdır. Bootstrap'ta da her örneklemede aynı ortalama
+  alınır.
+- "Komşu kazancı" da aynı ortalamayla hesaplanır: ortalama(random) − base.
+
+Bu değişiklik yalnızca kontrolün gürültüsünü azaltır. Karar kuralları (§3), örnek boyutları, ölçütler ve seed'ler
+değişmedi.
