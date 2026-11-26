@@ -1,0 +1,27 @@
+# S1 — edge scorer Aşama A. Ön-kayıt: docs/s1_scorer_protocol.md — buradaki değerler oradaki kuralların değerleridir.
+dataset: rel-f1
+tasks: [driver-top3, driver-dnf, driver-position]
+slice_frac: 0.3            # scorer dilimi: train'in zamanca en erken %30'u (gap = görev ufku, task'tan okunur)
+eval_quantile: 0.7         # kalan içinde probe fit/eval ayrımı (E = max(bu quantile, scorer label sonu))
+cand_cap: 1000
+m: 10
+ppr_alpha: 0.15
+ppr_steps: 3
+recent_days: 365
+rules: [walks_high, ppr_high]
+n_random: 5
+scorer:
+  hidden: 32
+  head_hidden: 32
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 200
+  patience: 20
+  batch_size: 128
+  holdout_frac: 0.2
+  fractions: [0.25, 0.5]   # öğrenme eğrisi (own_25, own_50); own = 1.0
+probe: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, l2_regularization: 1.0, min_samples_leaf: 20}
+n_boot: 1000
+text_model: sentence-transformers/average_word_embeddings_glove.6B.300d
+seeds: {candidates: 0, random_rule: 0, scorer: 0, fractions: 0, probe: 0, bootstrap: 0}
+output: {root: results/diagnostic/s1}
