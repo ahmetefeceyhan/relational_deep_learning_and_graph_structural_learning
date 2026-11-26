@@ -53,6 +53,29 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-11-26 · S1 edge scorer Aşama A (rel-f1) — ön-kayıt kural 2: scorer başarısız
+
+**Yapılan**
+- Kullanıcı kararlarıyla yeni kurulum (ön-kayıt `docs/s1_scorer_protocol.md`, ölçümden önce commit `63b49ea`):
+  - Scorer train'in zamanca en erken %30'uyla eğitilir; görev ufku kadar boşluk; kalan kısım scorer'ı görmez.
+  - Kenarlar yalnızca gerçek düğümler arasında (drivers, constructors, races, circuits); hub/bridge tabloları aday değil.
+  - Scorer girdisi yapı + davranış + içerik (text embedding dahil), 18 öznitelik; görev başına ve ortak; görevler arası transfer.
+- Kod/testler `1a2fa20` (5 test). Sonuç: `results/diagnostic/s1/{report.md,summary.json,log.txt}` (~9 dk koşu).
+
+**Sonuç**
+- Birleşik (ön-kayıt §7): `own` → kural 2, `joint` → kural 2 (scorer başarısız, bu kurulumla).
+- Scorer hiçbir görevde rastgele seçimden güvenilir biçimde iyi değil; tek istisna joint/top3 +0.051 [+0.003, +0.117].
+  dnf'de own scorer rastgeleden kötü (−0.053).
+- Basit kurallar da artık işe yaramıyor: walks_high top3 +0.020, dnf −0.010, position +0.022 (hepsi CI 0'ı kapsıyor).
+- Komşu bilgisinin kendisi az şey katıyor: random − base top3 −0.012, dnf +0.027, position +0.028.
+- D0'dan farkın ana nedeni: base artık sürücünün kendi geçmiş özetini (sonuç/sıralama ortalamaları) içeriyor
+  (dnf base 0.750; D0'da 0.604). D0'daki büyük kazançların bir kısmı base'te eksik olan bilginin komşulardan gelmesiydi.
+- Scorer'lar çok erken durdu (position en iyi epoch 2–5); öğrenme eğrisi düz → dilimde öğrenilecek seçim sinyali zayıf.
+- top3 probe'u fit'te ~0.999: küçük veride ezber (bilinen sınır).
+
+**Açık uçlar (kullanıcı kararı)**
+- Aşama B (GNN) ön-kayıt kuralıyla tetiklenmedi.
+
 ### Hafta 3 — 2026-11-26 · D0 tanısı sonucu (rel-f1 + rel-stack) + Cheng & Luo driver-top3
 
 **Yapılan**
