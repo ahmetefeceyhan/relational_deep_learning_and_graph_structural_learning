@@ -75,7 +75,11 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 - Cheng & Luo, kendi eğitimimiz (varsayılan ayar, seed 42, tek koşu):
   - driver-top3 test AUROC **0.822**. Val en iyisi 0.792, 50 epoch 52 dk.
   - Bizim RelBench V0: 0.823 ± 0.005. Yayınlanan ağırlıklar: 0.903.
-  - driver-dnf eğitimi sürüyor.
+  - driver-dnf test AUROC **0.727**. Val en iyisi 0.713, 50 epoch ~2,9 sa. RelBench V0: 0.7245 ± 0.025.
+    Yayınlanan ağırlıklar: 0.804.
+  - Sonuç: varsayılan ayarla tek seed'de Cheng & Luo, V0'ın üstüne çıkmadı; yayınlananla fark büyük
+    (muhtemelen ayar araması). Kesin kıyas için eşit bütçeli 5 seed gerekir.
+  - Test etiketleri HF snapshot'ıyla birebir aynı (iki görevde de doğrulandı).
 
 **Sıradaki (kullanıcı kararı)**
 - Proxy zayıf halka. Seçenek: şemadan kuralla türetilen, sayım yerine **gelecek satırların sayısal
