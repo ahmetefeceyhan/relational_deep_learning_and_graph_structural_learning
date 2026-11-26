@@ -28,7 +28,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 
 ### Ay 2 — Dual Structural Optimizer & SOTA Backbones
 - **Hafta 5–6: Differentiable Information Filtering**
-  - [ ] Kolon (g_Ti) ve tablo (s_Ti) için Hard-Concrete L0 kapıları
+  - [ ] Kolon (g_Ti) ve tablo (s_Ti) için Hard-Concrete L0 kapıları — *2026-11-26: Cheng & Luo baseline'ı olarak (katkı değil)*
   - [ ] VIB sıkıştırma katmanı
   - [ ] rel-f1 ve rel-trial toy görevlerinde filtreleme davranışı doğrulaması
 - **Hafta 7–8: Schema Rewiring & Atomic Route Integration**
@@ -52,6 +52,34 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 3 — 2026-11-26 · Karar: Cheng & Luo baseline, katkı yönü D; Cheng & Luo kodu incelendi
+
+**Yapılan**
+- Kullanıcı kararı:
+  - Cheng & Luo (ICML 2026) **baseline**.
+  - Katkı yönü **D**: görevden bağımsız, self-supervised edge scorer.
+  - Data leakage olmaması şart.
+- Cheng & Luo kodu incelendi (`docs/rewiring_criterion_literature.md` §9.1):
+  - Yalnızca binary classification (13 görev).
+  - Template kenarları causal sampled subgraph içinde kuruluyor.
+  - Gate template başına (kenar başına değil).
+  - Leakage hijyeni örnek alınacak düzeyde.
+- D için leakage kuralları yazıldı (§9.2): zaman < t, proxy penceresi ≤ val_timestamp, task label'ı yok,
+  held-out setler, otomatik perturbation testleri.
+
+**Sıradaki**
+- Cheng & Luo'yu bizim kurulumda rel-f1 driver-top3/driver-dnf'de koşturma: veri snapshot eşleşmesi + eşit bütçe
+  protokolü.
+- D tanı testinin ön-kaydı:
+  - ölçütler: PPR, common neighbors, feature similarity, zaman farkı, path type, ER;
+  - proxy target tanımı;
+  - held-out setlerin sabitlenmesi.
+
+**Açık uçlar**
+- Regression ve recommendation görevleri için Cheng & Luo kodu yok. Uyarlama "bizim uyarlamamız" olarak
+  raporlanacak.
+- Plan şemasında Faz 2'nin L0/VIB/şablon maddeleri: katkı değil, baseline (Cheng & Luo).
 
 ### Hafta 3 — 2026-11-26 · Kenar ekleme ölçütü literatür taraması (ER sonrası)
 

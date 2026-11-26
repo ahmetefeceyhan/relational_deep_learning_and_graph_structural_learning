@@ -284,3 +284,63 @@ Hoca yön gösteriyor, karar bizde. Yine de iki şeyi konuşmak işe yarar:
 - Zhao, W., Wu, Q., Yang, C., & Yan, J. (2023). GraphGLOW: Universal and generalizable structure learning for graph neural networks. *KDD 2023*. https://arxiv.org/abs/2306.11264
 - Join keşfi: Hippasus (arXiv:2602.02025), FeatNavigator (arXiv:2406.09534), Retrieve-Merge-Predict (arXiv:2402.06282).
 - GRAPHITE / Graph homophily booster (ICLR 2026). https://arxiv.org/abs/2509.12530
+
+---
+
+## 9. Karar (2026-11-26) ve sonrası
+
+**Karar (kullanıcı):**
+- Cheng & Luo **baseline** olarak kullanılacak.
+- Katkı yönü **D**: görevden bağımsız, self-supervised eğitilen edge scorer.
+- Şart: data leakage olmayacak.
+
+### 9.1 Cheng & Luo kodu incelemesi (`github.com/cy623/Structural_Optimizer_RDL`, commit 030b07c)
+
+- **Kapsam:** yalnızca binary classification.
+  - `tasks.json`'da 13 görev var. `Model.__init__`: "implements the validated binary-classification model".
+  - Regression ve recommendation görevleri (makaledeki 26 görevin kalanı) kodda yok. Bu görevlerde baseline'ı
+    bizim genişletmemiz gerekir; bu da "onların yöntemi" değil, "bizim uyarlamamız" olarak raporlanır.
+- **Template kenarları sampled subgraph içinde kuruluyor.** `build_templates`, her seed'in disjoint causal
+  subgraph'ında çalışıyor, global grafta değil.
+  - kNN: aynı subgraph'taki aynı tipten düğümler arasında.
+  - two_hop: subgraph'taki iki relation'ın birleşimi.
+  - Sonuç: global solver yok, LCC sorunu yok, zaman sızıntısı sampler'da çözülmüş.
+- **Gate'ler kaba taneli.** Template başına tek bir Hard-Concrete gate var; kenar başına seçim yok. Bir template
+  açıksa o template'in bütün kenarları girer (`knn_k=10`, `sim_threshold=0.5`, `recent_k=5` sabit). D'nin kenar
+  başına skoru bu noktada fark yaratabilir.
+- **Leakage hijyeni iyi, örnek alınacak:**
+  - `NeighborLoader(input_time = t − 1)`.
+  - `CausalTransform`: seed zamanından sonraki düğümleri ve kenarları siler, ihlalde hata fırlatır.
+  - Kolon istatistikleri ilk train seed zamanından **önceki** satırlardan hesaplanıyor.
+  - Test label'ı hiç yüklenmiyor.
+- **Hiperparametreler bizim protokolden farklı:** lr 1e-3, 50 epoch, `num_neighbors` 64, channels 128,
+  val AUROC ile seçim. Bizim eşit bütçe protokolümüzde koşturulmalı.
+- **Veri:** `stanford-star/relbench-v1` (HF, sabit revision). Bizim RelBench kurulumumuzla aynı snapshot olup
+  olmadığı doğrulanacak.
+
+### 9.2 D için leakage kuralları (tasarım şartı; ön-kayda girecek)
+
+1. **Zaman:** Seed zamanı t olan bir anchor için scorer'ın gördüğü her şey (aday kenarlar, feature'lar,
+   PPR/common neighbors gibi yapısal skorlar) yalnızca zamanı **< t** olan satırlardan gelir. Aday kenarlar
+   Cheng & Luo gibi causal sampled subgraph içinde kurulur. Bu yüzden global graf (`get_db()`, val/test dahil)
+   kullanılmaz.
+   - Not: ER tanısı global grafı kullandı (protokol §5'te kabul edildi). Bu, yöntem için geçerli değil.
+2. **Proxy target:**
+   - Bir train seed zamanı t için `[t, t+Δ)` penceresindeki aktiviteden hesaplanır.
+   - Scorer eğitiminde `t + Δ ≤ val_timestamp` olmak zorunda. RelBench'in train label'larını kurma biçimiyle
+     aynı.
+   - val/test dönemindeki hiçbir satır proxy'ye girmez.
+3. **Görev label'ı scorer eğitiminde hiç okunmaz.** Task tablosu scorer kodunun import ettiği hiçbir yerde
+   yüklenmez.
+4. **Proxy–görev örtüşmesi:** Proxy, bazı görevlere çok benzeyebilir (ör. "gelecek aktivite" ile
+   user-engagement). Bu zamansal bir sızıntı değil, ama "görevden bağımsız" iddiasını zayıflatır. Önlemler:
+   - Proxy tanımı görevlere bakılmadan, ön-kayıtta sabitlenir.
+   - Proxy ile her görev label'ı arasındaki train-dönemi korelasyonu raporlanır.
+   - En az bir alternatif proxy ile ablation yapılır.
+5. **Seçim yanlılığı:** Ölçüt, proxy ve hiperparametreler rel-f1 ve rel-stack üzerinde seçilir. Nihai
+   değerlendirme bu seçimde **hiç kullanılmayan** setlerde (rel-avito, rel-amazon, rel-hm) yapılır. Test seti
+   her görevde bir kez açılır.
+6. **Otomatik testler:**
+   - Seed zamanı t'den sonraki bir satırı değiştirmek scorer çıktısını değiştirmemeli (perturbation testi).
+   - Proxy builder, kullandığı en geç satırın zamanının `val_timestamp`'ten küçük olduğunu assert eder.
+   - Legacy'deki `test_no_leakage` örnek alınır.
