@@ -1,0 +1,53 @@
+[14:27:43 +    0.0s rss  0.2G boş  4.0G] === rel-f1 başladı; config: {"tasks": ["driver-top3", "driver-dnf", "driver-position"], "n_samples": 20000}
+[14:27:44 +    1.3s rss  0.3G boş  3.8G] graf: 74063 düğüm, 169421 kenar; val_timestamp 2005-01-01 00:00:00; blok genişliği 33
+[14:27:44 +    1.5s rss  0.3G boş  3.8G] proxy kaynakları (drivers): 3 (tablo, FK) çifti
+[14:27:44 +    1.5s rss  0.3G boş  3.8G]   _ForecastEntityTask: train 1353, uygun 1353, örnek 1353
+[14:27:49 +    6.6s rss  0.2G boş  4.5G]     1000/1353 (5 ms/örnek, kalan ~0.0 dk)
+[14:27:51 +    8.1s rss  0.2G boş  4.4G]   örnekler yazıldı: samples_driver-top3.npz (1353 örnek; u görünmediği için atlanan 0)
+[14:28:39 +   56.6s rss  0.1G boş  4.1G]   driver-top3 k=2 task: base 0.506 random 0.567 | ppr_high +0.099[-0.056,+0.226] walks_high +0.125[-0.022,+0.243] recent +0.018[-0.100,+0.143] deg_high +0.114[-0.087,+0.261] deg_low +0.023[-0.124,+0.152]
+[14:29:01 +   77.7s rss  0.1G boş  4.2G]   driver-top3 k=2 proxy90: base 0.118 random 0.073 | ppr_high +0.039[-0.008,+0.106] walks_high +0.020[-0.039,+0.097] recent +0.296[+0.231,+0.364] deg_high +0.036[-0.008,+0.077] deg_low +0.024[-0.013,+0.057]
+[14:29:21 +   97.9s rss  0.1G boş  4.2G]   driver-top3 k=2 proxy365: base -0.083 random -0.168 | ppr_high -0.008[-0.146,+0.120] walks_high +0.005[-0.168,+0.155] recent +0.162[-0.029,+0.341] deg_high +0.032[-0.092,+0.161] deg_low -0.060[-0.155,+0.032]
+[14:29:21 +   97.9s rss  0.1G boş  4.2G]   driver-top3 k=2: proxy uyumu → belirsiz (kural sırası ρ=-0.70)
+[14:30:09 +  146.5s rss  0.1G boş  4.4G]   driver-top3 k=3 task: base 0.506 random 0.559 | ppr_high +0.088[-0.053,+0.215] walks_high +0.162[+0.064,+0.254] recent +0.037[-0.045,+0.128] deg_high -0.037[-0.113,+0.083] deg_low +0.053[-0.046,+0.165]
+[14:30:32 +  168.6s rss  0.1G boş  4.2G]   driver-top3 k=3 proxy90: base 0.118 random 0.088 | ppr_high +0.054[-0.002,+0.114] walks_high +0.077[+0.019,+0.146] recent +0.114[+0.043,+0.185] deg_high +0.064[-0.025,+0.174] deg_low +0.004[-0.060,+0.063]
+[14:30:53 +  190.5s rss  0.1G boş  4.1G]   driver-top3 k=3 proxy365: base -0.083 random -0.031 | ppr_high +0.213[+0.047,+0.344] walks_high +0.068[-0.071,+0.202] recent -0.008[-0.119,+0.111] deg_high -0.145[-0.245,-0.038] deg_low -0.151[-0.274,-0.031]
+[14:30:53 +  190.5s rss  0.1G boş  4.1G]   driver-top3 k=3: proxy uyumu → uyumlu (kural sırası ρ=-0.10)
+[14:30:53 +  190.5s rss  0.1G boş  4.1G]   _ForecastEntityTask: train 11411, uygun 11411, örnek 11411
+[14:30:56 +  192.7s rss  0.1G boş  3.9G]     1000/11411 (2 ms/örnek, kalan ~0.4 dk)
+[14:30:58 +  195.4s rss  0.2G boş  4.1G]     2000/11411 (2 ms/örnek, kalan ~0.4 dk)
+[14:31:01 +  198.5s rss  0.2G boş  4.2G]     3000/11411 (3 ms/örnek, kalan ~0.4 dk)
+[14:31:05 +  201.7s rss  0.2G boş  4.3G]     4000/11411 (3 ms/örnek, kalan ~0.3 dk)
+[14:31:08 +  205.0s rss  0.2G boş  4.2G]     5000/11411 (3 ms/örnek, kalan ~0.3 dk)
+[14:31:12 +  209.0s rss  0.2G boş  3.9G]     6000/11411 (3 ms/örnek, kalan ~0.3 dk)
+[14:31:16 +  212.9s rss  0.1G boş  3.8G]     7000/11411 (3 ms/örnek, kalan ~0.2 dk)
+[14:31:20 +  216.9s rss  0.2G boş  4.3G]     8000/11411 (3 ms/örnek, kalan ~0.2 dk)
+[14:31:24 +  221.2s rss  0.2G boş  4.3G]     9000/11411 (3 ms/örnek, kalan ~0.1 dk)
+[14:31:28 +  225.4s rss  0.2G boş  4.2G]     10000/11411 (3 ms/örnek, kalan ~0.1 dk)
+[14:31:32 +  229.6s rss  0.2G boş  4.2G]     11000/11411 (4 ms/örnek, kalan ~0.0 dk)
+[14:31:34 +  231.5s rss  0.3G boş  4.3G]   örnekler yazıldı: samples_driver-dnf.npz (11411 örnek; u görünmediği için atlanan 0)
+[14:32:39 +  296.1s rss  0.1G boş  4.2G]   driver-dnf k=2 task: base 0.604 random 0.700 | ppr_high +0.017[-0.013,+0.046] walks_high +0.023[-0.006,+0.051] recent -0.004[-0.021,+0.010] deg_high +0.025[-0.019,+0.060] deg_low -0.134[-0.201,-0.048]
+[14:33:16 +  333.4s rss  0.1G boş  3.9G]   driver-dnf k=2 proxy90: base 0.043 random 0.182 | ppr_high -0.001[-0.014,+0.011] walks_high -0.013[-0.026,+0.000] recent +0.136[+0.109,+0.165] deg_high +0.005[-0.020,+0.032] deg_low -0.067[-0.083,-0.049]
+[14:33:59 +  376.0s rss  0.1G boş  3.9G]   driver-dnf k=2 proxy365: base 0.119 random 0.053 | ppr_high +0.141[+0.084,+0.188] walks_high +0.105[+0.037,+0.164] recent +0.020[-0.002,+0.044] deg_high +0.078[+0.036,+0.117] deg_low -0.093[-0.152,-0.028]
+[14:33:59 +  376.0s rss  0.1G boş  3.9G]   driver-dnf k=2: proxy uyumu → uyumlu (kural sırası ρ=0.30)
+[14:35:09 +  446.5s rss  0.1G boş  3.7G]   driver-dnf k=3 task: base 0.604 random 0.603 | ppr_high +0.115[+0.077,+0.148] walks_high +0.148[+0.109,+0.185] recent -0.021[-0.048,+0.010] deg_high +0.021[-0.012,+0.047] deg_low +0.020[-0.022,+0.051]
+[14:35:51 +  488.2s rss  0.1G boş  4.2G]   driver-dnf k=3 proxy90: base 0.043 random 0.117 | ppr_high -0.064[-0.099,-0.028] walks_high -0.147[-0.188,-0.108] recent -0.040[-0.067,-0.015] deg_high -0.040[-0.075,-0.004] deg_low +0.044[+0.011,+0.075]
+[14:36:33 +  530.3s rss  0.1G boş  3.8G]   driver-dnf k=3 proxy365: base 0.119 random 0.108 | ppr_high -0.099[-0.163,-0.032] walks_high -0.192[-0.275,-0.093] recent -0.125[-0.171,-0.071] deg_high -0.112[-0.180,-0.039] deg_low +0.004[-0.050,+0.065]
+[14:36:33 +  530.3s rss  0.1G boş  3.8G]   driver-dnf k=3: proxy uyumu → çelişkili (kural sırası ρ=-0.70)
+[14:36:33 +  530.3s rss  0.1G boş  3.7G]   _ForecastEntityTask: train 7453, uygun 7453, örnek 7453
+[14:36:36 +  532.7s rss  0.1G boş  3.9G]     1000/7453 (2 ms/örnek, kalan ~0.3 dk)
+[14:36:39 +  535.6s rss  0.1G boş  4.2G]     2000/7453 (3 ms/örnek, kalan ~0.2 dk)
+[14:36:42 +  539.0s rss  0.1G boş  3.8G]     3000/7453 (3 ms/örnek, kalan ~0.2 dk)
+[14:36:46 +  542.7s rss  0.1G boş  4.3G]     4000/7453 (3 ms/örnek, kalan ~0.2 dk)
+[14:36:49 +  546.6s rss  0.1G boş  4.0G]     5000/7453 (3 ms/örnek, kalan ~0.1 dk)
+[14:36:54 +  550.6s rss  0.1G boş  4.2G]     6000/7453 (3 ms/örnek, kalan ~0.1 dk)
+[14:36:58 +  554.9s rss  0.1G boş  3.9G]     7000/7453 (4 ms/örnek, kalan ~0.0 dk)
+[14:37:00 +  556.8s rss  0.2G boş  4.0G]   örnekler yazıldı: samples_driver-position.npz (7453 örnek; u görünmediği için atlanan 0)
+[14:37:33 +  589.6s rss  0.1G boş  3.9G]   driver-position k=2 task: base 0.162 random 0.267 | ppr_high +0.042[-0.015,+0.101] walks_high +0.013[-0.049,+0.073] recent +0.021[+0.000,+0.041] deg_high +0.030[-0.014,+0.070] deg_low -0.054[-0.100,-0.007]
+[14:38:05 +  621.7s rss  0.1G boş  3.9G]   driver-position k=2 proxy90: base 0.088 random 0.140 | ppr_high +0.023[+0.011,+0.034] walks_high +0.030[+0.016,+0.043] recent +0.212[+0.186,+0.247] deg_high +0.028[+0.014,+0.045] deg_low -0.058[-0.082,-0.032]
+[14:38:38 +  654.9s rss  0.1G boş  4.0G]   driver-position k=2 proxy365: base 0.113 random 0.133 | ppr_high +0.089[+0.049,+0.125] walks_high +0.080[+0.035,+0.127] recent -0.032[-0.055,-0.006] deg_high +0.026[-0.011,+0.063] deg_low -0.153[-0.211,-0.087]
+[14:38:38 +  654.9s rss  0.1G boş  4.0G]   driver-position k=2: proxy uyumu → uyumlu (kural sırası ρ=0.10)
+[14:39:12 +  689.5s rss  0.1G boş  4.4G]   driver-position k=3 task: base 0.162 random 0.223 | ppr_high +0.181[+0.122,+0.235] walks_high +0.206[+0.142,+0.265] recent +0.034[-0.010,+0.076] deg_high -0.020[-0.061,+0.022] deg_low +0.022[-0.016,+0.064]
+[14:39:46 +  723.2s rss  0.1G boş  4.1G]   driver-position k=3 proxy90: base 0.088 random 0.121 | ppr_high -0.033[-0.064,-0.004] walks_high -0.130[-0.167,-0.093] recent -0.015[-0.058,+0.029] deg_high -0.028[-0.062,+0.007] deg_low +0.006[-0.026,+0.036]
+[14:40:20 +  757.6s rss  0.1G boş  3.8G]   driver-position k=3 proxy365: base 0.113 random 0.105 | ppr_high -0.077[-0.143,-0.013] walks_high -0.128[-0.213,-0.045] recent -0.095[-0.150,-0.033] deg_high -0.048[-0.104,+0.008] deg_low +0.008[-0.048,+0.075]
+[14:40:20 +  757.6s rss  0.1G boş  3.8G]   driver-position k=3: proxy uyumu → çelişkili (kural sırası ρ=-0.70)
+[14:40:20 +  757.6s rss  0.1G boş  3.8G] === rel-f1 bitti

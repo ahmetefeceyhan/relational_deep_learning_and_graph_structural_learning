@@ -53,6 +53,37 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-11-26 · D0 tanısı sonucu (rel-f1 + rel-stack) + Cheng & Luo driver-top3
+
+**Yapılan**
+- D0 koşuldu (Mac): rel-f1 ~13 dk (tüm train örnekleri), rel-stack ~10 dk (görev başına 8000 örnek, ~31 ms/örnek).
+  - Raporlar: `results/diagnostic/d0/{rel-f1,rel-stack}/report.md`, birleşik: `results/diagnostic/d0/report.md`.
+- **Birleşik sonuç: kural 3 (karışık, kullanıcıyla yorumlanır).**
+  - rel-f1: 3 uyumlu, 2 çelişkili (dnf k=3, position k=3), 1 belirsiz.
+  - rel-stack: 4/4 belirsiz.
+- Bulgular:
+  - **rel-f1 k=3'te çok-yollu adaylar görev için güçlü biçimde faydalı:** walks_high görev kazancı top3 +0.16,
+    dnf +0.15 AUROC, position +0.21 ρ (CI'lar 0'ın üstünde); ppr_high benzer. Proxy90 aynı kurallarda
+    **negatif**: "gelecek aktivite sayısı" katılımı ölçüyor, görevler ise sonucu (dnf, sıralama).
+  - rel-f1 k=2: rastgele komşular bile base'e göre kazanç getiriyor (dnf +0.10, position +0.11). Seçim
+    kuralları ek fark yaratmıyor.
+  - rel-stack: komşu bilgisi base'in (geçmiş aktivite) üstüne hiçbir şey katmıyor. Medyan aday sayısı
+    user-badge'de 0, user-engagement'ta 7/19. Proxy ile görev neredeyse aynı şey (ρ 0.67 / 0.91), yani orada
+    "uyum" bilgi vermiyor.
+  - Overfit göstergesi: probe fit metriği eval'den belirgin yüksek (ör. dnf k=3 random fit 0.92 / eval 0.60).
+    Kazançlar ise random kontrolüne karşı ve zamansal holdout'ta ölçüldü.
+- Cheng & Luo, kendi eğitimimiz (varsayılan ayar, seed 42, tek koşu):
+  - driver-top3 test AUROC **0.822**. Val en iyisi 0.792, 50 epoch 52 dk.
+  - Bizim RelBench V0: 0.823 ± 0.005. Yayınlanan ağırlıklar: 0.903.
+  - driver-dnf eğitimi sürüyor.
+
+**Sıradaki (kullanıcı kararı)**
+- Proxy zayıf halka. Seçenek: şemadan kuralla türetilen, sayım yerine **gelecek satırların sayısal
+  değerlerini** hedefleyen bir proxy (ör. u'nun gelecekteki çocuk satırlarının sütun ortalamaları).
+  Yeni ön-kayıtlı tanı (D0b) gerekir.
+- "k=3 walks_high" tek başına görevden bağımsız bir kural adayı (seçenek A'nın ER yerine walk-count'lu hâli).
+  rel-f1'de güçlü, rel-stack'te nötr.
+
 ### Hafta 3 — 2026-11-26 · D0 tanısı ön-kaydı (ölçümden önce) + Cheng & Luo rel-f1 koşusu başladı
 
 **Yapılan**

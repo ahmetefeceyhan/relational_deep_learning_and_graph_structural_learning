@@ -1,0 +1,40 @@
+[15:05:48 +    0.0s rss  0.2G boş  4.9G] === rel-stack başladı; config: {"tasks": ["user-engagement", "user-badge"], "n_samples": 8000}
+[15:05:58 +   10.1s rss  1.7G boş  4.2G] graf: 4247264 düğüm, 5812887 kenar; val_timestamp 2020-10-01 00:00:00; blok genişliği 14
+[15:05:59 +   10.6s rss  1.8G boş  4.1G] proxy kaynakları (users): 5 (tablo, FK) çifti
+[15:05:59 +   10.8s rss  1.9G boş  6.1G]   _ForecastEntityTask: train 1360850, uygun 1360850, örnek 8000
+[15:06:30 +   41.5s rss  1.9G boş  5.6G]     1000/8000 (31 ms/örnek, kalan ~3.6 dk)
+[15:07:00 +   71.6s rss  1.9G boş  5.5G]     2000/8000 (30 ms/örnek, kalan ~3.0 dk)
+[15:07:28 +  100.0s rss  1.9G boş  5.5G]     3000/8000 (30 ms/örnek, kalan ~2.5 dk)
+[15:07:56 +  127.9s rss  1.9G boş  5.6G]     4000/8000 (29 ms/örnek, kalan ~2.0 dk)
+[15:08:24 +  155.9s rss  1.9G boş  5.5G]     5000/8000 (29 ms/örnek, kalan ~1.5 dk)
+[15:08:52 +  184.0s rss  1.9G boş  5.4G]     6000/8000 (29 ms/örnek, kalan ~1.0 dk)
+[15:09:21 +  212.5s rss  1.9G boş  5.4G]     7000/8000 (29 ms/örnek, kalan ~0.5 dk)
+[15:09:49 +  240.7s rss  1.9G boş  5.5G]     8000/8000 (29 ms/örnek, kalan ~0.0 dk)
+[15:09:49 +  240.8s rss  1.9G boş  5.5G]   örnekler yazıldı: samples_user-engagement.npz (7992 örnek; u görünmediği için atlanan 8)
+[15:10:43 +  294.9s rss  1.5G boş  5.7G]   user-engagement k=2 task: base 0.806 random 0.802 | ppr_high -0.013[-0.037,+0.010] walks_high +0.004[-0.021,+0.027] recent -0.001[-0.025,+0.018] deg_high +0.009[-0.018,+0.035] deg_low +0.004[-0.018,+0.026]
+[15:11:10 +  322.1s rss  1.5G boş  5.7G]   user-engagement k=2 proxy90: base 0.245 random 0.255 | ppr_high -0.003[-0.021,+0.013] walks_high +0.010[-0.003,+0.023] recent +0.003[-0.014,+0.018] deg_high +0.009[-0.006,+0.025] deg_low +0.016[+0.002,+0.030]
+[15:11:35 +  346.6s rss  1.5G boş  5.5G]   user-engagement k=2 proxy365: base 0.388 random 0.416 | ppr_high -0.013[-0.026,+0.001] walks_high +0.003[-0.010,+0.016] recent -0.002[-0.014,+0.010] deg_high -0.000[-0.014,+0.014] deg_low +0.006[-0.007,+0.019]
+[15:11:35 +  346.6s rss  1.5G boş  5.5G]   user-engagement k=2: proxy uyumu → belirsiz (kural sırası ρ=0.60)
+[15:12:29 +  401.0s rss  1.5G boş  5.7G]   user-engagement k=3 task: base 0.806 random 0.781 | ppr_high +0.006[-0.027,+0.037] walks_high +0.009[-0.016,+0.032] recent +0.023[-0.008,+0.055] deg_high +0.013[-0.016,+0.038] deg_low +0.021[-0.004,+0.046]
+[15:12:57 +  428.5s rss  1.5G boş  5.6G]   user-engagement k=3 proxy90: base 0.245 random 0.237 | ppr_high +0.018[+0.001,+0.037] walks_high -0.005[-0.023,+0.014] recent +0.010[-0.009,+0.031] deg_high +0.004[-0.015,+0.022] deg_low +0.018[+0.002,+0.035]
+[15:13:21 +  452.6s rss  1.5G boş  5.6G]   user-engagement k=3 proxy365: base 0.388 random 0.418 | ppr_high -0.013[-0.030,+0.005] walks_high -0.009[-0.026,+0.007] recent +0.018[+0.000,+0.034] deg_high -0.006[-0.026,+0.014] deg_low -0.007[-0.025,+0.011]
+[15:13:21 +  452.6s rss  1.5G boş  5.6G]   user-engagement k=3: proxy uyumu → belirsiz (kural sırası ρ=0.20)
+[15:13:21 +  452.6s rss  1.7G boş  5.5G]   _ForecastEntityTask: train 3386276, uygun 3386276, örnek 8000
+[15:13:43 +  474.9s rss  1.8G boş  5.7G]     1000/8000 (22 ms/örnek, kalan ~2.6 dk)
+[15:14:05 +  497.2s rss  1.8G boş  5.5G]     2000/8000 (22 ms/örnek, kalan ~2.2 dk)
+[15:14:27 +  519.0s rss  1.7G boş  5.6G]     3000/8000 (22 ms/örnek, kalan ~1.8 dk)
+[15:14:48 +  539.4s rss  1.7G boş  5.4G]     4000/8000 (22 ms/örnek, kalan ~1.4 dk)
+[15:15:08 +  559.8s rss  1.7G boş  5.7G]     5000/8000 (21 ms/örnek, kalan ~1.1 dk)
+[15:15:28 +  579.5s rss  1.7G boş  5.6G]     6000/8000 (21 ms/örnek, kalan ~0.7 dk)
+[15:15:47 +  598.4s rss  1.7G boş  5.8G]     7000/8000 (21 ms/örnek, kalan ~0.3 dk)
+[15:16:06 +  617.8s rss  1.7G boş  5.8G]     8000/8000 (21 ms/örnek, kalan ~0.0 dk)
+[15:16:06 +  617.9s rss  1.7G boş  5.7G]   örnekler yazıldı: samples_user-badge.npz (8000 örnek; u görünmediği için atlanan 0)
+[15:16:59 +  671.2s rss  1.1G boş  5.5G]   user-badge k=2 task: base 0.755 random 0.773 | ppr_high +0.006[-0.020,+0.032] walks_high +0.001[-0.018,+0.018] recent +0.002[-0.011,+0.016] deg_high +0.008[-0.015,+0.032] deg_low -0.004[-0.017,+0.008]
+[15:17:24 +  695.9s rss  1.1G boş  5.5G]   user-badge k=2 proxy90: base 0.164 random 0.177 | ppr_high -0.010[-0.033,+0.008] walks_high -0.021[-0.050,+0.004] recent -0.006[-0.030,+0.014] deg_high -0.004[-0.025,+0.014] deg_low -0.008[-0.036,+0.015]
+[15:17:47 +  718.5s rss  1.0G boş  5.7G]   user-badge k=2 proxy365: base 0.336 random 0.331 | ppr_high +0.004[-0.011,+0.018] walks_high +0.000[-0.015,+0.017] recent +0.013[-0.005,+0.030] deg_high +0.003[-0.020,+0.024] deg_low -0.008[-0.024,+0.008]
+[15:17:47 +  718.5s rss  1.0G boş  5.7G]   user-badge k=2: proxy uyumu → belirsiz (kural sırası ρ=0.50)
+[15:18:40 +  771.6s rss  1.0G boş  5.6G]   user-badge k=3 task: base 0.755 random 0.748 | ppr_high -0.015[-0.045,+0.013] walks_high -0.006[-0.032,+0.021] recent -0.015[-0.045,+0.014] deg_high -0.005[-0.028,+0.020] deg_low +0.015[-0.019,+0.046]
+[15:19:05 +  796.4s rss  1.0G boş  5.6G]   user-badge k=3 proxy90: base 0.164 random 0.160 | ppr_high -0.000[-0.024,+0.022] walks_high -0.001[-0.021,+0.018] recent -0.009[-0.038,+0.018] deg_high -0.018[-0.044,+0.007] deg_low +0.009[-0.008,+0.028]
+[15:19:26 +  818.0s rss  1.0G boş  5.8G]   user-badge k=3 proxy365: base 0.336 random 0.335 | ppr_high -0.010[-0.034,+0.010] walks_high -0.033[-0.062,-0.007] recent -0.017[-0.036,+0.000] deg_high -0.008[-0.037,+0.017] deg_low -0.013[-0.034,+0.007]
+[15:19:26 +  818.0s rss  1.0G boş  5.8G]   user-badge k=3: proxy uyumu → belirsiz (kural sırası ρ=0.30)
+[15:19:26 +  818.0s rss  1.0G boş  5.8G] === rel-stack bitti
