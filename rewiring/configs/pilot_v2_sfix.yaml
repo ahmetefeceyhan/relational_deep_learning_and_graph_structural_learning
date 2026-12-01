@@ -1,0 +1,81 @@
+# SAMPLER-FIX YENİDEN KOŞUSU (2026-12-01): configs/pilot_v2.yaml'ın birebir kopyası; tek fark output.root.
+# Eski koşular hatalı sampler'la (kenar yönü, düzeltme 1c55e30) yapıldı; yeniden koşu ayrı köke yazılır,
+# eski sonuçlar (results/pilot/) dondurulmuş kayıt olarak kalır. Kullanıcı kararı 2026-12-01.
+# Pilot v2 (rel-f1 DIŞINDAKİ veri setleri) — ön-kayıt: docs/pilot_protocol.md §12
+# rel-f1 configs/pilot.yaml ile koşuldu ve dondu; o dosya değiştirilmez (blok hash'leri).
+# Fark: temporal_strategy ilk blokta (rel-f1'de üç görevde de en büyük etki). Kurallar aynı.
+# Bu dosyadaki aday kümeleri/seed'ler bir blok karara bağlandıktan sonra DEĞİŞTİRİLEMEZ.
+protocol_doc: docs/pilot_protocol.md
+
+seeds: [101, 102, 103, 104, 105]   # ana deney seed'lerinden ayrı (protokol §3)
+
+model:                    # tasarım gereği sabit (protokol §2) — ayarlanmaz
+  num_layers: 2
+  gnn: sage
+  norm: batch_norm
+
+# Henüz karara bağlanmamış parametrelerin taban değerleri (RelBench examples/gnn_entity.py varsayılanları).
+# batch_size/lr burada gerekli: ilk blok (temporal) bs×lr bloğundan önce koşuyor. Epoch: ilk blokta
+# henüz seçilmediği için train.max_epochs, seed başı best-val (protokol §5).
+defaults:
+  batch_size: 512
+  lr: 0.005
+  num_neighbors: 128
+  channels: 128
+  aggr: sum
+  temporal_strategy: uniform
+
+# Sıra (protokol §12): temporal → bs×lr (+epoch) → fanout → channels → aggr.
+blocks:
+  - name: b1_temporal
+    params:
+      temporal_strategy: [uniform, last]
+  - name: b2_bs_lr
+    params:
+      batch_size: [128, 256, 512, 1024]   # protokol §4; her veri setinde bellek kapısına tabi (§6, §10, §12)
+      lr: [0.0001, 0.0005, 0.001, 0.005]
+    select_epochs: true     # epoch sayısı bu bloğun eğrilerinden (ek koşu yok)
+  - name: b3_fanout
+    params:
+      num_neighbors: [32, 64, 128, 256]
+  - name: b4_channels
+    params:
+      channels: [64, 128, 256]
+  - name: b5_aggr
+    params:
+      aggr: [sum, mean]
+
+train:
+  max_epochs: 100              # epoch seçimi yapılana kadar (Blok 1) üst sınır
+  max_total_steps: 20000       # toplam optimizer adımı üst sınırı
+  max_steps_per_epoch: 2000    # RelBench gnn_entity.py ile aynı
+
+data:
+  cache_dir: ../.cache/relbench_examples   # rewiring/'e göre; depo kökündeki ortak cache
+  missing:
+    strategy: median_mode_mask   # docs/missing_values.md; relbench_default yalnızca köprü koşuları için
+
+# Veri ön işleme (pilotta ayarlanmaz). text_dim: null = tam 300d GloVe; max_text_len: null = kırpma yok.
+# rel-trial için değerler legacy Faz 6'da RAM nedeniyle kullanılanlar (50d, 100 karakter).
+# rel-avito / rel-amazon legacy'de hiç koşulmadı → aynı muhafazakâr değerler; AÇIK SORU (progress.md).
+datasets:
+  rel-f1:     {text_dim: null, max_text_len: null}
+  rel-avito:  {text_dim: 50,   max_text_len: 100}
+  rel-trial:  {text_dim: 50,   max_text_len: 100}
+  rel-amazon: {text_dim: 50,   max_text_len: 100}
+
+runtime:
+  min_free_ram_gb: 1.5          # çocuk içi RAM bekçisi (fiziksel + boş swap)
+  heartbeat_every_steps: 25
+  hang_minutes: 30              # eğitim/val sırasında bu kadar olay yoksa askıda say
+  hang_minutes_setup: 240       # graf/metin cache'i ilk kez üretilirken
+  run_timeout_hours: 24
+  max_attempts: 3               # yalnızca çökme/askı/OOM/RAM için; Python hatası yeniden denenmez
+  retry_wait_seconds: 30
+  poll_seconds: 5
+  probe_batches: 5
+  probe_max_device_mem_frac: 0.85
+  report_every_runs: 4
+
+output:
+  root: results/pilot_sfix

@@ -53,6 +53,17 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-01 · Windows talimatı: sampler-fix pilot yeniden koşusu
+
+**Yapılan**
+- `docs/windows_sfix_pilot_runbook.md`: rel-f1 (top3, dnf, position) + rel-trial (study-outcome, study-adverse)
+  pilotları tek zincirde, yeni kök `results/pilot_sfix/` (`configs/pilot_sfix.yaml`, `configs/pilot_v2_sfix.yaml`:
+  eski config'lerin birebir kopyası, yalnızca output.root farklı). Ajan her görev bitince commit atar; zincir sürer.
+- Tahmini toplam 5–7 gün. Eski `results/pilot/` dondurulmuş kayıt olarak kalır.
+
+**Sonra (MacBook)**
+- Pilot sonuçlarıyla `configs/rel-f1/<görev>.yaml` yeniden sabitlenir → V0 için ayrı Windows talimatı → Aşama B.
+
 ### Hafta 3 — 2026-12-01 · S1b Aşama A sonucu (rel-f1) — own ve joint kural 2 (başarısız)
 
 **Yapılan**
