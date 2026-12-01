@@ -1,0 +1,38 @@
+# Sampler yön düzeltmesi kontrolü (old örnekleyici) — V0 rel-f1/driver-top3 sabitleriyle, 3 seed
+# Kaynak: results/pilot/rel-f1/driver-top3/ (5/5 blok decided, dondurulmuş). Protokol: docs/pilot_protocol.md.
+# Tüm hiperparametreler yalnızca buradan okunur; aynı görevin TÜM varyantları bu değerlerle koşar
+# (adım bütçesi eşitliği, protokol §5).
+dataset: rel-f1
+task: driver-top3
+seeds: [1, 2, 3]   # sampler yön düzeltmesi kontrolü, ana deney değil
+
+train:
+  lr: 0.001                 # pilot b1_bs_lr
+  batch_size: 128           # pilot b1_bs_lr
+  epochs: 6                 # protokol §11: Blok 1b best_by_mean (pilot 1-SE kararı E=3, değişmedi)
+  max_steps_per_epoch: 2000   # RelBench gnn_entity.py
+
+model:
+  channels: 64            # pilot b3_channels
+  aggr: sum                # pilot b4_aggr
+  num_layers: 2            # tasarım gereği sabit (protokol §2)
+  gnn: sage
+  norm: batch_norm
+
+sampler:
+  num_neighbors: 32        # pilot b2_fanout (FK başına)
+  temporal_strategy: last  # pilot b5_temporal
+
+data:
+  text_dim: null        # null = tam 300d GloVe (pilot.yaml datasets.rel-f1)
+  max_text_len: null
+  cache_dir: ../.cache/relbench_examples
+  missing:
+    strategy: median_mode_mask   # protokol §9
+
+runtime:
+  min_free_ram_gb: null
+
+output:
+  results_path: results/diagnostic/sampler_fix/old/driver-top3.json
+  pred_dir: results/_preds/diagnostic/sampler_fix/old

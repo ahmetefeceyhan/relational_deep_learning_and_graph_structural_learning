@@ -1,0 +1,70 @@
+{
+  "seed": 1,
+  "best_val": 0.8590779595420258,
+  "best_epoch": 2,
+  "val_curve": [
+    0.8524842772930066,
+    0.8590779595420258,
+    0.8539176864775762,
+    0.8554227661213739,
+    0.8527172062854993,
+    0.8524663596781996
+  ],
+  "test": 0.8250483382107024,
+  "test_metrics": {
+    "roc_auc": 0.8250483382107024
+  },
+  "train_seconds": 40.45627070800401,
+  "meta": {
+    "task_type": "TaskType.BINARY_CLASSIFICATION",
+    "tune_metric": "roc_auc",
+    "higher_is_better": true,
+    "clamp": null,
+    "device": "mps",
+    "git": {
+      "commit": "1ef4f3e2ef3024f97063bbe1cce2db900dc30005",
+      "dirty": true
+    },
+    "config": {
+      "dataset": "rel-f1",
+      "task": "driver-top3",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "train": {
+        "lr": 0.001,
+        "batch_size": 128,
+        "epochs": 6,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 64,
+        "aggr": "sum",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 32,
+        "temporal_strategy": "last"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/diagnostic/sampler_fix/new/driver-top3.json",
+        "pred_dir": "results/_preds/diagnostic/sampler_fix/new"
+      }
+    }
+  }
+}

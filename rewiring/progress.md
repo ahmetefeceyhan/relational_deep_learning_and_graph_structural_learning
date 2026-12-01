@@ -53,6 +53,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-01 · Sampler yön hatası düzeltildi (PyG ile birebir)
+
+**Yapılan**
+- `TemporalHeteroLoader` kenarları tohumdan dışarı doğru saklıyordu; 2 katmanlı modellerde 2-hop bilgisi
+  (rel-f1: races, constructors) tohuma ulaşmıyordu → bugüne kadarki tüm GNN koşuları fiilen 1-hop.
+- Düzeltme: CSC komşuluk, kenar yeni düğüm -> frontier (PyG NeighborLoader yönü).
+- Doğrulama: gerçek PyG (pyg-lib) ile sentetik grafta düğüm+kenar kümeleri birebir eşit (uniform `[-1,-1]` ve
+  last `[2,2]`). Yeni test `tests/test_sampler_direction.py` (eski kodda 3/3 başarısız).
+- V0 rel-f1/driver-top3, 3 seed: eski 0.8134 ± 0.0010, yeni 0.8080 ± 0.0154 test ROC-AUC (gürültü içinde).
+  Ayrıntı: `results/diagnostic/sampler_fix/README.md`.
+
+**Açık uçlar**
+- Eski sampler'la üretilen GNN sonuçları (V0 rel-f1, rel-trial study-outcome/study-adverse pilotları) yeniden
+  koşulmalı; hangilerinin koşulacağı kullanıcı kararı.
+- Hub-aracılı çiftlerin aday kümesine girmesi, rel-stack kuralları, Aşama B ön-kaydı bekliyor.
+
 ### Hafta 3 — 2026-11-26 · S1 edge scorer Aşama A (rel-f1) — ön-kayıt kural 2: scorer başarısız
 
 **Yapılan**

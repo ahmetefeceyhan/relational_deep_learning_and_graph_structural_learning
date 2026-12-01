@@ -87,15 +87,19 @@ class TemporalHeteroLoader:
         }
         self.num_nodes_dict = {nt: data[nt].num_nodes for nt in self.node_types}
 
-        # src_type -> [(edge_type, (ptr, col))] — CSR komşuluk, src düğümden
-        # dst düğümlere. rev_ kenarları make_pkey_fkey_graph tarafından zaten
-        # eklendiği için tek yönlü CSR yeterli (her iki yönde ayrı edge_type var).
+        # dst_type -> [(edge_type, (ptr, col))] — CSC komşuluk: her dst düğümü için ona
+        # kenar veren src düğümleri. PyG NeighborLoader ile aynı yön: (A, r, B) kenar tipinde
+        # B tipindeki frontier düğümü, kendisine mesaj gönderen A komşularını örnekler ve
+        # kenar A(yeni) -> B(frontier) olarak saklanır. Böylece mesajlar tohuma DOĞRU akar
+        # (2-hop düğümler 1-hop'a, 1-hop tohuma). 2026-12-01 öncesi CSR src->dst yönündeydi:
+        # kenar frontier -> yeni saklanıyordu ve 2-hop bilgisi tohuma hiç ulaşmıyordu
+        # (bkz. progress.md, Hafta 3 sampler yön hatası).
         self.adj: Dict[NodeType, List[Tuple[EdgeType, Tuple[Tensor, Tensor]]]] = {}
         for et in self.edge_types:
-            src_type, _, _ = et
+            _, _, dst_type = et
             edge_index = data[et].edge_index
-            csr = self._to_csr(edge_index, self.num_nodes_dict[src_type])
-            self.adj.setdefault(src_type, []).append((et, csr))
+            csc = self._to_csr(edge_index.flip(0), self.num_nodes_dict[dst_type])
+            self.adj.setdefault(dst_type, []).append((et, csc))
 
     @staticmethod
     def _to_csr(edge_index: Tensor, num_src: int) -> Tuple[Tensor, Tensor]:
@@ -127,7 +131,7 @@ class TemporalHeteroLoader:
         fanout: int,
         seed_times: Optional[Tensor],
     ) -> Optional[Tuple[Tensor, Tensor, Tensor]]:
-        """Tek (src_type, edge_type) çifti için TÜM tohum-alt-graflarındaki
+        """Tek (frontier tipi, edge_type) çifti için TÜM tohum-alt-graflarındaki
         tüm frontier düğümlerinin adaylarını tek seferde (döngüsüz, tensor
         operasyonlarıyla) toplar, zaman filtresi uygular ve grup başına (yani
         frontier düğümü başına) en fazla `fanout` adayı yerine koymadan
@@ -154,8 +158,9 @@ class TemporalHeteroLoader:
         flat_col = col[flat_ptr]
         flat_seed_idx = frontier_seed[group_idx]
 
-        dst_type = et[2]
-        dst_time = self.time_dict_full.get(dst_type)
+        # Örneklenen komşu, kenar tipinin KAYNAK tipindedir (CSC, bkz. __init__).
+        nbr_type = et[0]
+        dst_time = self.time_dict_full.get(nbr_type)
         if dst_time is not None and seed_times is not None:
             cutoff = seed_times[flat_seed_idx]
             valid = dst_time[flat_col] <= cutoff
@@ -234,14 +239,14 @@ class TemporalHeteroLoader:
         }
 
         for fanout in self.num_neighbors:
-            # Aşama A: her (src_type, edge_type) için vektörize aday toplama —
+            # Aşama A: her (frontier tipi, edge_type) için vektörize aday toplama —
             # sonuçları hedef node_type'a göre grupla (birden fazla kenar tipi
-            # aynı hedef tipe akabilir, ör. results VE qualifying -> races).
+            # aynı komşu tipine akabilir, ör. results VE qualifying -> races tohumundan).
             pending: Dict[NodeType, List[Tuple[EdgeType, Tensor, Tensor, Tensor]]] = {}
-            for src_type, (frontier_local, frontier_gid, frontier_seed) in frontier.items():
-                if src_type not in self.adj or frontier_gid.numel() == 0:
+            for ftype, (frontier_local, frontier_gid, frontier_seed) in frontier.items():
+                if ftype not in self.adj or frontier_gid.numel() == 0:
                     continue
-                for et, (ptr, col) in self.adj[src_type]:
+                for et, (ptr, col) in self.adj[ftype]:
                     result = self._expand_edge_type_vectorized(
                         et, ptr, col, frontier_gid, frontier_seed, fanout, seed_times
                     )
@@ -249,7 +254,7 @@ class TemporalHeteroLoader:
                         continue
                     kept_group, kept_dst_gid, kept_seed_idx = result
                     kept_src_local = frontier_local[kept_group]
-                    pending.setdefault(et[2], []).append(
+                    pending.setdefault(et[0], []).append(
                         (et, kept_src_local, kept_dst_gid, kept_seed_idx)
                     )
 
@@ -258,7 +263,7 @@ class TemporalHeteroLoader:
             # yerel indeks atama — burada saf Python döngüsü var ama yalnızca
             # tensor işlemi olmayan ucuz dict/list operasyonları içeriyor.
             new_frontier: Dict[NodeType, Tuple[Tensor, Tensor, Tensor]] = {}
-            for dst_type, items in pending.items():
+            for nbr_type, items in pending.items():
                 dst_gid_list = torch.cat([x[2] for x in items]).tolist()
                 seed_idx_list = torch.cat([x[3] for x in items]).tolist()
                 src_local_list = torch.cat([x[1] for x in items]).tolist()
@@ -266,7 +271,7 @@ class TemporalHeteroLoader:
                 for et, src_l, _, _ in items:
                     et_list.extend([et] * src_l.numel())
 
-                existing = sampled_index[dst_type]
+                existing = sampled_index[nbr_type]
                 new_local: List[int] = []
                 new_gid: List[int] = []
                 new_seed: List[int] = []
@@ -275,19 +280,20 @@ class TemporalHeteroLoader:
                     key = (c, seed_idx)
                     loc = existing.get(key)
                     if loc is None:
-                        loc = len(n_id_list[dst_type])
+                        loc = len(n_id_list[nbr_type])
                         existing[key] = loc
-                        n_id_list[dst_type].append(c)
-                        batch_list[dst_type].append(seed_idx)
+                        n_id_list[nbr_type].append(c)
+                        batch_list[nbr_type].append(seed_idx)
                         new_gid.append(c)
                         new_seed.append(seed_idx)
                         new_local.append(loc)
                     et_j = et_list[j]
-                    edge_lists[et_j][0].append(src_local_list[j])
-                    edge_lists[et_j][1].append(loc)
+                    # yeni (komşu) düğüm -> frontier düğümü: mesaj tohuma doğru akar
+                    edge_lists[et_j][0].append(loc)
+                    edge_lists[et_j][1].append(src_local_list[j])
 
                 if new_local:
-                    new_frontier[dst_type] = (
+                    new_frontier[nbr_type] = (
                         torch.tensor(new_local, dtype=torch.long),
                         torch.tensor(new_gid, dtype=torch.long),
                         torch.tensor(new_seed, dtype=torch.long),
