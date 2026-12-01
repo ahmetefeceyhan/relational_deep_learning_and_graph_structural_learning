@@ -1,0 +1,39 @@
+[17:54:16 +    0.0s rss  0.2G boş  6.2G] === S1 başladı; smoke=0
+[17:54:17 +    0.8s rss  0.2G boş  6.1G] varlık grafı: gerçek ['circuits', 'constructors', 'drivers', 'races'] (1965 düğüm); bağ ['constructor_results', 'constructor_standings', 'qualifying', 'results', 'standings']; 121728 zamanlı kenar; adaylar direct_and_two_hop, öznitelikler ['type_circuits', 'type_constructors', 'type_drivers', 'type_races', 'walks', 'walks_w', 'ppr', 'via_circuits', 'via_constructors', 'via_drivers', 'via_races', 'deg', 'v_last', 'v_recent', 'path_last', 'same_cos', 'same', 'text_cos', 'direct', 'direct_w', 'direct_last']
+[17:54:23 +    7.4s rss  1.1G boş  5.6G]   driver-top3: {'n_train': 1353, 'n_slice': 402, 'n_rest': 927, 'n_gap': 24, 'q': 809049600, 'gap_s': 2592000, 'label_end': 811641600}
+[17:54:23 +    7.4s rss  1.1G boş  5.6G]   driver-dnf: {'n_train': 11411, 'n_slice': 3420, 'n_rest': 7969, 'n_gap': 22, 'q': 39225600, 'gap_s': 2592000, 'label_end': 41817600}
+[17:54:23 +    7.4s rss  1.1G boş  5.6G]   driver-position: {'n_train': 7453, 'n_slice': 2227, 'n_rest': 5195, 'n_gap': 31, 'q': -77414400, 'gap_s': 5184000, 'label_end': -72230400}
+[17:54:28 +   12.4s rss  1.4G boş  5.6G]   driver-top3: dilim örnekleri 402, medyan aday 420
+[17:54:35 +   19.4s rss  1.5G boş  5.6G]     driver-dnf dilim: 1000/3420 (7 ms/örnek, kalan ~0.3 dk)
+[17:54:44 +   28.4s rss  1.5G boş  5.6G]     driver-dnf dilim: 2000/3420 (8 ms/örnek, kalan ~0.2 dk)
+[17:54:54 +   38.4s rss  1.6G boş  5.6G]     driver-dnf dilim: 3000/3420 (9 ms/örnek, kalan ~0.1 dk)
+[17:54:59 +   42.9s rss  1.6G boş  5.6G]   driver-dnf: dilim örnekleri 3420, medyan aday 226
+[17:55:06 +   50.3s rss  1.7G boş  5.6G]     driver-position dilim: 1000/2227 (7 ms/örnek, kalan ~0.2 dk)
+[17:55:15 +   59.1s rss  1.7G boş  5.7G]     driver-position dilim: 2000/2227 (8 ms/örnek, kalan ~0.0 dk)
+[17:55:17 +   61.5s rss  1.7G boş  5.7G]   driver-position: dilim örnekleri 2227, medyan aday 205
+[17:55:28 +   72.0s rss  1.3G boş  6.0G]     scorer ['driver-top3']: en iyi epoch 78, koşulan 99, holdout loss 0.0937
+[17:55:33 +   77.2s rss  1.3G boş  6.0G]     scorer ['driver-top3']: en iyi epoch 199, koşulan 200, holdout loss 0.0437
+[17:55:37 +   81.5s rss  1.3G boş  6.1G]     scorer ['driver-top3']: en iyi epoch 65, koşulan 86, holdout loss 0.1748
+[17:56:06 +  110.6s rss  1.4G boş  5.9G]     scorer ['driver-dnf']: en iyi epoch 20, koşulan 41, holdout loss 0.3214
+[17:56:18 +  121.8s rss  1.4G boş  6.0G]     scorer ['driver-dnf']: en iyi epoch 42, koşulan 63, holdout loss 0.3053
+[17:56:34 +  137.9s rss  1.4G boş  5.9G]     scorer ['driver-dnf']: en iyi epoch 24, koşulan 45, holdout loss 0.3190
+[17:56:48 +  152.1s rss  1.4G boş  5.9G]     scorer ['driver-position']: en iyi epoch 12, koşulan 33, holdout loss 0.5503
+[17:56:50 +  154.3s rss  1.4G boş  5.9G]     scorer ['driver-position']: en iyi epoch 1, koşulan 22, holdout loss 0.5381
+[17:56:55 +  159.0s rss  1.4G boş  5.9G]     scorer ['driver-position']: en iyi epoch 1, koşulan 22, holdout loss 0.5028
+[17:57:34 +  198.6s rss  1.6G boş  5.8G]     scorer ['driver-top3', 'driver-dnf', 'driver-position']: en iyi epoch 12, koşulan 33, holdout loss 0.4088
+[17:58:40 +  264.4s rss  1.6G boş  5.9G]   driver-top3: base 0.803 random 0.802 | walks_high -0.001[-0.044,+0.040] ppr_high +0.000[-0.051,+0.048] all +0.011[-0.044,+0.060] own -0.028[-0.064,+0.020] joint +0.013[-0.031,+0.056] own_25 +0.025[-0.008,+0.061] own_50 +0.013[-0.026,+0.056] from_driver-dnf +0.000[-0.030,+0.034] from_driver-position +0.015[-0.027,+0.057]
+[17:58:51 +  274.7s rss  1.6G boş  5.6G]     driver-dnf kalan: 1000/7969 (10 ms/örnek, kalan ~1.2 dk)
+[17:59:01 +  285.4s rss  1.6G boş  5.9G]     driver-dnf kalan: 2000/7969 (11 ms/örnek, kalan ~1.0 dk)
+[17:59:13 +  296.8s rss  1.6G boş  5.9G]     driver-dnf kalan: 3000/7969 (11 ms/örnek, kalan ~0.9 dk)
+[17:59:24 +  308.6s rss  1.7G boş  5.9G]     driver-dnf kalan: 4000/7969 (11 ms/örnek, kalan ~0.7 dk)
+[17:59:36 +  320.6s rss  1.7G boş  5.8G]     driver-dnf kalan: 5000/7969 (11 ms/örnek, kalan ~0.6 dk)
+[17:59:50 +  333.7s rss  1.7G boş  5.8G]     driver-dnf kalan: 6000/7969 (12 ms/örnek, kalan ~0.4 dk)
+[18:00:03 +  347.5s rss  1.7G boş  5.8G]     driver-dnf kalan: 7000/7969 (12 ms/örnek, kalan ~0.2 dk)
+[18:01:22 +  426.0s rss  1.8G boş  5.8G]   driver-dnf: base 0.750 random 0.777 | walks_high -0.029[-0.063,+0.006] ppr_high -0.018[-0.048,+0.017] all -0.026[-0.049,-0.003] own -0.011[-0.028,+0.002] joint -0.006[-0.038,+0.019] own_25 +0.008[-0.012,+0.026] own_50 -0.009[-0.028,+0.010] from_driver-top3 +0.011[-0.014,+0.029] from_driver-position -0.026[-0.045,-0.007]
+[18:01:32 +  436.0s rss  1.8G boş  5.8G]     driver-position kalan: 1000/5195 (10 ms/örnek, kalan ~0.7 dk)
+[18:01:43 +  446.7s rss  1.8G boş  5.9G]     driver-position kalan: 2000/5195 (10 ms/örnek, kalan ~0.6 dk)
+[18:01:54 +  458.4s rss  1.8G boş  5.6G]     driver-position kalan: 3000/5195 (11 ms/örnek, kalan ~0.4 dk)
+[18:02:07 +  471.1s rss  1.8G boş  5.8G]     driver-position kalan: 4000/5195 (11 ms/örnek, kalan ~0.2 dk)
+[18:02:21 +  485.0s rss  1.8G boş  5.8G]     driver-position kalan: 5000/5195 (12 ms/örnek, kalan ~0.0 dk)
+[18:02:50 +  514.1s rss  1.8G boş  5.8G]   driver-position: base 0.443 random 0.482 | walks_high -0.003[-0.030,+0.025] ppr_high -0.040[-0.083,-0.006] all -0.151[-0.251,-0.044] own -0.005[-0.036,+0.024] joint -0.037[-0.071,-0.009] own_25 -0.009[-0.039,+0.025] own_50 +0.006[-0.025,+0.037] from_driver-top3 -0.043[-0.101,+0.001] from_driver-dnf -0.025[-0.065,+0.008]
+[18:02:50 +  514.1s rss  1.8G boş  5.8G] === bitti; birleşik: {'own': '2: scorer başarısız (bu kurulumla)', 'joint': '2: scorer başarısız (bu kurulumla)'}

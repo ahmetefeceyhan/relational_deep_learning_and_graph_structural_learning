@@ -53,6 +53,23 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-01 · S1b Aşama A sonucu (rel-f1) — own ve joint kural 2 (başarısız)
+
+**Yapılan**
+- Ön-kayıt `docs/s1b_scorer_protocol.md`, kod `dfee7ab`. Aday = doğrudan komşular ∪ 2 adım (medyan aday:
+  top3 420, dnf 226, position 205). Sonuç: `results/diagnostic/s1b/{report.md,summary.json,log.txt}` (~9 dk).
+
+**Sonuç** (G = probe metriği, seçim − rastgele, %95 CI)
+- top3: own −0.028 [−0.064, +0.020], joint +0.013 [−0.031, +0.056].
+- dnf: own −0.011 [−0.028, +0.002], joint −0.006 [−0.038, +0.019].
+- position: own −0.005 [−0.036, +0.024], joint −0.037 [−0.071, −0.009] (rastgeleden kötü).
+- Birleşik (S1 §7): own → 2, joint → 2. Basit kurallar da rastgeleden iyi değil; `all` dnf/position'da kötü.
+- Ön-kayda göre S1b kolları Aşama B'de sonuçtan bağımsız koşulur (Ek 1a).
+
+**Açık uçlar**
+- Aşama B kodu: scorer'lar S1/S1b'de diske kaydedilmedi → aynı seed'lerle yeniden eğitilip kayıtlı holdout
+  loss'larla eşitliği doğrulanacak, sonra kalan/val/test seçimleri dosyaya yazılacak.
+
 ### Hafta 3 — 2026-12-01 · S1b ön-kaydı + Aşama B Ek 1 (ölçümden önce)
 
 **Yapılan**
