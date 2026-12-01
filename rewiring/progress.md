@@ -53,6 +53,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-01 · Aşama B ön-kaydı (ölçümden önce) + kullanıcı kararları
+
+**Yapılan**
+- `docs/stage_b_protocol.md` + `configs/stage_b/rel-f1.yaml`: rel-f1, 5 kol (full, rest, rest+own, rest+joint,
+  rest+random), seed 1–5, eşleştirilmiş t-test + Bonferroni (k=6, p<0.01). Kenarlar örnek başına, sampler'da
+  tohum alt-grafına eklenir. Aşama A kural 2 vermişti; Aşama B kullanıcı kararıyla (sonuç görüldükten sonra).
+
+**Kullanıcı kararları (2026-12-01)**
+- Eski sampler'la üretilen bütün GNN sonuçları (rel-f1 pilot + V0, rel-trial pilotları) yeniden koşulacak
+  (Windows ajanına verilecek). Aşama B, yeniden koşulan rel-f1 pilotunun config değerleriyle başlar.
+- rel-stack: kendine referans veren FK'lar da hub/bridge sayımına girer (≥2 FK kuralı); bütün görevler koşulur.
+
+**Açık uçlar**
+- Aşama B kodu (kenar seçimi dosyası, sampler'da örnek başına enjeksiyon, sürücü) yazılmadı.
+- Hub-aracılı çiftler aday kümesine alınsın mı (yeni Aşama A gerektirir) — kullanıcı kararı.
+
 ### Hafta 3 — 2026-12-01 · Sampler yön hatası düzeltildi (PyG ile birebir)
 
 **Yapılan**
