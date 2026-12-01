@@ -1,0 +1,5 @@
+# S1b — genişletilmiş aday kümesi (doğrudan komşular + 2 adım). Ön-kayıt: docs/s1b_scorer_protocol.md.
+# Burada olmayan bütün değerler s1.yaml ile aynıdır ve oradan okunur.
+base_config: configs/diagnostic/s1.yaml
+candidates: direct_and_two_hop   # s1.yaml: two_hop
+output: {root: results/diagnostic/s1b}

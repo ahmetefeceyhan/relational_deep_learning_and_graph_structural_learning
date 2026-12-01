@@ -3,9 +3,11 @@
 dataset: rel-f1
 tasks: [driver-top3, driver-dnf, driver-position]
 s1_config: configs/diagnostic/s1.yaml   # dilim/boşluk, cand_cap, φ ve dondurulmuş scorer'lar buradan
-arms: [full, rest, rest+own, rest+joint, rest+random]
+s1b_config: configs/diagnostic/s1b.yaml # _b kolları (Ek 1a)
+arms: [full, rest, rest+own, rest+joint, rest+random, rest+own_b, rest+joint_b, rest+random_b]   # _b: S1b (Ek 1a)
 m: 10                     # S1 ile aynı
 random_seed: 0            # (iv) seçimi, örnek başına sabit
-seeds: [1, 2, 3, 4, 5]
-stats: {alpha: 0.01, bonferroni_k: 6, ci: 0.95}
+seeds: [1, 2, 3, 4, 5]          # ara aşama (t-test)
+final_seeds: 20                 # son raporlama: seed 1–20, t-test + Wilcoxon (Ek 1b)
+stats: {alpha: 0.01, bonferroni_k: 12, ci: 0.95}   # 3 görev × 4 scorer (Ek 1a)
 output: {root: results/stage_b/rel-f1}

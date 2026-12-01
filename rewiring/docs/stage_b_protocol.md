@@ -140,3 +140,34 @@ Her scorer s için **birleşik sonuç**:
 - Config değerleri tam train'li pilotla seçildi. Bu, (i)'yi hafifçe kayırabilir.
 - Scorer'lar Aşama A'da probe'la rastgeleden iyi bulunmadı. Bu yüzden önsel beklenti "katkı yok"tur.
 - rel-stack bu ön-kaydın kapsamı dışındadır: Aşama A orada koşulmadı.
+
+---
+
+## Ek 1 (2026-12-01, herhangi bir Aşama B veya S1b ölçümünden **önce**)
+
+Kullanıcı kararları:
+
+**(a) S1b kolları.** Hub üzerinden bağlı çiftler de denenir (`docs/s1b_scorer_protocol.md`). Kollara üç kol
+eklenir. Bunlar, S1b Aşama A sonucundan bağımsız olarak koşulur:
+
+| Kol | GNN train | Eklenen kenar |
+|---|---|---|
+| (iii-own-b) `rest+own_b` | kalan | S1b `own` scorer'ının C⁺ üzerindeki top-m'i |
+| (iii-joint-b) `rest+joint_b` | kalan | S1b `joint` scorer'ının top-m'i |
+| (iv-b) `rest+random_b` | kalan | C⁺'tan m rastgele aday |
+
+- S1b kollarında Δ_sel, (iv-b)'ye göre hesaplanır. Δ_add ve Δ_full §5'teki gibidir.
+- Seçilen v zaten örneklenmiş bir düğüm olabilir. O durumda düğüm tekrar eklenmez, yalnızca doğrudan kenar
+  eklenir (§3).
+- Scorer sayısı 4 olur (own, joint, own_b, joint_b). Bonferroni k = 3 görev × 4 scorer = **12**; ölçüt
+  p × 12 < 0.01. §6'daki kurallar her scorer için ayrı ayrı uygulanır.
+
+**(b) Seed sayısı ve Wilcoxon.**
+- Ara aşama (bu ön-kaydın kararları): n = 5 seed, eşleştirilmiş t-test (§5–6).
+- **Son raporlama aşaması:** n = 20 seed (1–20; ilk 5'i yeniden kullanılır). Eşleştirilmiş t-test ve
+  Wilcoxon signed-rank (iki yönlü, exact) birlikte raporlanır, ikisinde de Bonferroni k = 12.
+  - Son raporda "anlamlı" demek için iki testin ikisi de p × 12 < 0.01 vermelidir.
+  - Gerekçe: Wilcoxon'da iki yönlü en küçük p değeri 2/2ⁿ'dir. p × 12 < 0.01 için en az n = 11 gerekir; bu
+    yalnızca bütün seed'ler aynı yönde olduğunda yeter. 20, gerçekçi karışık sonuçlarda da güç bırakır.
+- Son aşamaya geçmeden önce bu sayı config'te sabitlenir. Ara sonuçlar görüldükten sonra değiştirilirse, bu
+  ayrı bir ek ve "sonuç görüldükten sonra" notuyla yazılır.

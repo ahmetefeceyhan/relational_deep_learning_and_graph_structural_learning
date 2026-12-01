@@ -53,6 +53,17 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-01 · S1b ön-kaydı + Aşama B Ek 1 (ölçümden önce)
+
+**Yapılan**
+- `docs/s1b_scorer_protocol.md` + `configs/diagnostic/s1b.yaml`: aday kümesi = doğrudan komşular (hub üzerinden
+  bağlı gerçek düğümler) ∪ 2 adım; 3 ek çift özniteliği; geri kalan her şey S1 ile aynı.
+- `docs/stage_b_protocol.md` Ek 1: S1b kolları (own_b, joint_b, random_b) S1b sonucundan bağımsız koşulur;
+  Bonferroni k=12. Son raporlama 20 seed, t-test + Wilcoxon (ikisi de anlamlı olmalı); ara aşama 5 seed t-test.
+
+**Açık uçlar**
+- S1b kodu (aday kümesi seçeneği + ek öznitelikler) ve Aşama B kodu yazılmadı.
+
 ### Hafta 3 — 2026-12-01 · Aşama B ön-kaydı (ölçümden önce) + kullanıcı kararları
 
 **Yapılan**
