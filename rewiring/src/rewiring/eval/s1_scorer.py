@@ -186,17 +186,26 @@ class Context:
 
 
 FEATURES_BASE = ["walks", "walks_w", "ppr", "deg", "v_last", "v_recent", "path_last", "same_cos", "same", "text_cos"]
+FEATURES_DIRECT = ["direct", "direct_w", "direct_last"]   # S1b (docs/s1b_scorer_protocol.md §2)
+CANDIDATE_MODES = ("two_hop", "direct_and_two_hop")
 
 
-def feature_names(G: EntityGraph) -> list[str]:
-    return [f"type_{r}" for r in G.real] + FEATURES_BASE[:3] + [f"via_{r}" for r in G.real] + FEATURES_BASE[3:]
+def feature_names(G: EntityGraph, candidates: str = "two_hop") -> list[str]:
+    assert candidates in CANDIDATE_MODES, candidates
+    extra = FEATURES_DIRECT if candidates == "direct_and_two_hop" else []
+    return [f"type_{r}" for r in G.real] + FEATURES_BASE[:3] + [f"via_{r}" for r in G.real] + FEATURES_BASE[3:] + extra
 
 
-def pair_features(ctx: Context, u: int, text: np.ndarray, cap: int, rng: np.random.Generator):
+def pair_features(ctx: Context, u: int, text: np.ndarray, cap: int, rng: np.random.Generator,
+                  candidates: str = "two_hop"):
     """C(u,t) ve φ. Döner (cand, phi, raw) — raw: kural sıralamaları için walks/ppr. u görünmez ya da aday yoksa
-    boş diziler."""
+    boş diziler.
+
+    candidates="two_hop" (S1): yalnızca tam 2 adımdaki gerçek düğümler. "direct_and_two_hop" (S1b): u'nun doğrudan
+    komşuları (hub üzerinden bağlı gerçek düğümler) da aday; φ'ye 3 öznitelik eklenir (FEATURES_DIRECT)."""
     G, A, W, L, t = ctx.G, ctx.A, ctx.W, ctx.L, ctx.t
-    nf = len(feature_names(G))
+    direct = candidates == "direct_and_two_hop"
+    nf = len(feature_names(G, candidates))
     empty = (np.zeros(0, np.int64), np.zeros((0, nf), np.float32), {"walks": np.zeros(0), "ppr": np.zeros(0)})
     if not ctx.vis[u]:
         return empty
@@ -206,8 +215,11 @@ def pair_features(ctx: Context, u: int, text: np.ndarray, cap: int, rng: np.rand
         return empty
     w2 = au @ A
     mask = (w2 > 0) & ctx.vis
+    if direct:
+        mask[nbr] = ctx.vis[nbr]
+    else:
+        mask[nbr] = False
     mask[u] = False
-    mask[nbr] = False
     cand = np.where(mask)[0]
     if len(cand) == 0:
         return empty
@@ -240,6 +252,7 @@ def pair_features(ctx: Context, u: int, text: np.ndarray, cap: int, rng: np.rand
         onehot, np.log1p(walks), np.log1p(walks_w), ppr, *[np.log1p(v) for v in via],
         np.log1p(ctx.deg[cand]), days_since(t, ctx.last[cand]), np.log1p(ctx.recent[cand]),
         days_since(t, pl), same_cos, same, text_cos,
+        *([(au[cand] > 0).astype(float), np.log1p(W[u, cand]), days_since(t, L[u, cand])] if direct else []),
     ]).astype(np.float32)
     return cand, phi, {"walks": walks, "ppr": ppr}
 

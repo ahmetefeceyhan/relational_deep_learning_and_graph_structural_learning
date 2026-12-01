@@ -74,7 +74,7 @@ def iterate(G, text, cfg, T, idx, scaler, rng, fn, log, tag):
         ti = int(T["t"][i])
         if ctx is None or ctx.t != ti:
             ctx = Context(G, ti, cfg["recent_days"] * 86400, scaler, cfg["ppr_alpha"], cfg["ppr_steps"])
-        cand, phi, raw = pair_features(ctx, int(T["u"][i]), text, cfg["cand_cap"], rng)
+        cand, phi, raw = pair_features(ctx, int(T["u"][i]), text, cfg["cand_cap"], rng, cfg["candidates"])
         fn(i, ctx, cand, phi, raw)
         if (n + 1) % 1000 == 0:
             r = (time.time() - t0) / (n + 1)
@@ -234,6 +234,10 @@ def main() -> int:
     ap.add_argument("--smoke", type=int, default=0, help="görev başına dilim/kalan örnek sayısı (yalnızca hat testi)")
     a = ap.parse_args()
     cfg = yaml.safe_load(Path(a.config).read_text())
+    if "base_config" in cfg:   # S1b: yalnızca farkları yazar, gerisi temel config'ten
+        base = yaml.safe_load((REPO_DIR / cfg.pop("base_config")).read_text())
+        cfg = {**base, **cfg}
+    cfg.setdefault("candidates", "two_hop")
 
     from relbench import load_dataset
 
@@ -249,7 +253,7 @@ def main() -> int:
     val_ts = int(to_seconds(np.array([np.datetime64(ds.val_timestamp)]))[0])
     G = EntityGraph(db)
     log(f"varlık grafı: gerçek {G.real} ({G.n} düğüm); bağ {G.link}; {len(G.ea)} zamanlı kenar; "
-        f"öznitelikler {feature_names(G)}")
+        f"adaylar {cfg['candidates']}, öznitelikler {feature_names(G, cfg['candidates'])}")
     text = embed_text(db, G, cfg["text_model"])
     rng_smoke = np.random.default_rng(0)
     T = {n: prep_task(n, ds.load_task(n), G, cfg, rng_smoke, a.smoke) for n in cfg["tasks"]}

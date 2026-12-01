@@ -55,26 +55,27 @@ def test_real_and_link_tables_and_edges():
     assert np.all(np.diff(G.et) >= 0)
 
 
-def _features(db, t, u_local=0):
+def _features(db, t, u_local=0, candidates="two_hop"):
     G = EntityGraph(db)
     rs = 365 * DAY
     scaler = fit_scaler(G.summaries(t, rs)[0])
     ctx = Context(G, t, rs, scaler, 0.15, 3)
     text = np.eye(G.n)[:, :5]
     u = G.offsets["drivers"] + u_local
-    cand, phi, raw = pair_features(ctx, u, text, 1000, np.random.default_rng(0))
+    cand, phi, raw = pair_features(ctx, u, text, 1000, np.random.default_rng(0), candidates)
     return cand, phi, raw, base_vector(ctx, u), block(ctx, cand)
 
 
-def test_no_leakage_future_rows_do_not_change_outputs():
+@pytest.mark.parametrize("candidates", ["two_hop", "direct_and_two_hop"])
+def test_no_leakage_future_rows_do_not_change_outputs(candidates):
     t = _sec("2000-03-01")
-    ref = _features(_db(), t)
+    ref = _features(_db(), t, candidates=candidates)
     # gelecekte (≥ t) yeni sonuç satırları ekle: aday/öznitelik/özet değişmemeli
     fut = pd.DataFrame({"resultId": 0, "raceId": [8, 9, 10, 11, 11], "driverId": [0, 0, 1, 2, 3],
                         "pts": [99.0] * 5,
                         "date": pd.to_datetime("2000-01-01") + pd.to_timedelta([80, 90, 100, 110, 110], unit="D")})
     assert (fut["date"] >= pd.Timestamp("2000-03-01")).all()
-    got = _features(_db(extra_future=fut), t)
+    got = _features(_db(extra_future=fut), t, candidates=candidates)
     np.testing.assert_array_equal(ref[0], got[0])
     for a, b in zip(ref[1:], got[1:]):
         if isinstance(a, dict):
@@ -95,6 +96,26 @@ def test_candidates_are_two_hop_non_neighbors():
     two = set(np.where((A[u] @ A) > 0)[0])
     assert set(cand) == (two - nbr - {u})
     assert phi.shape[0] == len(cand)
+
+
+def test_direct_and_two_hop_candidates_and_features():
+    t = _sec("2000-04-15")
+    db = _db(seed=3)
+    G = EntityGraph(db)
+    cand, phi, *_ = _features(db, t, candidates="direct_and_two_hop")
+    cand2, phi2, *_ = _features(db, t)
+    A, W, L, vis = G.adjacency(t)
+    u = G.offsets["drivers"]
+    nbr = set(np.where(A[u] > 0)[0])
+    two = set(np.where((A[u] @ A) > 0)[0])
+    assert nbr and set(cand) == ((two | nbr) - {u})
+    assert phi.shape[1] == phi2.shape[1] + 3
+    is_direct = np.isin(cand, list(nbr))
+    np.testing.assert_array_equal(phi[:, -3], is_direct.astype(np.float32))
+    np.testing.assert_allclose(phi[:, -2], np.log1p(W[u, cand]), rtol=1e-6)
+    # 2-adım adaylarında ilk sütunlar S1 ile aynı
+    keep = np.isin(cand, cand2)
+    np.testing.assert_allclose(phi[keep, :-3], phi2, rtol=1e-6)
 
 
 def test_split_and_eval_cut():
