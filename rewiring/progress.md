@@ -57,9 +57,12 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 **Yapılan**
 - `docs/windows_sfix_pilot_runbook.md`: rel-f1 (top3, dnf, position) + rel-trial (study-outcome, study-adverse)
-  pilotları tek zincirde, yeni kök `results/pilot_sfix/` (`configs/pilot_sfix.yaml`, `configs/pilot_v2_sfix.yaml`:
-  eski config'lerin birebir kopyası, yalnızca output.root farklı). Ajan her görev bitince commit atar; zincir sürer.
-- Tahmini toplam 5–7 gün. Eski `results/pilot/` dondurulmuş kayıt olarak kalır.
+  pilotları tek zincirde, eski config'lerle, çıktı yine `results/pilot/`. Ajan her görev bitince commit atar; zincir sürer.
+- Tahmini toplam 5–7 gün.
+- Geçersiz eski sonuçlar yeniden adlandırıldı (kullanıcı kararı), başlarına `README.md` açıklaması eklendi:
+  `results/pilot/` → `results/pilot_failed_sampler/`, `results/v0/` → `results/v0_failed_sampler/`,
+  `results/_preds/rel-f1/` → `results/_preds_failed_sampler/rel-f1/`. Windows'taki commit'lenmemiş eski rel-trial
+  sonuçları da ajan tarafından `results/pilot_failed_sampler/rel-trial/`'a taşınır (yoksa yeni koşu onları atlardı).
 
 **Sonra (MacBook)**
 - Pilot sonuçlarıyla `configs/rel-f1/<görev>.yaml` yeniden sabitlenir → V0 için ayrı Windows talimatı → Aşama B.

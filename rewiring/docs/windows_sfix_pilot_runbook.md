@@ -16,16 +16,20 @@ Bu belge tek başına yeterli olacak şekilde yazıldı. Sırayla uygula.
 
 | # | Görev | Script | Config | Tahmini süre |
 |---|---|---|---|---|
-| 1 | rel-f1 / driver-top3 | `scripts/pilot/rel-f1/driver_top3.py` | `configs/pilot_sfix.yaml` | ~0,5–1 gün |
-| 2 | rel-f1 / driver-dnf | `scripts/pilot/rel-f1/driver_dnf.py` | `configs/pilot_sfix.yaml` | ~1–1,5 gün |
-| 3 | rel-f1 / driver-position | `scripts/pilot/rel-f1/driver_position.py` | `configs/pilot_sfix.yaml` | ~1 gün |
-| 4 | rel-trial / study-outcome | `scripts/pilot/rel-trial/study_outcome.py` | `configs/pilot_v2_sfix.yaml` | ~1–1,5 gün |
-| 5 | rel-trial / study-adverse | `scripts/pilot/rel-trial/study_adverse.py` | `configs/pilot_v2_sfix.yaml` | ~1–1,5 gün (ölçülmedi) |
+| 1 | rel-f1 / driver-top3 | `scripts/pilot/rel-f1/driver_top3.py` | `configs/pilot.yaml` | ~0,5–1 gün |
+| 2 | rel-f1 / driver-dnf | `scripts/pilot/rel-f1/driver_dnf.py` | `configs/pilot.yaml` | ~1–1,5 gün |
+| 3 | rel-f1 / driver-position | `scripts/pilot/rel-f1/driver_position.py` | `configs/pilot.yaml` | ~1 gün |
+| 4 | rel-trial / study-outcome | `scripts/pilot/rel-trial/study_outcome.py` | `configs/pilot_v2.yaml` | ~1–1,5 gün |
+| 5 | rel-trial / study-adverse | `scripts/pilot/rel-trial/study_adverse.py` | `configs/pilot_v2.yaml` | ~1–1,5 gün (ölçülmedi) |
 
 Toplam yaklaşık **5–7 gün**. Bu sürelerin hepsi tahmin.
 
-**Config'ler hakkında:** `*_sfix.yaml` dosyaları eski config'lerin birebir kopyası. Tek fark çıktı kökü:
-`results/pilot_sfix/`. Eski sonuçlar (`results/pilot/`) dondurulmuş kayıttır, dokunma.
+**Klasörler hakkında:** Config'ler eskisiyle aynı, çıktı yine `results/pilot/` altına yazılır.
+- Eski geçersiz sonuçlar MacBook'ta yeniden adlandırıldı ve başına açıklama (`README.md`) eklendi:
+  - `results/pilot/` → `results/pilot_failed_sampler/`;
+  - `results/v0/` → `results/v0_failed_sampler/`;
+  - `results/_preds/rel-f1/` → `results/_preds_failed_sampler/rel-f1/`.
+- Bu klasörlere dokunma (§3'teki rel-trial taşıması dışında).
 
 **Senin işin:** hazırlık yapmak, koşuyu kullanıcıya başlattırmak, sonra **her görev bittikçe** o görevin
 sonuçlarını commit'lemek. Zincir durmaz, sonraki görev arka planda koşmaya devam eder. MacBook'taki oturum
@@ -36,7 +40,7 @@ commit'leri alıp sonuçları işler. **Sen karar vermezsin, skor yorumlamazsın
   talimat gelecek.
 - rel-trial / site-success bu talimatta yok.
 - Şu dosya ve klasörlerin hiçbirini değiştirme: `rewiring/src`, `scripts`, `configs`, `tests`,
-  `docs/pilot_protocol.md`, `results/pilot/`, `results/v0/`, `legacy/`.
+  `docs/pilot_protocol.md`, `results/*_failed_sampler/` (§3 dışında), `legacy/`.
 
 ## 2. Önemli kurallar
 
@@ -54,14 +58,20 @@ commit'leri alıp sonuçları işler. **Sen karar vermezsin, skor yorumlamazsın
 1. **Eski koşuyu durdur.** Eski rel-trial study-adverse pilotu hâlâ koşuyorsa, kullanıcıdan o pencerede
    `Ctrl+C` yapıp pencereyi kapatmasını iste. Sonra `Get-Process python` ile geride Python süreci kalmadığını
    doğrula.
-2. **Eski rel-trial sonuçları:** `results\pilot\rel-trial\` klasörü varsa (eski, geçersiz sonuçlar,
-   commit'lenmedi) **commit'leme ve silme**. Yalnızca hangi görevlerin bulunduğunu ve `state.json`
-   durumlarını rapora yaz. Bu klasör `git status`'ta izlenmeyen dosya olarak görünebilir. Bu beklenen bir
-   durum, aşağıdaki "temiz" kontrolünde onu hesaba katma.
-3. Depoyu güncelle ve testleri koş:
+2. Depoyu güncelle (aşağıdaki ilk üç satır). `git pull` sonrası `results\pilot_failed_sampler\` ortaya çıkar.
+3. **Eski rel-trial sonuçlarını taşı (ÖNEMLİ):** `results\pilot\rel-trial\` (eski örnekleyiciyle koşulmuş,
+   commit'lenmemiş) pull'dan sonra yerinde kalır. Taşınmazsa yeni koşu, oradaki biten koşuları "tamamlanmış"
+   sayıp **atlar**.
+   - Yap: `Move-Item rewiring\results\pilot\rel-trial rewiring\results\pilot_failed_sampler\rel-trial` (depo kökünden). Silme.
+   - Hangi görevlerin bulunduğunu ve `state.json` durumlarını rapora yaz.
+   - `.pt` ya da 50 MB üstü dosya yoksa commit'le:
+     `git add rewiring/results/pilot_failed_sampler/rel-trial` →
+     `git commit -m "Hafta 3: eski (hatalı sampler) rel-trial pilot sonuçları arşive taşındı (Windows)"`.
+   - Taşımadan sonra `results\pilot\` klasörü ya hiç olmamalı ya da boş olmalı. Değilse dur, kullanıcıya sor.
+4. Testleri koş:
 
 ```powershell
-git status                       # results\pilot\rel-trial\ dışında temiz olmalı; değilse kullanıcıya sor
+git status                       # results\pilot\rel-trial\ (izlenmeyen) dışında temiz olmalı; değilse kullanıcıya sor
 git pull --ff-only origin master
 git log -1 --format="%h %s"      # rapora yaz; 1c55e30'u içermeli: git merge-base --is-ancestor 1c55e30 HEAD
 cd rewiring
@@ -72,7 +82,6 @@ cd rewiring
 Beklenen sonuç **130 geçti**. Özellikle `tests/test_sampler_direction.py` geçmeli. Başarısız test varsa
 çıktıyı rapora yaz ve dur.
 
-`results\pilot_sfix\` klasörü varsa içeriğini rapora yaz ve kullanıcıya sor. Var olmaması beklenir.
 
 ## 4. Koşu (kullanıcının bağımsız PowerShell penceresinde)
 
@@ -82,24 +91,24 @@ yapıştır, pencereyi koşu bitene kadar kapatma."* `<DEPO>` yerine deponun tam
 ```powershell
 cd <DEPO>\rewiring
 $env:PYTHONUTF8 = "1"
-New-Item -ItemType Directory -Force results\pilot_sfix | Out-Null
+New-Item -ItemType Directory -Force results\pilot | Out-Null
 $jobs = @(
-  @("rel-f1/driver-top3",        "scripts\pilot\rel-f1\driver_top3.py",          "configs\pilot_sfix.yaml"),
-  @("rel-f1/driver-dnf",         "scripts\pilot\rel-f1\driver_dnf.py",           "configs\pilot_sfix.yaml"),
-  @("rel-f1/driver-position",    "scripts\pilot\rel-f1\driver_position.py",      "configs\pilot_sfix.yaml"),
-  @("rel-trial/study-outcome",   "scripts\pilot\rel-trial\study_outcome.py",     "configs\pilot_v2_sfix.yaml"),
-  @("rel-trial/study-adverse",   "scripts\pilot\rel-trial\study_adverse.py",     "configs\pilot_v2_sfix.yaml")
+  @("rel-f1/driver-top3",        "scripts\pilot\rel-f1\driver_top3.py",          "configs\pilot.yaml"),
+  @("rel-f1/driver-dnf",         "scripts\pilot\rel-f1\driver_dnf.py",           "configs\pilot.yaml"),
+  @("rel-f1/driver-position",    "scripts\pilot\rel-f1\driver_position.py",      "configs\pilot.yaml"),
+  @("rel-trial/study-outcome",   "scripts\pilot\rel-trial\study_outcome.py",     "configs\pilot_v2.yaml"),
+  @("rel-trial/study-adverse",   "scripts\pilot\rel-trial\study_adverse.py",     "configs\pilot_v2.yaml")
 )
 foreach ($j in $jobs) {
-  "START $($j[0])  $(Get-Date -Format s)" | Tee-Object -Append results\pilot_sfix\chain.log
+  "START $($j[0])  $(Get-Date -Format s)" | Tee-Object -Append results\pilot\chain.log
   ..\.venv\Scripts\python.exe $j[1] --config $j[2]
-  "END $($j[0]) rc=$LASTEXITCODE  $(Get-Date -Format s)" | Tee-Object -Append results\pilot_sfix\chain.log
+  "END $($j[0]) rc=$LASTEXITCODE  $(Get-Date -Format s)" | Tee-Object -Append results\pilot\chain.log
 }
-"ALL DONE  $(Get-Date -Format s)" | Tee-Object -Append results\pilot_sfix\chain.log
+"ALL DONE  $(Get-Date -Format s)" | Tee-Object -Append results\pilot\chain.log
 ```
 
 - Zincir, bir görev hatayla bitse bile sonrakine geçer. Hepsi bitene kadar koşar.
-- Görev başına çıktı klasörü: `results/pilot_sfix/<veri seti>/<görev>/`. İçinde `report.md`, `state.json`,
+- Görev başına çıktı klasörü: `results/pilot/<veri seti>/<görev>/`. İçinde `report.md`, `state.json`,
   `driver.log` ve `blocks/` bulunur.
 - `chain.log`, her görevin başlangıcını ve bitişini çıkış koduyla birlikte tutar. **İzlemeyi bu dosya
   üzerinden yaparsın.**
@@ -111,7 +120,7 @@ foreach ($j in $jobs) {
 
 ## 5. İzleme ve görev arası commit'ler
 
-Koşu sürdüğü sürece yaklaşık **2 saatte bir** `results\pilot_sfix\chain.log` dosyasını oku. Bunun için
+Koşu sürdüğü sürece yaklaşık **2 saatte bir** `results\pilot\chain.log` dosyasını oku. Bunun için
 `/loop 2h` gibi bir tekrar kullanabilirsin. Sadece okuma yap.
 
 Yeni bir `END <görev> rc=<kod>` satırı gördüğünde o görevi commit'le. Çıkış koduna göre şunları yap:
@@ -128,7 +137,7 @@ Yeni bir `END <görev> rc=<kod>` satırı gördüğünde o görevi commit'le. Ç
 hiç dokunma.
 
 ```powershell
-git add results/pilot_sfix/<veri seti>/<görev>/ results/pilot_sfix/chain.log docs/windows_sfix_pilot_report.md progress.md
+git add results/pilot/<veri seti>/<görev>/ results/pilot/chain.log docs/windows_sfix_pilot_report.md progress.md
 git commit -m "Hafta 3: sampler-fix pilotu — <veri seti>/<görev> (Windows, rc=<kod>)"
 ```
 
