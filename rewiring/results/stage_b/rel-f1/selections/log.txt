@@ -1,0 +1,118 @@
+[12:33:48 +    0.0s rss  0.2G boş  5.4G] === Aşama B seçim başladı; smoke=0
+[12:33:54 +    6.4s rss  1.1G boş  4.9G] --- aday modu two_hop (kollar own, joint, random)
+[12:34:06 +   17.5s rss  1.4G boş  4.9G]     driver-dnf dilim: 1000/3420 (7 ms/örnek, kalan ~0.3 dk)
+[12:34:14 +   25.9s rss  1.5G boş  4.8G]     driver-dnf dilim: 2000/3420 (7 ms/örnek, kalan ~0.2 dk)
+[12:34:23 +   35.1s rss  1.5G boş  5.2G]     driver-dnf dilim: 3000/3420 (8 ms/örnek, kalan ~0.1 dk)
+[12:34:34 +   46.2s rss  1.6G boş  4.9G]     driver-position dilim: 1000/2227 (7 ms/örnek, kalan ~0.1 dk)
+[12:34:43 +   54.5s rss  1.6G boş  4.9G]     driver-position dilim: 2000/2227 (8 ms/örnek, kalan ~0.0 dk)
+[12:34:54 +   66.0s rss  1.2G boş  5.0G]     scorer ['driver-top3']: en iyi epoch 78, koşulan 99, holdout loss 0.1078
+[12:35:19 +   90.9s rss  1.3G boş  5.1G]     scorer ['driver-dnf']: en iyi epoch 17, koşulan 38, holdout loss 0.3430
+[12:35:30 +  101.4s rss  1.3G boş  5.1G]     scorer ['driver-position']: en iyi epoch 5, koşulan 26, holdout loss 0.5697
+[12:36:08 +  139.7s rss  1.4G boş  5.2G]     scorer ['driver-top3', 'driver-dnf', 'driver-position']: en iyi epoch 12, koşulan 33, holdout loss 0.4231
+[12:36:08 +  139.8s rss  1.3G boş  5.2G]   driver-top3 rest: 927 örnek
+[12:36:19 +  151.1s rss  1.3G boş  5.1G]     random: örnek başına seçim ort. 9.64, boş oranı 0.036
+[12:36:19 +  151.1s rss  1.3G boş  5.1G]     own: örnek başına seçim ort. 9.64, boş oranı 0.036
+[12:36:19 +  151.1s rss  1.3G boş  5.1G]     joint: örnek başına seçim ort. 9.64, boş oranı 0.036
+[12:36:19 +  151.1s rss  1.3G boş  5.1G]   driver-top3 val: 588 örnek
+[12:36:27 +  158.7s rss  1.3G boş  5.0G]     random: örnek başına seçim ort. 9.66, boş oranı 0.034
+[12:36:27 +  158.7s rss  1.3G boş  5.0G]     own: örnek başına seçim ort. 9.66, boş oranı 0.034
+[12:36:27 +  158.7s rss  1.3G boş  5.0G]     joint: örnek başına seçim ort. 9.66, boş oranı 0.034
+[12:36:27 +  158.7s rss  1.3G boş  5.0G]   driver-top3 test: 726 örnek
+[12:36:34 +  165.9s rss  1.3G boş  5.0G]     random: örnek başına seçim ort. 7.18, boş oranı 0.282
+[12:36:34 +  165.9s rss  1.3G boş  5.0G]     own: örnek başına seçim ort. 7.18, boş oranı 0.282
+[12:36:34 +  165.9s rss  1.3G boş  5.0G]     joint: örnek başına seçim ort. 7.18, boş oranı 0.282
+[12:36:34 +  165.9s rss  1.3G boş  5.0G]   driver-dnf rest: 7969 örnek
+[12:36:43 +  174.7s rss  1.3G boş  5.0G]     rest: 1000/7969 (9 ms/örnek)
+[12:36:52 +  183.9s rss  1.3G boş  5.0G]     rest: 2000/7969 (9 ms/örnek)
+[12:37:02 +  193.8s rss  1.3G boş  4.9G]     rest: 3000/7969 (9 ms/örnek)
+[12:37:12 +  204.4s rss  1.3G boş  4.8G]     rest: 4000/7969 (10 ms/örnek)
+[12:37:23 +  215.0s rss  1.3G boş  4.8G]     rest: 5000/7969 (10 ms/örnek)
+[12:37:35 +  227.1s rss  1.3G boş  4.9G]     rest: 6000/7969 (10 ms/örnek)
+[12:37:47 +  239.2s rss  1.3G boş  5.0G]     rest: 7000/7969 (10 ms/örnek)
+[12:37:59 +  251.4s rss  1.3G boş  5.0G]     random: örnek başına seçim ort. 9.62, boş oranı 0.038
+[12:38:00 +  251.4s rss  1.3G boş  5.0G]     own: örnek başına seçim ort. 9.62, boş oranı 0.038
+[12:38:00 +  251.4s rss  1.3G boş  5.0G]     joint: örnek başına seçim ort. 9.62, boş oranı 0.038
+[12:38:00 +  251.4s rss  1.3G boş  5.0G]   driver-dnf val: 566 örnek
+[12:38:07 +  258.7s rss  1.3G boş  5.1G]     random: örnek başına seçim ort. 9.68, boş oranı 0.032
+[12:38:07 +  258.7s rss  1.3G boş  5.1G]     own: örnek başına seçim ort. 9.68, boş oranı 0.032
+[12:38:07 +  258.7s rss  1.3G boş  5.1G]     joint: örnek başına seçim ort. 9.68, boş oranı 0.032
+[12:38:07 +  258.7s rss  1.3G boş  5.1G]   driver-dnf test: 702 örnek
+[12:38:14 +  265.6s rss  1.3G boş  5.1G]     random: örnek başına seçim ort. 7.15, boş oranı 0.285
+[12:38:14 +  265.6s rss  1.3G boş  5.1G]     own: örnek başına seçim ort. 7.15, boş oranı 0.285
+[12:38:14 +  265.6s rss  1.3G boş  5.1G]     joint: örnek başına seçim ort. 7.15, boş oranı 0.285
+[12:38:14 +  265.6s rss  1.3G boş  5.1G]   driver-position rest: 5195 örnek
+[12:38:23 +  274.5s rss  1.3G boş  5.2G]     rest: 1000/5195 (9 ms/örnek)
+[12:38:33 +  284.4s rss  1.2G boş  4.8G]     rest: 2000/5195 (9 ms/örnek)
+[12:38:44 +  295.8s rss  0.8G boş  4.7G]     rest: 3000/5195 (10 ms/örnek)
+[12:38:56 +  307.8s rss  0.9G boş  4.8G]     rest: 4000/5195 (11 ms/örnek)
+[12:39:10 +  322.1s rss  0.8G boş  4.7G]     rest: 5000/5195 (11 ms/örnek)
+[12:39:13 +  324.8s rss  0.8G boş  4.7G]     random: örnek başına seçim ort. 9.36, boş oranı 0.064
+[12:39:13 +  324.8s rss  0.8G boş  4.7G]     own: örnek başına seçim ort. 9.36, boş oranı 0.064
+[12:39:13 +  324.8s rss  0.8G boş  4.7G]     joint: örnek başına seçim ort. 9.36, boş oranı 0.064
+[12:39:13 +  324.8s rss  0.8G boş  4.7G]   driver-position val: 499 örnek
+[12:39:20 +  331.7s rss  0.8G boş  4.8G]     random: örnek başına seçim ort. 9.52, boş oranı 0.048
+[12:39:20 +  331.7s rss  0.8G boş  4.8G]     own: örnek başına seçim ort. 9.52, boş oranı 0.048
+[12:39:20 +  331.7s rss  0.8G boş  4.8G]     joint: örnek başına seçim ort. 9.52, boş oranı 0.048
+[12:39:20 +  331.7s rss  0.8G boş  4.8G]   driver-position test: 760 örnek
+[12:39:27 +  338.7s rss  0.8G boş  4.9G]     random: örnek başına seçim ort. 5.70, boş oranı 0.430
+[12:39:27 +  338.7s rss  0.8G boş  4.9G]     own: örnek başına seçim ort. 5.70, boş oranı 0.430
+[12:39:27 +  338.7s rss  0.8G boş  4.9G]     joint: örnek başına seçim ort. 5.70, boş oranı 0.430
+[12:39:27 +  338.7s rss  0.8G boş  4.9G] --- aday modu direct_and_two_hop (kollar own_b, joint_b, random_b)
+[12:39:40 +  351.6s rss  0.9G boş  4.8G]     driver-dnf dilim: 1000/3420 (8 ms/örnek, kalan ~0.3 dk)
+[12:39:49 +  361.2s rss  0.9G boş  4.7G]     driver-dnf dilim: 2000/3420 (9 ms/örnek, kalan ~0.2 dk)
+[12:40:00 +  371.6s rss  1.0G boş  4.7G]     driver-dnf dilim: 3000/3420 (9 ms/örnek, kalan ~0.1 dk)
+[12:40:12 +  384.1s rss  1.0G boş  4.9G]     driver-position dilim: 1000/2227 (8 ms/örnek, kalan ~0.2 dk)
+[12:40:22 +  393.5s rss  1.1G boş  4.8G]     driver-position dilim: 2000/2227 (9 ms/örnek, kalan ~0.0 dk)
+[12:40:34 +  406.1s rss  1.1G boş  4.7G]     scorer ['driver-top3']: en iyi epoch 78, koşulan 99, holdout loss 0.0937
+[12:41:02 +  434.3s rss  1.2G boş  4.7G]     scorer ['driver-dnf']: en iyi epoch 20, koşulan 41, holdout loss 0.3214
+[12:41:16 +  448.3s rss  1.2G boş  4.8G]     scorer ['driver-position']: en iyi epoch 12, koşulan 33, holdout loss 0.5503
+[12:41:56 +  487.9s rss  1.5G boş  4.7G]     scorer ['driver-top3', 'driver-dnf', 'driver-position']: en iyi epoch 12, koşulan 33, holdout loss 0.4088
+[12:41:56 +  487.9s rss  1.4G boş  4.8G]   driver-top3 rest: 927 örnek
+[12:42:10 +  501.9s rss  1.4G boş  5.0G]     random_b: örnek başına seçim ort. 9.64, boş oranı 0.036
+[12:42:10 +  501.9s rss  1.4G boş  5.0G]     own_b: örnek başına seçim ort. 9.64, boş oranı 0.036
+[12:42:10 +  501.9s rss  1.4G boş  5.0G]     joint_b: örnek başına seçim ort. 9.64, boş oranı 0.036
+[12:42:10 +  501.9s rss  1.4G boş  5.0G]   driver-top3 val: 588 örnek
+[12:42:19 +  510.9s rss  1.4G boş  4.9G]     random_b: örnek başına seçim ort. 9.66, boş oranı 0.034
+[12:42:19 +  510.9s rss  1.4G boş  4.9G]     own_b: örnek başına seçim ort. 9.66, boş oranı 0.034
+[12:42:19 +  510.9s rss  1.4G boş  4.9G]     joint_b: örnek başına seçim ort. 9.66, boş oranı 0.034
+[12:42:19 +  510.9s rss  1.4G boş  4.9G]   driver-top3 test: 726 örnek
+[12:42:28 +  519.5s rss  1.4G boş  4.9G]     random_b: örnek başına seçim ort. 7.18, boş oranı 0.282
+[12:42:28 +  519.5s rss  1.4G boş  4.9G]     own_b: örnek başına seçim ort. 7.18, boş oranı 0.282
+[12:42:28 +  519.5s rss  1.4G boş  4.9G]     joint_b: örnek başına seçim ort. 7.18, boş oranı 0.282
+[12:42:28 +  519.5s rss  1.4G boş  4.9G]   driver-dnf rest: 7969 örnek
+[12:42:39 +  530.5s rss  1.4G boş  4.8G]     rest: 1000/7969 (11 ms/örnek)
+[12:42:51 +  542.5s rss  1.4G boş  4.8G]     rest: 2000/7969 (12 ms/örnek)
+[12:43:04 +  555.8s rss  1.4G boş  4.9G]     rest: 3000/7969 (12 ms/örnek)
+[12:43:18 +  569.7s rss  1.4G boş  4.9G]     rest: 4000/7969 (13 ms/örnek)
+[12:43:31 +  583.0s rss  1.4G boş  4.9G]     rest: 5000/7969 (13 ms/örnek)
+[12:43:46 +  597.6s rss  1.3G boş  4.8G]     rest: 6000/7969 (13 ms/örnek)
+[12:44:01 +  612.6s rss  1.3G boş  4.8G]     rest: 7000/7969 (13 ms/örnek)
+[12:44:16 +  627.5s rss  1.4G boş  5.0G]     random_b: örnek başına seçim ort. 9.62, boş oranı 0.038
+[12:44:16 +  627.5s rss  1.4G boş  5.0G]     own_b: örnek başına seçim ort. 9.62, boş oranı 0.038
+[12:44:16 +  627.5s rss  1.4G boş  5.0G]     joint_b: örnek başına seçim ort. 9.62, boş oranı 0.038
+[12:44:16 +  627.5s rss  1.4G boş  5.0G]   driver-dnf val: 566 örnek
+[12:44:25 +  636.7s rss  1.4G boş  4.8G]     random_b: örnek başına seçim ort. 9.68, boş oranı 0.032
+[12:44:25 +  636.7s rss  1.4G boş  4.8G]     own_b: örnek başına seçim ort. 9.68, boş oranı 0.032
+[12:44:25 +  636.7s rss  1.4G boş  4.8G]     joint_b: örnek başına seçim ort. 9.68, boş oranı 0.032
+[12:44:25 +  636.7s rss  1.4G boş  4.8G]   driver-dnf test: 702 örnek
+[12:44:33 +  645.4s rss  1.4G boş  4.8G]     random_b: örnek başına seçim ort. 7.15, boş oranı 0.285
+[12:44:33 +  645.4s rss  1.4G boş  4.8G]     own_b: örnek başına seçim ort. 7.15, boş oranı 0.285
+[12:44:33 +  645.4s rss  1.4G boş  4.8G]     joint_b: örnek başına seçim ort. 7.15, boş oranı 0.285
+[12:44:33 +  645.4s rss  1.4G boş  4.8G]   driver-position rest: 5195 örnek
+[12:44:45 +  656.6s rss  1.4G boş  4.8G]     rest: 1000/5195 (11 ms/örnek)
+[12:44:57 +  668.5s rss  1.4G boş  4.8G]     rest: 2000/5195 (12 ms/örnek)
+[12:45:09 +  681.4s rss  1.4G boş  5.0G]     rest: 3000/5195 (12 ms/örnek)
+[12:45:22 +  694.3s rss  1.4G boş  4.9G]     rest: 4000/5195 (12 ms/örnek)
+[12:45:37 +  708.6s rss  1.4G boş  4.8G]     rest: 5000/5195 (13 ms/örnek)
+[12:45:40 +  711.4s rss  1.4G boş  4.8G]     random_b: örnek başına seçim ort. 9.36, boş oranı 0.064
+[12:45:40 +  711.5s rss  1.4G boş  4.8G]     own_b: örnek başına seçim ort. 9.36, boş oranı 0.064
+[12:45:40 +  711.5s rss  1.4G boş  4.8G]     joint_b: örnek başına seçim ort. 9.36, boş oranı 0.064
+[12:45:40 +  711.5s rss  1.4G boş  4.8G]   driver-position val: 499 örnek
+[12:45:47 +  719.0s rss  1.4G boş  4.8G]     random_b: örnek başına seçim ort. 9.52, boş oranı 0.048
+[12:45:47 +  719.0s rss  1.4G boş  4.8G]     own_b: örnek başına seçim ort. 9.52, boş oranı 0.048
+[12:45:47 +  719.0s rss  1.4G boş  4.8G]     joint_b: örnek başına seçim ort. 9.52, boş oranı 0.048
+[12:45:47 +  719.0s rss  1.4G boş  4.8G]   driver-position test: 760 örnek
+[12:45:54 +  726.4s rss  1.4G boş  4.8G]     random_b: örnek başına seçim ort. 5.70, boş oranı 0.430
+[12:45:54 +  726.4s rss  1.4G boş  4.8G]     own_b: örnek başına seçim ort. 5.70, boş oranı 0.430
+[12:45:54 +  726.4s rss  1.4G boş  4.8G]     joint_b: örnek başına seçim ort. 5.70, boş oranı 0.430
+[12:45:55 +  726.7s rss  1.4G boş  4.8G] === bitti

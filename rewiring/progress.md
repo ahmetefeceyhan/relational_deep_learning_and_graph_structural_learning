@@ -72,7 +72,9 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 - Not: Mac MPS'te boş eklenen kenar tipinde backward iç hata veriyor; smoke config `device: cpu` kullanır.
 
 **Sırada**
-- Seçimlerin tam koşusu (Mac, ~20 dk) ve commit.
+- ~~Seçimlerin tam koşusu~~ yapıldı (Mac, 12 dk): 8 scorer'ın holdout loss'u ve en iyi epoch'u Aşama A ile birebir
+  aynı (`guard_ok=true`). `results/stage_b/rel-f1/selections/` (1.6 MB). Örnek başına ortalama seçim kalan/val'de
+  9.4–9.7, test'te 5.7–7.2 (test'te adaysız örnek oranı top3 %28, dnf %29, position %43).
 - Windows pilotları bitince `configs/rel-f1/<görev>.yaml` yeniden sabitlenir (+ `pilot_sampler: fixed`) → Aşama B
   Windows talimatı (önce smoke, ROCm'da boş kenar tipi kontrolü).
 

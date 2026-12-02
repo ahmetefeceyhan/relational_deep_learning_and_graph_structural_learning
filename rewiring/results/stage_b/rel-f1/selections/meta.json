@@ -1,0 +1,344 @@
+{
+  "config": {
+    "dataset": "rel-f1",
+    "tasks": [
+      "driver-top3",
+      "driver-dnf",
+      "driver-position"
+    ],
+    "gnn_config": "configs/rel-f1/{task}.yaml",
+    "s1_config": "configs/diagnostic/s1.yaml",
+    "s1b_config": "configs/diagnostic/s1b.yaml",
+    "arms": [
+      "full",
+      "rest",
+      "rest+own",
+      "rest+joint",
+      "rest+random",
+      "rest+own_b",
+      "rest+joint_b",
+      "rest+random_b"
+    ],
+    "m": 10,
+    "random_seed": 0,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "final_seeds": 20,
+    "stats": {
+      "alpha": 0.01,
+      "bonferroni_k": 12,
+      "ci": 0.95
+    },
+    "output": {
+      "root": "results/stage_b/rel-f1"
+    },
+    "guards": {
+      "refixed_gnn_configs": true,
+      "selection_holdout": true
+    }
+  },
+  "s1_configs": {
+    "s1": {
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "slice_frac": 0.3,
+      "eval_quantile": 0.7,
+      "cand_cap": 1000,
+      "m": 10,
+      "ppr_alpha": 0.15,
+      "ppr_steps": 3,
+      "recent_days": 365,
+      "rules": [
+        "walks_high",
+        "ppr_high"
+      ],
+      "n_random": 5,
+      "scorer": {
+        "hidden": 32,
+        "head_hidden": 32,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "max_epochs": 200,
+        "patience": 20,
+        "batch_size": 128,
+        "holdout_frac": 0.2,
+        "fractions": [
+          0.25,
+          0.5
+        ]
+      },
+      "probe": {
+        "max_iter": 200,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "l2_regularization": 1.0,
+        "min_samples_leaf": 20
+      },
+      "n_boot": 1000,
+      "text_model": "sentence-transformers/average_word_embeddings_glove.6B.300d",
+      "seeds": {
+        "candidates": 0,
+        "random_rule": 0,
+        "scorer": 0,
+        "fractions": 0,
+        "probe": 0,
+        "bootstrap": 0
+      },
+      "output": {
+        "root": "results/diagnostic/s1"
+      },
+      "candidates": "two_hop"
+    },
+    "_b": {
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "slice_frac": 0.3,
+      "eval_quantile": 0.7,
+      "cand_cap": 1000,
+      "m": 10,
+      "ppr_alpha": 0.15,
+      "ppr_steps": 3,
+      "recent_days": 365,
+      "rules": [
+        "walks_high",
+        "ppr_high"
+      ],
+      "n_random": 5,
+      "scorer": {
+        "hidden": 32,
+        "head_hidden": 32,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "max_epochs": 200,
+        "patience": 20,
+        "batch_size": 128,
+        "holdout_frac": 0.2,
+        "fractions": [
+          0.25,
+          0.5
+        ]
+      },
+      "probe": {
+        "max_iter": 200,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "l2_regularization": 1.0,
+        "min_samples_leaf": 20
+      },
+      "n_boot": 1000,
+      "text_model": "sentence-transformers/average_word_embeddings_glove.6B.300d",
+      "seeds": {
+        "candidates": 0,
+        "random_rule": 0,
+        "scorer": 0,
+        "fractions": 0,
+        "probe": 0,
+        "bootstrap": 0
+      },
+      "output": {
+        "root": "results/diagnostic/s1b"
+      },
+      "candidates": "direct_and_two_hop"
+    }
+  },
+  "commit": "179ffe6297ff1b2b4b270099f42f4a5d41e2366d",
+  "scorers": {
+    "s1": {
+      "driver-top3/own": {
+        "best_epoch": 78,
+        "epochs_run": 99,
+        "holdout_loss": 0.1078370064496994,
+        "n_fit": {
+          "driver-top3": 322
+        },
+        "n_hold": {
+          "driver-top3": 80
+        }
+      },
+      "driver-dnf/own": {
+        "best_epoch": 17,
+        "epochs_run": 38,
+        "holdout_loss": 0.34304627776145935,
+        "n_fit": {
+          "driver-dnf": 2736
+        },
+        "n_hold": {
+          "driver-dnf": 684
+        }
+      },
+      "driver-position/own": {
+        "best_epoch": 5,
+        "epochs_run": 26,
+        "holdout_loss": 0.5696559548377991,
+        "n_fit": {
+          "driver-position": 1782
+        },
+        "n_hold": {
+          "driver-position": 445
+        }
+      },
+      "joint": {
+        "best_epoch": 12,
+        "epochs_run": 33,
+        "holdout_loss": 0.42313187604506614,
+        "n_fit": {
+          "driver-top3": 322,
+          "driver-dnf": 2736,
+          "driver-position": 1782
+        },
+        "n_hold": {
+          "driver-top3": 80,
+          "driver-dnf": 684,
+          "driver-position": 445
+        }
+      }
+    },
+    "_b": {
+      "driver-top3/own": {
+        "best_epoch": 78,
+        "epochs_run": 99,
+        "holdout_loss": 0.09372265636920929,
+        "n_fit": {
+          "driver-top3": 322
+        },
+        "n_hold": {
+          "driver-top3": 80
+        }
+      },
+      "driver-dnf/own": {
+        "best_epoch": 20,
+        "epochs_run": 41,
+        "holdout_loss": 0.32141542434692383,
+        "n_fit": {
+          "driver-dnf": 2736
+        },
+        "n_hold": {
+          "driver-dnf": 684
+        }
+      },
+      "driver-position/own": {
+        "best_epoch": 12,
+        "epochs_run": 33,
+        "holdout_loss": 0.5502915978431702,
+        "n_fit": {
+          "driver-position": 1782
+        },
+        "n_hold": {
+          "driver-position": 445
+        }
+      },
+      "joint": {
+        "best_epoch": 12,
+        "epochs_run": 33,
+        "holdout_loss": 0.4088072996182911,
+        "n_fit": {
+          "driver-top3": 322,
+          "driver-dnf": 2736,
+          "driver-position": 1782
+        },
+        "n_hold": {
+          "driver-top3": 80,
+          "driver-dnf": 684,
+          "driver-position": 445
+        }
+      }
+    }
+  },
+  "holdout_check": {
+    "s1": {
+      "driver-top3/own": {
+        "retrained": 0.1078370064496994,
+        "stage_a": 0.1078370064496994,
+        "ok": true,
+        "best_epoch": [
+          78,
+          78
+        ]
+      },
+      "driver-dnf/own": {
+        "retrained": 0.34304627776145935,
+        "stage_a": 0.34304627776145935,
+        "ok": true,
+        "best_epoch": [
+          17,
+          17
+        ]
+      },
+      "driver-position/own": {
+        "retrained": 0.5696559548377991,
+        "stage_a": 0.5696559548377991,
+        "ok": true,
+        "best_epoch": [
+          5,
+          5
+        ]
+      },
+      "joint": {
+        "retrained": 0.42313187604506614,
+        "stage_a": 0.42313187604506614,
+        "ok": true,
+        "best_epoch": [
+          12,
+          12
+        ]
+      }
+    },
+    "_b": {
+      "driver-top3/own": {
+        "retrained": 0.09372265636920929,
+        "stage_a": 0.09372265636920929,
+        "ok": true,
+        "best_epoch": [
+          78,
+          78
+        ]
+      },
+      "driver-dnf/own": {
+        "retrained": 0.32141542434692383,
+        "stage_a": 0.32141542434692383,
+        "ok": true,
+        "best_epoch": [
+          20,
+          20
+        ]
+      },
+      "driver-position/own": {
+        "retrained": 0.5502915978431702,
+        "stage_a": 0.5502915978431702,
+        "ok": true,
+        "best_epoch": [
+          12,
+          12
+        ]
+      },
+      "joint": {
+        "retrained": 0.4088072996182911,
+        "stage_a": 0.4088072996182911,
+        "ok": true,
+        "best_epoch": [
+          12,
+          12
+        ]
+      }
+    }
+  },
+  "files": {
+    "driver-top3.npz": "ad5a38382eafaad82345788455447eb2ab7180f7ed6d5190ea958bc8a5d4d02b",
+    "driver-dnf.npz": "c389ddeb905af3ed246250cecbea4f3b709bfadc60093c3f9e8e0077e7f79911",
+    "driver-position.npz": "8a90b57b5cc839f802f9042c46f86721cc4ce1cf85bb280803e003f2fc2c64f7"
+  },
+  "guard_ok": true
+}
