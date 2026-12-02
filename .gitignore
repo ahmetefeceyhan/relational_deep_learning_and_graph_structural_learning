@@ -5,6 +5,8 @@ __pycache__/
 *.pt
 *.pth
 *.npz
+# Aşama B seçimleri ve scorer ağırlıkları: bir kez üretilir, Windows GNN koşuları aynı dosyayı okur (küçük)
+!rewiring/results/stage_b/*/selections/*.npz
 *.npy
 data/
 .DS_Store

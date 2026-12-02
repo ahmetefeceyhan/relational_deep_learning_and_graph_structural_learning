@@ -171,3 +171,56 @@ eklenir. Bunlar, S1b Aşama A sonucundan bağımsız olarak koşulur:
     yalnızca bütün seed'ler aynı yönde olduğunda yeter. 20, gerçekçi karışık sonuçlarda da güç bırakır.
 - Son aşamaya geçmeden önce bu sayı config'te sabitlenir. Ara sonuçlar görüldükten sonra değiştirilirse, bu
   ayrı bir ek ve "sonuç görüldükten sonra" notuyla yazılır.
+
+---
+
+## Ek 2 (2026-12-02, herhangi bir Aşama B ölçümünden **önce**) — uygulama ayrıntıları
+
+Kod: `scripts/stage_b_select.py` (seçim), `scripts/stage_b.py` (GNN + analiz), `src/rewiring/rewiring/s1_edges.py`,
+`src/rewiring/eval/stage_b_stats.py`, sampler'da `inject` (`src/rewiring/data/temporal_sampler.py`). Testler:
+`tests/test_stage_b.py` (§7'deki üç test ve fazlası). Bu ek kuralları değiştirmez; ön-kayıtta açık kalan
+uygulama seçimlerini yazar.
+
+**Scorer'lar.**
+- Aşama A scorer'ları diske yazılmamıştı. Aynı dilim örnekleri ve aynı seed'le yeniden eğitilir.
+- Holdout loss'ları Aşama A `summary.json` ile karşılaştırılır (göreli tolerans 1e-4). Tutmazsa `meta.json`
+  `guard_ok=false` olur ve GNN sürücüsü başlamaz (çıkış 5).
+- Ağırlıklar bu kez `selections/scorer*.npz` olarak saklanır.
+
+**Aday alt-örneklemesi (`cand_cap`).**
+- Kalan train'de S1 Geçiş 2 ile aynı rng akışı kullanılır (seed `candidates + 1`, t sırası). Seçim kümeleri
+  S1 ile birebir aynı adaylardan gelir.
+- Val ve test için ayrı akışlar: `candidates + 2` ve `candidates + 3`.
+
+**Rastgele seçim (iv).**
+- Örnek başına seed: `[random_seed, bölme kodu, satır]`. Bölme kodları: kalan 0, val 1, test 2.
+- Seçim işlem sırasından bağımsızdır. S1 ve S1b aynı seed'i kullanır; aday kümeleri farklıdır.
+
+**Kenar tipleri.**
+- Eklemeli kolların hepsinde, dört gerçek tablonun (circuits, constructors, drivers, races) her biri için
+  `(T, s1_to_drivers, drivers)` ve tersi grafa eklenir, kenar seçilmese bile. Bu tipler metadata'ya girer, böylece
+  bütün eklemeli kollarda model mimarisi aynıdır.
+- `full` ve `rest` kollarında bu tipler yoktur. Model RelBench modelinin aynısıdır.
+
+**Ekleme anı.**
+- 1. adımın normal örneklemesinden sonra yapılır.
+- Bu tohum için zaten örneklenmiş düğüm yeniden eklenmez, yalnızca kenar eklenir. Yeni düğümler 1. adım
+  frontier'ına girer ve 2. adımda tohum zamanı filtresiyle genişletilir.
+- Eklenen düğümün zamanı tohum zamanını aşarsa sampler hata verir. Bu yalnızca bir güvenlik kontrolüdür:
+  seçim zaten yalnızca `< t` düğümleri verir.
+
+**Metrik.**
+- position için karar metriği test MAE'dir: tahmin ile hedef arasındaki ortalama mutlak fark, işareti
+  çevrilmiş. RelBench'in nmae değeri de kaydedilir.
+- nmae = MAE / train std olduğundan iki metrik aynı p değerlerini verir.
+
+**Ön-kayıt korumaları (§4).**
+- `configs/rel-f1/<görev>.yaml` düzeltilmiş sampler'lı pilotla yeniden sabitlendiğinde içine `pilot_sampler: fixed`
+  satırı eklenir.
+- Bu satır yoksa sürücü koşmaz. Seçim dosyalarının hash'leri de her koşuda `meta.json` ile karşılaştırılır.
+
+**Bilinen veri özelliği (sonuç görülmeden).**
+- RelBench rel-f1 veritabanı 2009-11'de bitiyor. Test örnekleri ise 2010–2016 arasında.
+- position test sürücülerinin yaklaşık %43'ünün o tarihe kadar hiç geçmişi yok. Bu örneklerde aday da eklenen
+  kenar da yoktur.
+- Bu durum bütün kollarda aynıdır. Val'de geçmişi olmayan sürücü oranı yaklaşık %5'tir.

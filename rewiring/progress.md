@@ -53,6 +53,29 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-02 · Aşama B kodu (seçim + 8 kollu GNN + analiz)
+
+**Yapılan**
+- Sampler'a tohum başına kenar ekleme (`inject`): seçilen düğüm 1. adım düğümü olur, `(T, s1_to_drivers, drivers)`
+  ve tersiyle bağlanır, 2. adımda tohum zamanı filtresiyle genişletilir. Zaten örneklenmiş düğüm yeniden eklenmez.
+- `scripts/stage_b_select.py`: S1/S1b scorer'ları aynı seed'lerle yeniden eğitilir, holdout loss'u Aşama A ile
+  karşılaştırılır (tutmazsa GNN başlamaz). Kalan/val/test için 6 kolun seçimi `results/stage_b/rel-f1/selections/`'a
+  yazılır; scorer ağırlıkları da saklanır.
+- `scripts/stage_b.py`: (görev, kol, seed) başına ayrı süreç, V0 ile aynı eğitim/model seçimi; `--analyse` Δ_sel,
+  Δ_add, Δ_full, kararlar ve birleşik sonuç; `--final` 20 seed + Wilcoxon. Korumalar: GNN config'inde
+  `pilot_sampler: fixed` yoksa ve seçim doğrulanmamışsa koşmaz (çıkış 5).
+- Ön-kayda Ek 2 (ölçümden önce): uygulama ayrıntıları (rng akışları, kenar tipleri, ekleme anı, MAE, korumalar).
+- Testler: `tests/test_stage_b.py` (yön, 2. adım genişletme, tekrar yok, zaman filtresi, gelecek düğüm reddi,
+  gelecekteki satırlar seçimi değiştirmez, ≤ m, istatistik/karar kuralları). Toplam 141 test geçiyor.
+- Not: RelBench rel-f1 veritabanı 2009-11'de bitiyor, test örnekleri 2010–2016; position test sürücülerinin ~%43'ünün
+  geçmişi yok (aday da yok). Bütün kollarda aynı.
+- Not: Mac MPS'te boş eklenen kenar tipinde backward iç hata veriyor; smoke config `device: cpu` kullanır.
+
+**Sırada**
+- Seçimlerin tam koşusu (Mac, ~20 dk) ve commit.
+- Windows pilotları bitince `configs/rel-f1/<görev>.yaml` yeniden sabitlenir (+ `pilot_sampler: fixed`) → Aşama B
+  Windows talimatı (önce smoke, ROCm'da boş kenar tipi kontrolü).
+
 ### Hafta 3 — 2026-12-01 · Windows talimatı: sampler-fix pilot yeniden koşusu
 
 **Yapılan**

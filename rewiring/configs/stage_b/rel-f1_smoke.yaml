@@ -1,0 +1,18 @@
+# Aşama B hat testi (yalnızca kodun uçtan uca koştuğunu gösterir; sonuçları hiçbir karara girmez).
+# Seçim: scripts/stage_b_select.py --config configs/stage_b/rel-f1_smoke.yaml --smoke 150
+smoke: true
+device: cpu        # MPS: boş eklenen kenar tipinde backward iç hatası (PyTorch MPS); hedef makinede yok
+dataset: rel-f1
+tasks: [driver-top3, driver-position]
+gnn_config: configs/rel-f1/{task}.yaml
+gnn_overrides: {train: {epochs: 1, max_steps_per_epoch: 3}}
+s1_config: configs/diagnostic/s1.yaml
+s1b_config: configs/diagnostic/s1b.yaml
+arms: [full, rest, rest+own, rest+joint, rest+random, rest+own_b, rest+joint_b, rest+random_b]
+m: 10
+random_seed: 0
+seeds: [1, 2]
+final_seeds: 2
+stats: {alpha: 0.01, bonferroni_k: 12, ci: 0.95}
+guards: {refixed_gnn_configs: false, selection_holdout: false}
+output: {root: results/_smoke/stage_b/rel-f1}

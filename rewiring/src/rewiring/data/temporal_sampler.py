@@ -45,6 +45,19 @@ from torch_geometric.data import HeteroData
 from torch_geometric.typing import EdgeType, NodeType
 
 
+def injected_edge_types(node_type: NodeType, entity_type: NodeType) -> Tuple[EdgeType, EdgeType]:
+    """Aşama B eklenen kenar tipleri: (T, "s1_to_<E>", E) ve (E, "rev_s1_to_<E>", T)."""
+    return ((node_type, f"s1_to_{entity_type}", entity_type),
+            (entity_type, f"rev_s1_to_{entity_type}", node_type))
+
+
+def add_injected_edge_types(data: HeteroData, node_types, entity_type: NodeType) -> None:
+    """Grafa boş eklenen-kenar tipleri koyar: model (HeteroConv) bu tipler için katman kurar."""
+    for nt in node_types:
+        for et in injected_edge_types(nt, entity_type):
+            data[et].edge_index = torch.zeros(2, 0, dtype=torch.long)
+
+
 class TemporalHeteroLoader:
     """`torch_geometric.loader.NeighborLoader` ile aynı arayüzün bir alt kümesi.
 
@@ -65,6 +78,7 @@ class TemporalHeteroLoader:
         shuffle: bool = False,
         num_workers: int = 0,
         persistent_workers: bool = False,
+        inject: Optional[Tuple[Tensor, List[NodeType], Tensor]] = None,
     ):
         assert temporal_strategy in ("uniform", "last"), (
             f"temporal_strategy={temporal_strategy!r} desteklenmiyor ('uniform' | 'last')"
@@ -86,6 +100,18 @@ class TemporalHeteroLoader:
             nt: data[nt].time for nt in self.node_types if "time" in data[nt]
         }
         self.num_nodes_dict = {nt: data[nt].num_nodes for nt in self.node_types}
+
+        # Aşama B (docs/stage_b_protocol.md §3): tohum başına eklenen düğümler. inject = (ptr, types, gid):
+        # tohum satırı r için ptr[r]:ptr[r+1] aralığındaki girdiler (types[e] tipinde gid[e] düğümü). Her biri
+        # tohumun alt-grafına 1. adım düğümü olarak girer, (T, "s1_to_<E>", E) ve (E, "rev_s1_to_<E>", T)
+        # kenarlarıyla bağlanır ve 2. adımda normal FK kenarlarıyla (tohum zamanı filtresiyle) genişletilir.
+        self.inject = inject
+        if inject is not None:
+            ptr, types, gid = inject
+            assert ptr.numel() == len(self.seed_nodes) + 1 and len(types) == gid.numel() == int(ptr[-1])
+            for nt in set(types):
+                for et in injected_edge_types(nt, self.entity_type):
+                    assert et in self.edge_types, f"{et} grafta yok (add_injected_edge_types çağrılmalı)"
 
         # dst_type -> [(edge_type, (ptr, col))] — CSC komşuluk: her dst düğümü için ona
         # kenar veren src düğümleri. PyG NeighborLoader ile aynı yön: (A, r, B) kenar tipinde
@@ -211,6 +237,39 @@ class TemporalHeteroLoader:
         kept_seed_idx = frontier_seed[kept_group]
         return kept_group, kept_dst_gid, kept_seed_idx
 
+    def _inject(self, batch_idx, seed_times, sampled_index, n_id_list, batch_list, edge_lists, new_frontier):
+        """1. adım sonunda eklenen düğümler (bkz. __init__). Düğüm bu tohum için zaten örneklenmişse yeniden
+        eklenmez, yalnızca doğrudan kenar eklenir. Yeni düğümler 1. adım frontier'ına katılır."""
+        ptr, types, gid = self.inject
+        E = self.entity_type
+        add: Dict[NodeType, Tuple[List[int], List[int], List[int]]] = {}
+        for i, row in enumerate(batch_idx.tolist()):
+            for e in range(int(ptr[row]), int(ptr[row + 1])):
+                nt, g = types[e], int(gid[e])
+                if seed_times is not None and nt in self.time_dict_full:
+                    # Seçim yalnızca t'den önce görünen düğümleri verir; burası yalnızca güvenlik kontrolü.
+                    assert int(self.time_dict_full[nt][g]) <= int(seed_times[i]), "eklenen düğüm gelecekte"
+                key = (g, i)
+                loc = sampled_index[nt].get(key)
+                if loc is None:
+                    loc = len(n_id_list[nt])
+                    sampled_index[nt][key] = loc
+                    n_id_list[nt].append(g)
+                    batch_list[nt].append(i)
+                    a = add.setdefault(nt, ([], [], []))
+                    a[0].append(loc); a[1].append(g); a[2].append(i)
+                fwd, rev = injected_edge_types(nt, E)
+                edge_lists[fwd][0].append(loc)   # eklenen düğüm -> tohum (seed'in yerel indeksi = i)
+                edge_lists[fwd][1].append(i)
+                edge_lists[rev][0].append(i)
+                edge_lists[rev][1].append(loc)
+        for nt, (loc, g, sd) in add.items():
+            t = (torch.tensor(loc, dtype=torch.long), torch.tensor(g, dtype=torch.long),
+                 torch.tensor(sd, dtype=torch.long))
+            if nt in new_frontier:
+                t = tuple(torch.cat([a, b]) for a, b in zip(new_frontier[nt], t))
+            new_frontier[nt] = t
+
     def _sample_batch(self, batch_idx: Tensor) -> HeteroData:
         B = len(batch_idx)
         seeds = self.seed_nodes[batch_idx]
@@ -238,7 +297,7 @@ class TemporalHeteroLoader:
             entity_type: (torch.arange(B), seeds.clone().long(), torch.arange(B))
         }
 
-        for fanout in self.num_neighbors:
+        for hop, fanout in enumerate(self.num_neighbors):
             # Aşama A: her (frontier tipi, edge_type) için vektörize aday toplama —
             # sonuçları hedef node_type'a göre grupla (birden fazla kenar tipi
             # aynı komşu tipine akabilir, ör. results VE qualifying -> races tohumundan).
@@ -299,6 +358,9 @@ class TemporalHeteroLoader:
                         torch.tensor(new_seed, dtype=torch.long),
                     )
 
+            if hop == 0 and self.inject is not None:
+                self._inject(batch_idx, seed_times, sampled_index, n_id_list, batch_list, edge_lists,
+                             new_frontier)
             frontier = new_frontier
             if not frontier:
                 break

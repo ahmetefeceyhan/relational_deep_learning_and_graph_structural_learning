@@ -2,6 +2,7 @@
 # GNN eğitim değerleri configs/rel-f1/<görev>.yaml'dan (yeniden koşulan pilotla sabitlenmiş hali) okunur.
 dataset: rel-f1
 tasks: [driver-top3, driver-dnf, driver-position]
+gnn_config: configs/rel-f1/{task}.yaml   # lr, bs, epoch, fanout, ... (§4); yeniden sabitlenince `pilot_sampler: fixed` eklenir
 s1_config: configs/diagnostic/s1.yaml   # dilim/boşluk, cand_cap, φ ve dondurulmuş scorer'lar buradan
 s1b_config: configs/diagnostic/s1b.yaml # _b kolları (Ek 1a)
 arms: [full, rest, rest+own, rest+joint, rest+random, rest+own_b, rest+joint_b, rest+random_b]   # _b: S1b (Ek 1a)
@@ -11,3 +12,6 @@ seeds: [1, 2, 3, 4, 5]          # ara aşama (t-test)
 final_seeds: 20                 # son raporlama: seed 1–20, t-test + Wilcoxon (Ek 1b)
 stats: {alpha: 0.01, bonferroni_k: 12, ci: 0.95}   # 3 görev × 4 scorer (Ek 1a)
 output: {root: results/stage_b/rel-f1}
+guards:                         # ön-kayıt korumaları (scripts/stage_b.py); ana koşuda ikisi de true kalır
+  refixed_gnn_configs: true     # §4: GNN config'leri düzeltilmiş sampler'lı pilotla yeniden sabitlenmiş olmalı
+  selection_holdout: true       # yeniden eğitilen scorer'ların holdout loss'u Aşama A ile tutmalı
