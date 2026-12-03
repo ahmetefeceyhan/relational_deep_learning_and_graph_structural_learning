@@ -53,6 +53,12 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-03 · Sampler-fix pilotu (Windows, zincir sürüyor)
+
+- rel-f1/driver-top3: rc=0, 14:57 → 21:34 (≈ 6,6 sa). Sırada driver-dnf → driver-position → rel-trial ×2.
+- Hazırlık: eski rel-trial sonuçları `results/pilot_failed_sampler/rel-trial/`'a taşındı (`7ce9e0c`); testler 141/141
+  (`pyamg` venv'e kuruldu). Rapor: `docs/windows_sfix_pilot_report.md`.
+
 ### Hafta 3 — 2026-12-02 · Aşama B kodu (seçim + 8 kollu GNN + analiz)
 
 **Yapılan**
