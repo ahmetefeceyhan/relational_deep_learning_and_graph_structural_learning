@@ -1,0 +1,56 @@
+{
+  "status": "decided",
+  "block": "b1_temporal",
+  "block_hash": "64078079d9ee7d2b",
+  "t": "2026-11-24T23:16:21+03:00",
+  "decision": {
+    "chosen": "templast",
+    "best_by_mean": "tempuniform",
+    "higher_is_better": true,
+    "n_seeds": 5,
+    "tied_with_best": [
+      "templast",
+      "tempuniform"
+    ],
+    "excluded": {},
+    "stats": {
+      "tempuniform": {
+        "mean": 0.6579496870518542,
+        "std": 0.004664552676658546,
+        "scores": {
+          "101": 0.6591836096480059,
+          "102": 0.6501458637681549,
+          "103": 0.660631078587735,
+          "104": 0.6576735957540911,
+          "105": 0.6621142875012844
+        },
+        "cost": 95.30401271999581,
+        "peak_mem": 1.002789376,
+        "mean_gap_to_best": 0.0,
+        "se_gap": 0.0,
+        "tied_with_best": true
+      },
+      "templast": {
+        "mean": 0.656681811480573,
+        "std": 0.006937365782750856,
+        "scores": {
+          "101": 0.6501950062321579,
+          "102": 0.6482784501360354,
+          "103": 0.6629809818664307,
+          "104": 0.6597063067651303,
+          "105": 0.6622483124031111
+        },
+        "cost": 72.14976921998604,
+        "peak_mem": 1.004289536,
+        "mean_gap_to_best": 0.001267875571281185,
+        "se_gap": 0.002072638473872108,
+        "tied_with_best": true
+      }
+    },
+    "rule": "1-SE seed-eşli; eşitlerden en ucuz (maliyet > tepe bellek > ortalama)"
+  },
+  "selected_params": {
+    "temporal_strategy": "last"
+  },
+  "warnings": []
+}
