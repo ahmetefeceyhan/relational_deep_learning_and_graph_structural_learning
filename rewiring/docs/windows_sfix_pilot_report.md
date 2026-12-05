@@ -45,3 +45,22 @@ Talimat: `docs/windows_sfix_pilot_runbook.md`. Bu rapor yalnızca olguları kayd
   (b2 20, b3 15, b4 10, b5 10 koşu).
 - **Tepe GPU belleği:** 3,86 GB (b1, bs512).
 - **Hatalar / yeniden denemeler:** yok.
+
+### 2. rel-f1 / driver-dnf — rc=0
+
+- **Başlangıç / bitiş:** 2026-12-03 21:34:37 → 2026-12-05 03:46:25 (≈ 30 sa 12 dk).
+- **Blok durumları ve seçilenler** (`results/pilot/rel-f1/driver-dnf/report.md`):
+
+| Blok | Durum | Seçilen |
+|---|---|---|
+| b1_bs_lr | decided | `{'batch_size': 256, 'lr': 0.005, 'epochs': 13}` |
+| b2_fanout | decided | `{'num_neighbors': 64}` |
+| b3_channels | decided | `{'channels': 128}` |
+| b4_aggr | decided | `{'aggr': 'sum'}` |
+| b5_temporal | decided | `{'temporal_strategy': 'last'}` |
+
+- **Seed başı gerçek ortalama süre (probe hariç):** b1_bs_lr 1613 sn (60 koşu, 26,9 sa; bs128 ≈ 2070, bs256 ≈ 1500,
+  bs512 ≈ 1290 sn); b2 201 sn (20), b3 205 sn (15), b4 195 sn (10), b5 196 sn (10).
+- **Tepe GPU belleği:** 2,95 GB.
+- **Hatalar / yeniden denemeler:** yok.
+- **Not:** talimattaki tahmin ~1–1,5 gündü; gerçekleşen ≈ 1,26 gün.
