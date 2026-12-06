@@ -64,3 +64,29 @@ Talimat: `docs/windows_sfix_pilot_runbook.md`. Bu rapor yalnızca olguları kayd
 - **Tepe GPU belleği:** 2,95 GB.
 - **Hatalar / yeniden denemeler:** yok.
 - **Not:** talimattaki tahmin ~1–1,5 gündü; gerçekleşen ≈ 1,26 gün.
+
+### 3. rel-f1 / driver-position — rc=0
+
+- **Başlangıç / bitiş:** 2026-12-05 03:46:25 → 2026-12-06 03:56:25. İki oturum:
+  - 1. oturum 03:46:25 → 2026-12-05 21:32:13, kullanıcı Ctrl+C ile durdurdu (rc=130, `b2_fanout` sırasında;
+    makine başka iş için kullanılacaktı). Sürücü yarım koşuyu öldürdü.
+  - 2. oturum 2026-12-06 01:24:04 → 03:56:24, kaldığı yerden (`b2_fanout`) devam etti, rc=0.
+  - Fiili koşu süresi ≈ 20 sa 18 dk (duraklama ≈ 3 sa 52 dk hariç).
+- **Blok durumları ve seçilenler** (`results/pilot/rel-f1/driver-position/report.md`):
+
+| Blok | Durum | Seçilen |
+|---|---|---|
+| b1_bs_lr | decided | `{'batch_size': 256, 'lr': 0.0005, 'epochs': 18}` |
+| b2_fanout | decided | `{'num_neighbors': 64}` |
+| b3_channels | decided | `{'channels': 128}` |
+| b4_aggr | decided | `{'aggr': 'mean'}` |
+| b5_temporal | decided | `{'temporal_strategy': 'uniform'}` |
+
+- **Seed başı gerçek ortalama süre (probe hariç):** b1_bs_lr 1036 sn (60 koşu, 17,3 sa; bs128 ≈ 1340, bs256 ≈ 960,
+  bs512 ≈ 810 sn); b2 182 sn (20), b3 183 sn (15), b4 175 sn (10), b5 175 sn (10).
+- **Tepe GPU belleği:** 2,79 GB.
+- **Hatalar / yeniden denemeler:** yok (yalnızca kullanıcı duraklatması).
+- **Yeniden başlatma notu:** 2026-12-06 01:22 yeniden başlatmada zincir baştan geçti; driver-top3 ve driver-dnf
+  "karar zaten var" ile hemen rc=0 çıktı (`chain.log`'da ek START/END satırları). Bu, ikisinin klasöründe
+  `driver.log`, `report.md`, `state.json`, `timeline.jsonl` dosyalarını yeniden yazdı (sonuç değişmedi); talimat
+  gereği bu görevler yeniden commit'lenmedi.

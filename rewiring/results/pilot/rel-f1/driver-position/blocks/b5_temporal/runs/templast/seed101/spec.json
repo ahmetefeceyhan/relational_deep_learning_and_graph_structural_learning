@@ -1,0 +1,39 @@
+{
+  "mode": "train",
+  "dataset": "rel-f1",
+  "task": "driver-position",
+  "seed": 101,
+  "run_dir": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring\\results\\pilot\\rel-f1\\driver-position\\blocks\\b5_temporal\\runs\\templast\\seed101",
+  "repo_dir": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\rewiring",
+  "params": {
+    "batch_size": 256,
+    "lr": 0.0005,
+    "num_neighbors": 64,
+    "channels": 128,
+    "aggr": "mean",
+    "temporal_strategy": "last",
+    "epochs": 18,
+    "max_steps_per_epoch": 2000,
+    "max_total_steps": 20000
+  },
+  "model": {
+    "num_layers": 2,
+    "gnn": "sage",
+    "norm": "batch_norm"
+  },
+  "data": {
+    "text_dim": null,
+    "max_text_len": null,
+    "cache_dir": "C:\\relational_deep_learning_and_graph_structural_learning\\relational_deep_learning_and_graph_structural_learning\\.cache\\relbench_examples",
+    "missing": {
+      "strategy": "median_mode_mask"
+    }
+  },
+  "runtime": {
+    "min_free_ram_gb": 1.5,
+    "heartbeat_every_steps": 25,
+    "hang_minutes": 30,
+    "hang_minutes_setup": 240,
+    "probe_batches": 5
+  }
+}
