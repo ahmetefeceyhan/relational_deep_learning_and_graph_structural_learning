@@ -90,3 +90,24 @@ Talimat: `docs/windows_sfix_pilot_runbook.md`. Bu rapor yalnızca olguları kayd
   "karar zaten var" ile hemen rc=0 çıktı (`chain.log`'da ek START/END satırları). Bu, ikisinin klasöründe
   `driver.log`, `report.md`, `state.json`, `timeline.jsonl` dosyalarını yeniden yazdı (sonuç değişmedi); talimat
   gereği bu görevler yeniden commit'lenmedi.
+
+### 4. rel-trial / study-outcome — rc=0
+
+- **Başlangıç / bitiş:** 2026-12-06 03:56:25 → 2026-12-07 22:13:18 (≈ 42 sa 17 dk), tek oturum.
+- **Blok durumları ve seçilenler** (`results/pilot/rel-trial/study-outcome/report.md`):
+
+| Blok | Durum | Seçilen |
+|---|---|---|
+| b1_temporal | decided | `{'temporal_strategy': 'uniform'}` |
+| b2_bs_lr | decided | `{'batch_size': 1024, 'lr': 0.001, 'epochs': 8}` |
+| b3_fanout | decided | `{'num_neighbors': 32}` |
+| b4_channels | decided | `{'channels': 64}` |
+| b5_aggr | decided | `{'aggr': 'mean'}` |
+
+- **Seed başı gerçek ortalama süre (probe hariç):** b1_temporal 1023 sn (10 koşu, 2,8 sa); b2_bs_lr 1619 sn (80 koşu,
+  36,0 sa; bs128 ≈ 3095, bs256 ≈ 1680, bs512 ≈ 1020, bs1024 ≈ 682 sn); b3 185 sn (20), b4 182 sn (15),
+  b5 182 sn (10).
+- **Sürücü blok tahmini ile karşılaştırma:** b1 tahmin ~2,0 sa / gerçek 2,8 sa; b2 tahmin ~28,2 sa / gerçek 36,0 sa.
+- **Tepe GPU belleği:** 1,85 GB (rapor tabloları; probe'larda en yüksek 1,70 GB).
+- **Hatalar / yeniden denemeler:** yok.
+- **Not:** talimattaki tahmin ~1–1,5 gündü; gerçekleşen ≈ 1,76 gün.

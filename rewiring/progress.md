@@ -53,11 +53,12 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
-### Hafta 3 — 2026-12-03/06 · Sampler-fix pilotu (Windows, zincir sürüyor)
+### Hafta 3 — 2026-12-03/07 · Sampler-fix pilotu (Windows, zincir sürüyor)
 
 - rel-f1/driver-top3: rc=0, 12-03 14:57 → 21:34 (≈ 6,6 sa).
 - rel-f1/driver-dnf: rc=0, 12-03 21:34 → 12-05 03:46 (≈ 30,2 sa).
-- rel-f1/driver-position: rc=0, 12-05 03:46 → 12-06 03:56 (≈ 20,3 sa fiili; arada kullanıcı duraklatması). Sırada rel-trial ×2.
+- rel-f1/driver-position: rc=0, 12-05 03:46 → 12-06 03:56 (≈ 20,3 sa fiili; arada kullanıcı duraklatması).
+- rel-trial/study-outcome: rc=0, 12-06 03:56 → 12-07 22:13 (≈ 42,3 sa). Sırada rel-trial/study-adverse (son görev).
 - Hazırlık: eski rel-trial sonuçları `results/pilot_failed_sampler/rel-trial/`'a taşındı (`7ce9e0c`); testler 141/141
   (`pyamg` venv'e kuruldu). Rapor: `docs/windows_sfix_pilot_report.md`.
 
