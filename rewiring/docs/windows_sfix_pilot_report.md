@@ -111,3 +111,46 @@ Talimat: `docs/windows_sfix_pilot_runbook.md`. Bu rapor yalnızca olguları kayd
 - **Tepe GPU belleği:** 1,85 GB (rapor tabloları; probe'larda en yüksek 1,70 GB).
 - **Hatalar / yeniden denemeler:** yok.
 - **Not:** talimattaki tahmin ~1–1,5 gündü; gerçekleşen ≈ 1,76 gün.
+
+### 5. rel-trial / study-adverse — rc=0
+
+- **Başlangıç / bitiş:** 2026-12-07 22:13:18 → 2026-12-14 22:04:18 (takvim ≈ 167 sa 51 dk; fiili koşu ≈ 128 sa 40 dk,
+  kapalı/boşta ≈ 39 sa 11 dk). Beş oturum:
+
+| Oturum | Başlangıç | Son kayıt | Bitiş nedeni | Yarıda kalan koşu |
+|---|---|---|---|---|
+| 1 | 12-07 22:13:18 | 12-09 10:43:28 | beklenmeyen kapanma (elektrik kesintisi) | `bs256_lr0.0001/seed102`, epoch 84 |
+| 2 | 12-09 23:28:53 | 12-10 13:04:40 | beklenmeyen kapanma (elektrik kesintisi) | `bs128_lr0.0001/seed103`, epoch 1 |
+| 3 | 12-10 16:24:51 | 12-11 17:08:32 | beklenmeyen kapanma (elektrik kesintisi) | `bs128_lr0.005/seed104`, epoch 28 |
+| 4 | 12-12 02:12:27 | 12-12 05:29:13 | Windows Update yeniden başlatması (rc=1073807364) | `bs256_lr0.0001/seed104`, epoch 89 |
+| 5 | 12-12 19:31:24 | 12-14 22:04:18 | tamamlandı (rc=0) | — |
+
+- **Blok durumları ve seçilenler** (`results/pilot/rel-trial/study-adverse/report.md`):
+
+| Blok | Durum | Seçilen |
+|---|---|---|
+| b1_temporal | decided | `{'temporal_strategy': 'last'}` |
+| b2_bs_lr | decided | `{'batch_size': 512, 'lr': 0.005, 'epochs': 49}` |
+| b3_fanout | decided | `{'num_neighbors': 64}` |
+| b4_channels | decided | `{'channels': 128}` |
+| b5_aggr | decided | `{'aggr': 'mean'}` |
+
+- **Seed başı gerçek ortalama süre (probe hariç):** b1_temporal 3111 sn (10 koşu, 8,6 sa); b2_bs_lr 4294 sn (80 koşu,
+  95,4 sa; bs128 ≈ 6208, bs256 ≈ 5805, bs512 ≈ 3209, bs1024 ≈ 1953 sn); b3 1580 sn (20, 8,8 sa), b4 1572 sn
+  (15, 6,6 sa), b5 1574 sn (10, 4,4 sa). Toplam 135 koşu, 123,8 sa.
+- **Sürücü blok tahmini ile karşılaştırma:** b1 ~6,6 / 8,6 sa; b2 ~78,0 / 95,4 sa; b3 ~13,8 / 8,8 sa;
+  b4 ~10,4 / 6,6 sa; b5 ~7,1 / 4,4 sa (tahmin / gerçek).
+- **Tepe GPU belleği:** 1,28 GB (b2, bs1024).
+- **Hatalar / yeniden denemeler:** koşu hatası, ıraksama veya dışlanan aday yok. Yarıda kalan dört koşu baştan
+  koşuldu (toplam ≈ 3,6 sa hesap kaybı); yarım denemeler `attempts/attempt1` altında duruyor.
+- **Not:** talimattaki tahmin ~1–1,5 gündü (ölçülmemişti); fiili koşu ≈ 5,4 gün.
+
+## Zincir sonu
+
+- `ALL DONE` 2026-12-14 22:04:18; beş görevin beşi de rc=0. `chain.log`'daki 2026-12-12T05:29:13 tarihli `ALL DONE`
+  satırı geçersizdir: Windows kapanırken yazıldı, study-adverse o sırada bitmemişti.
+- Her yeniden başlatmada biten dört görev "karar zaten var" ile hemen rc=0 çıktı. Bu, klasörlerindeki `driver.log`,
+  `report.md`, `state.json`, `timeline.jsonl` dosyalarına yalnızca oturum kaydı ve zaman damgası ekledi; kararlar ve
+  koşu sonuçları değişmedi. Bu dosyalar zincir bitince ayrı bir commit'le eklendi (görev 3'teki nota ek).
+- Sürücünün "git çalışma ağacı temiz değil (13/21 dosya)" uyarıları bu log dosyalarından, henüz commit'lenmemiş
+  sonuçlardan ve iki eski `_smoke_memprobe` log'undan geliyordu; kod değişikliği yok.
