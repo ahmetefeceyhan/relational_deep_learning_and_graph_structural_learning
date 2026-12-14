@@ -1,8 +1,8 @@
 # Pilot raporu — rel-trial / study-outcome
 
-_Otomatik üretildi: 2026-12-07T22:13:09+03:00 · protokol: `docs/pilot_protocol.md` · config sha256: `c28f03db2cb8`_
+_Otomatik üretildi: 2026-12-12T19:31:13+03:00 · protokol: `docs/pilot_protocol.md` · config sha256: `c28f03db2cb8`_
 
-- **Durum:** tamamlandı (çıkış kodu 0) · son güncelleme 2026-12-07T22:13:09+03:00
+- **Durum:** tamamlandı (çıkış kodu 0) · son güncelleme 2026-12-12T19:31:13+03:00
 - **Metrik:** roc_auc (yüksek iyi) · **seed'ler:** [101, 102, 103, 104, 105] · yalnızca val (test hiç yüklenmedi)
 - **Sabit (tasarım):** {'num_layers': 2, 'gnn': 'sage', 'norm': 'batch_norm'} · **eğitim sınırları:** {'max_epochs': 100, 'max_total_steps': 20000, 'max_steps_per_epoch': 2000}
 

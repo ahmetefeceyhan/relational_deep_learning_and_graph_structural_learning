@@ -1,8 +1,8 @@
 # Pilot raporu — rel-f1 / driver-top3
 
-_Otomatik üretildi: 2026-12-03T21:34:30+03:00 · protokol: `docs/pilot_protocol.md` · config sha256: `2ab241fe07b5`_
+_Otomatik üretildi: 2026-12-12T19:30:07+03:00 · protokol: `docs/pilot_protocol.md` · config sha256: `2ab241fe07b5`_
 
-- **Durum:** tamamlandı (çıkış kodu 0) · son güncelleme 2026-12-03T21:34:30+03:00
+- **Durum:** tamamlandı (çıkış kodu 0) · son güncelleme 2026-12-12T19:30:06+03:00
 - **Metrik:** roc_auc (yüksek iyi) · **seed'ler:** [101, 102, 103, 104, 105] · yalnızca val (test hiç yüklenmedi)
 - **Sabit (tasarım):** {'num_layers': 2, 'gnn': 'sage', 'norm': 'batch_norm'} · **eğitim sınırları:** {'max_epochs': 100, 'max_total_steps': 20000, 'max_steps_per_epoch': 2000}
 

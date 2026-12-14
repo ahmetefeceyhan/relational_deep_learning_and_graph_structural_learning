@@ -1,8 +1,8 @@
 # Pilot raporu — rel-f1 / driver-position
 
-_Otomatik üretildi: 2026-12-06T03:56:18+03:00 · protokol: `docs/pilot_protocol.md` · config sha256: `2ab241fe07b5`_
+_Otomatik üretildi: 2026-12-12T19:30:51+03:00 · protokol: `docs/pilot_protocol.md` · config sha256: `2ab241fe07b5`_
 
-- **Durum:** tamamlandı (çıkış kodu 0) · son güncelleme 2026-12-06T03:56:18+03:00
+- **Durum:** tamamlandı (çıkış kodu 0) · son güncelleme 2026-12-12T19:30:51+03:00
 - **Metrik:** nmae (düşük iyi) · **seed'ler:** [101, 102, 103, 104, 105] · yalnızca val (test hiç yüklenmedi)
 - **Sabit (tasarım):** {'num_layers': 2, 'gnn': 'sage', 'norm': 'batch_norm'} · **eğitim sınırları:** {'max_epochs': 100, 'max_total_steps': 20000, 'max_steps_per_epoch': 2000}
 
