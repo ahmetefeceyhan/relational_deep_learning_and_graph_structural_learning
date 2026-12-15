@@ -1,0 +1,87 @@
+[orkestra] seed 1: ayrı süreçte başlıyor
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[device] GPU bulundu: AMD Radeon RX 9060 XT (torch.cuda backend)
+Fetching 24 files:   0%|          | 0/24 [00:00<?, ?it/s]Fetching 24 files: 100%|██████████| 24/24 [00:00<00:00, 1499.80it/s]
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\relbench\modeling\graph.py:132: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\b\pytorch\torch\csrc\utils\tensor_numpy.cpp:212.)
+  pkey_index = torch.from_numpy(pkey_index[mask].astype(int).values)
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\data\dataset.py:587: UserWarning: Weights only load failed. Please file an issue to make `torch.load(weights_only=True)` compatible in your case. Please use `torch.serialization.add_safe_globals([numpy._core.multiarray.scalar])` to allowlist this global.
+  self._tensor_frame, self._col_stats = torch_frame.load(
+  0%|          | 0/11 [00:00<?, ?it/s]                                      Traceback (most recent call last):
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\scripts\run_baseline.py", line 487, in <module>
+    main()
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\scripts\run_baseline.py", line 473, in main
+    run = run_seed(seed)
+          ^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\scripts\run_baseline.py", line 428, in run_seed
+    train_loss = train_one_epoch(model, optimizer, loader_dict, entity_table)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\scripts\run_baseline.py", line 374, in train_one_epoch
+    pred = model(batch, task.entity_table)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring\src\rewiring\backbones\model.py", line 112, in forward
+    x_dict = self.encoder(batch.tf_dict)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\relbench\modeling\nn.py", line 91, in forward
+    node_type: self.encoders[node_type](tf) for node_type, tf in tf_dict.items()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\nn\models\resnet.py", line 197, in forward
+    x, _ = self.encoder(tf)
+           ^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\nn\encoder\stypewise_encoder.py", line 84, in forward
+    x = self.encoder_dict[stype.value](feat, col_names)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\nn\base.py", line 84, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\nn\encoder\stype_encoder.py", line 169, in forward
+    x = self.encode_forward(feat, col_names)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch_frame\nn\encoder\stype_encoder.py", line 312, in encode_forward
+    return self.emb(feat)
+           ^^^^^^^^
+  File "C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1951, in __getattr__
+    def __getattr__(self, name: str) -> Union[Tensor, "Module"]:
+
+KeyboardInterrupt

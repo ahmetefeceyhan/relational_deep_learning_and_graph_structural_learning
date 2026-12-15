@@ -53,6 +53,13 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-15/16 · V0 ana koşuları + Aşama B (Windows, zincir sürüyor)
+
+- Hazırlık: testler 141/141. GPU kontrol koşusu (driver-position rest+own seed 1) 6/6 ölçütü geçti (937 sn eğitim).
+  Zincir 2026-12-15 23:31:51'de başladı (ilk deneme Ctrl+C ile kesildi, sonuç kaybı yok).
+- rel-f1 V0 tamam (3 görev × 5 seed, hepsi rc=0, ölçütler ✅). Aşama B ara aşama 2026-12-16 00:07:43'te başladı.
+  Ayrıntı: `docs/windows_stage_b_v0_report.md`.
+
 ### Hafta 3 — 2026-12-15 · Config'lerin yeniden sabitlenmesi (sampler-fix pilotu)
 
 - `configs/rel-f1/{driver-top3,driver-dnf,driver-position}.yaml` yeni pilotla güncellendi. `configs/rel-trial/{study-outcome,study-adverse}.yaml`

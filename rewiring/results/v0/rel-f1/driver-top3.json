@@ -1,0 +1,168 @@
+{
+  "dataset": "rel-f1",
+  "task": "driver-top3",
+  "task_type": "TaskType.BINARY_CLASSIFICATION",
+  "tune_metric": "roc_auc",
+  "higher_is_better": true,
+  "clamp": null,
+  "device": "cuda",
+  "git": {
+    "commit": "5b155c798a064a5d3794b463603a600ffd4b0af5",
+    "dirty": false,
+    "consistent": true
+  },
+  "seed_isolation": "ayr\u0131 OS s\u00fcreci",
+  "config": {
+    "dataset": "rel-f1",
+    "task": "driver-top3",
+    "pilot_sampler": "fixed",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "train": {
+      "lr": 0.001,
+      "batch_size": 128,
+      "epochs": 4,
+      "max_steps_per_epoch": 2000
+    },
+    "model": {
+      "channels": 128,
+      "aggr": "mean",
+      "num_layers": 2,
+      "gnn": "sage",
+      "norm": "batch_norm"
+    },
+    "sampler": {
+      "num_neighbors": 64,
+      "temporal_strategy": "last"
+    },
+    "data": {
+      "text_dim": null,
+      "max_text_len": null,
+      "cache_dir": "../.cache/relbench_examples",
+      "missing": {
+        "strategy": "median_mode_mask"
+      }
+    },
+    "runtime": {
+      "min_free_ram_gb": null
+    },
+    "output": {
+      "results_path": "results/v0/rel-f1/driver-top3.json",
+      "pred_dir": "results/_preds/rel-f1/driver-top3"
+    }
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "epochs": 4,
+  "hyperparams": {
+    "lr": 0.001,
+    "batch_size": 128,
+    "channels": 128,
+    "aggr": "mean",
+    "num_layers": 2,
+    "num_neighbors": 64,
+    "temporal_strategy": "last",
+    "gnn": "sage"
+  },
+  "runs": [
+    {
+      "seed": 1,
+      "best_val": 0.8054863736539392,
+      "best_epoch": 4,
+      "val_curve": [
+        0.7799179373241835,
+        0.7917614807116877,
+        0.8038737883212987,
+        0.8054863736539392
+      ],
+      "test": 0.7950721153846154,
+      "test_metrics": {
+        "roc_auc": 0.7950721153846154
+      },
+      "train_seconds": 17.831918200012296
+    },
+    {
+      "seed": 2,
+      "best_val": 0.7947537223844763,
+      "best_epoch": 4,
+      "val_curve": [
+        0.7730375732382505,
+        0.7762269086739173,
+        0.7931590546666428,
+        0.7947537223844763
+      ],
+      "test": 0.7854501985785953,
+      "test_metrics": {
+        "roc_auc": 0.7854501985785953
+      },
+      "train_seconds": 15.401088699989486
+    },
+    {
+      "seed": 3,
+      "best_val": 0.7945387110067907,
+      "best_epoch": 2,
+      "val_curve": [
+        0.7535611259429145,
+        0.7945387110067907,
+        0.7836627188188708,
+        0.7754922864668256
+      ],
+      "test": 0.7889122596153846,
+      "test_metrics": {
+        "roc_auc": 0.7889122596153846
+      },
+      "train_seconds": 15.332317000022158
+    },
+    {
+      "seed": 4,
+      "best_val": 0.8005948648115963,
+      "best_epoch": 3,
+      "val_curve": [
+        0.7761194029850746,
+        0.7843435881815413,
+        0.8005948648115963,
+        0.800254430130261
+      ],
+      "test": 0.7833533653846154,
+      "test_metrics": {
+        "roc_auc": 0.7833533653846154
+      },
+      "train_seconds": 15.858308399969246
+    },
+    {
+      "seed": 5,
+      "best_val": 0.8062568310906453,
+      "best_epoch": 3,
+      "val_curve": [
+        0.7771407070290802,
+        0.7903459891419254,
+        0.8062568310906453,
+        0.8004873591227537
+      ],
+      "test": 0.8077053720735785,
+      "test_metrics": {
+        "roc_auc": 0.8077053720735785
+      },
+      "train_seconds": 15.489061600004788
+    }
+  ],
+  "test_mean": 0.7920986622073578,
+  "test_std_ddof1": 0.009788338256117753,
+  "mean_train_seconds_per_seed": 15.982538779999595,
+  "published": {
+    "metric": "roc_auc",
+    "value": 0.7554,
+    "source": "RelBench makalesi (Robinson et al. 2024, arXiv:2407.20060), RDL/GNN, rel-f1/driver-top3, \u00e7oklu-seed ortalamas\u0131 = 0.7554\u00b10.0063. Ba\u011f\u0131ms\u0131z teyit: Wydmuch et al. 2024 (arXiv:2411.11829) Tablo 1."
+  },
+  "deviation_from_published": 0.036698662207357846
+}

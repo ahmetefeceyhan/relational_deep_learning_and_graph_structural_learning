@@ -1,0 +1,72 @@
+# Windows raporu: V0 ana koşuları + Aşama B (rel-f1)
+
+Talimat: `docs/windows_stage_b_v0_runbook.md`. Bu rapor yalnızca olguları kaydeder; skor yorumu yoktur.
+
+## Hazırlık (§3) — 2026-12-15
+
+- **Makine:** DESKTOP-BCQ0BV0, Windows 11 Pro, AMD Ryzen 5 2600X; GPU AMD Radeon RX 9060 XT
+  (torch 2.9.1+rocm7.2.1, `torch.cuda` backend).
+- **Commit:** `5b155c7` (Hafta 3: Windows talimatı — GPU kontrol koşusu + V0 (rel-f1, rel-trial) ve Aşama B (ara + son)
+  tek zincir). Çalışma ağacı temiz; yalnızca izlenmeyen iki eski `results/_smoke_memprobe_rel-trial_*.log` var.
+- **Kurulum:** `pip install -e .` rc=0.
+- **Testler:** **141 geçti**, 18 uyarı (652 sn).
+- `results/v0/` yoktu; `results/stage_b/rel-f1/` altında yalnızca `selections/` vardı.
+
+## Kontrol koşusu (§4) — 2026-12-15
+
+Komut: `scripts/stage_b.py --task driver-position --arm rest+own --seed 1` (log: `results/stage_b_check.log`).
+
+| # | Ölçüt | Sonuç |
+|---|---|---|
+| 1 | rc = 0 | ✅ |
+| 2 | `results/stage_b/rel-f1/driver-position/rest+own/seed1.json` var | ✅ |
+| 3 | `meta.device` GPU | ✅ `cuda` |
+| 4 | `val_curve` uzunluğu 24, tüm değerler sonlu | ✅ |
+| 5 | `injected` train/val/test; `edges_per_example` > 0, `max_per_example` ≤ 10 | ✅ 9,36 / 9,52 / 5,70; max 10 / 10 / 10 |
+| 6 | `meta.git.dirty == false` | ✅ (commit `5b155c7`) |
+
+- Süre: `train_seconds` = 937 sn, duvar saati 965 sn. Dosya ana koşunun parçası olarak kaldı.
+
+## Zincir başlatma ve yeniden başlatmalar
+
+- İlk deneme 2026-12-15 23:26:52'de başladı. driver-top3 seed 1 süreci 23:27:34'te ilk epoch'ta `KeyboardInterrupt` ile
+  kesildi (pencereye Ctrl+C gitti), ardından süreç takılı kaldı. Pencere kapatıldı, geride süreç kalmadı. Yarım log
+  `results/v0/rel-f1/driver-top3.log.1` olarak saklandı. Sonuç dosyası yazılmamıştı.
+- Zincir 2026-12-15 23:31:51'de aynı blokla yeniden başlatıldı. Zincir log'unda ilk denemenin END'siz `START` satırı
+  duruyor.
+
+## Adım 1 — rel-f1 V0
+
+| Görev | Başlangıç | Bitiş | rc |
+|---|---|---|---|
+| driver-top3 | 2026-12-15 23:31:51 | 23:35:24 | 0 |
+| driver-dnf | 23:35:24 | 23:50:01 | 0 |
+| driver-position | 23:50:01 | 2026-12-16 00:07:43 | 0 |
+
+Kabul ölçütleri (`results/v0/rel-f1/<görev>.json`):
+
+| # | Ölçüt | top3 | dnf | position |
+|---|---|---|---|---|
+| 1 | `runs` 5 eleman (seed 1–5), `seed_isolation` dolu | ✅ | ✅ | ✅ |
+| 2 | `git.dirty == false`, `git.consistent == true` | ✅ | ✅ | ✅ |
+| 3 | `hyperparams` ve `epochs` config ile aynı | ✅ (4) | ✅ (13) | ✅ (24) |
+| 4 | her seed'de `val_curve` uzunluğu = `epochs`, değerler sonlu | ✅ | ✅ | ✅ |
+| 5 | `device` GPU | ✅ `cuda` | ✅ `cuda` | ✅ `cuda` |
+| 6 | driver-position `clamp == [2.0, 31.0]` | — | — | ✅ |
+
+| Görev | `test_mean` | `test_std_ddof1` | seed başına `best_epoch` (1–5) | seed başına eğitim süresi |
+|---|---|---|---|---|
+| driver-top3 | 0.792099 | 0.009788 | 4, 4, 2, 3, 3 | ~16 sn |
+| driver-dnf | 0.728131 | 0.013891 | 13, 11, 13, 13, 11 | ~149 sn |
+| driver-position | 0.577139 | 0.014421 | 16, 23, 24, 20, 20 | ~181 sn |
+
+- `.pt` veya 50 MB üstü dosya yok. Tahminler `results/_preds/rel-f1/<görev>/` altında (312 KB).
+
+## Adım 2 — Aşama B ara aşama
+
+- Başlangıç 2026-12-16 00:07:43. Sürüyor.
+- İlk ölçüm: driver-top3'te 27 koşu bitti, ortalama 57 sn/koşu, başarısız koşu yok.
+
+## Hatalar
+
+- Python hatası yok. Tek kesinti yukarıdaki Ctrl+C.

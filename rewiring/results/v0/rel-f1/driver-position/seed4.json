@@ -1,0 +1,94 @@
+{
+  "seed": 4,
+  "best_val": 0.44612284157738646,
+  "best_epoch": 20,
+  "val_curve": [
+    0.9407575237309428,
+    0.8305921565763092,
+    0.7358033146268541,
+    0.6599085951056155,
+    0.6044341456841071,
+    0.5712257059499389,
+    0.5519160762865057,
+    0.5482855637070777,
+    0.5509801776080131,
+    0.5184092636085753,
+    0.5473771853280223,
+    0.4897210598627084,
+    0.4660495082254865,
+    0.4696621332518045,
+    0.45881321834409927,
+    0.45924563100650284,
+    0.4943514860489312,
+    0.47839169954977434,
+    0.45380232526380176,
+    0.44612284157738646,
+    0.4573786071335023,
+    0.4495884213718044,
+    0.45643125727097683,
+    0.46860379870332447
+  ],
+  "test": 0.5936083310375696,
+  "test_metrics": {
+    "nmae": 0.5936083310375696
+  },
+  "train_seconds": 180.75787010003114,
+  "meta": {
+    "task_type": "TaskType.REGRESSION",
+    "tune_metric": "nmae",
+    "higher_is_better": false,
+    "clamp": [
+      2.0,
+      31.0
+    ],
+    "device": "cuda",
+    "git": {
+      "commit": "5b155c798a064a5d3794b463603a600ffd4b0af5",
+      "dirty": false
+    },
+    "config": {
+      "dataset": "rel-f1",
+      "task": "driver-position",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.0005,
+        "batch_size": 256,
+        "epochs": 24,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "mean",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "uniform"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-position.json",
+        "pred_dir": "results/_preds/rel-f1/driver-position"
+      }
+    }
+  }
+}
