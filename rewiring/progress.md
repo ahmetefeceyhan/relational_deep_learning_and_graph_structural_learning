@@ -61,7 +61,9 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
   study-adverse 83 (49).
 - Eski config'e göre değişenler: top3 fanout 32→64, channels 64→128, aggr sum→mean. dnf'de değişiklik yok. position
   fanout 32→64, channels 256→128, aggr sum→mean, temporal last→uniform.
-- Sırada: V0 (rel-f1, rel-trial) + Aşama B için Windows talimatı.
+- Windows talimatı: `docs/windows_stage_b_v0_runbook.md`. Önce GPU'da tek kontrol koşusu yapılır (driver-position
+  rest+own seed 1, boş kenar tipi). Sonra tek zincir: rel-f1 V0 → Aşama B ara aşama (5 seed, 120 koşu) → rel-trial V0 →
+  Aşama B son raporlama (`--final`, seed 6–20). Tahmini süre ~1–1,5 gün; adım bittikçe commit.
 
 ### Hafta 3 — 2026-12-03/14 · Sampler-fix pilotu (Windows, zincir tamamlandı)
 
