@@ -1,15 +1,18 @@
 # V0 ana deney sabitleri — rel-f1 / driver-dnf (binary_classification · roc_auc)
-# Kaynak (ESKİ, hatalı sampler; yeniden sabitlenecek): results/pilot_failed_sampler/rel-f1/driver-dnf/ (5/5 blok decided, dondurulmuş). Protokol: docs/pilot_protocol.md.
+# Kaynak: results/pilot/rel-f1/driver-dnf/ (düzeltilmiş sampler'la yeniden koşulan pilot, pilot.yaml (§4 sırası), 5/5 blok decided,
+# dondurulmuş; Windows, 2026-12-03 → 14). Protokol: docs/pilot_protocol.md. Eski (hatalı sampler) değerler:
+# results/pilot_failed_sampler/ — kullanılmaz.
 # Tüm hiperparametreler yalnızca buradan okunur; aynı görevin TÜM varyantları bu değerlerle koşar
 # (adım bütçesi eşitliği, protokol §5).
 dataset: rel-f1
 task: driver-dnf
+pilot_sampler: fixed     # düzeltilmiş sampler'lı pilotla sabitlendi (Aşama B koruması, stage_b_protocol.md §4)
 seeds: [1, 2, 3, 4, 5]   # ana deney seed'leri (pilot 101–105'ten ayrı, protokol §3)
 
 train:
   lr: 0.005                 # pilot b1_bs_lr
   batch_size: 256           # pilot b1_bs_lr
-  epochs: 19                 # protokol §11: Blok 1b best_by_mean (pilot 1-SE kararı E=13, değişmedi)
+  epochs: 13                 # protokol §11: b1_bs_lr best_by_mean (pilot 1-SE kararı E=13)
   max_steps_per_epoch: 2000   # RelBench gnn_entity.py
 
 model:

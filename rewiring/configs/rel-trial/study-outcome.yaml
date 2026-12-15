@@ -1,0 +1,41 @@
+# V0 ana deney sabitleri — rel-trial / study-outcome (binary_classification · roc_auc)
+# Kaynak: results/pilot/rel-trial/study-outcome/ (düzeltilmiş sampler'la yeniden koşulan pilot, pilot_v2.yaml (§12 sırası), 5/5 blok decided,
+# dondurulmuş; Windows, 2026-12-03 → 14). Protokol: docs/pilot_protocol.md. Eski (hatalı sampler) değerler:
+# results/pilot_failed_sampler/ — kullanılmaz.
+# Tüm hiperparametreler yalnızca buradan okunur; aynı görevin TÜM varyantları bu değerlerle koşar
+# (adım bütçesi eşitliği, protokol §5).
+dataset: rel-trial
+task: study-outcome
+pilot_sampler: fixed     # düzeltilmiş sampler'lı pilotla sabitlendi (Aşama B koruması, stage_b_protocol.md §4)
+seeds: [1, 2, 3, 4, 5]   # ana deney seed'leri (pilot 101–105'ten ayrı, protokol §3)
+
+train:
+  lr: 0.001                 # pilot b2_bs_lr
+  batch_size: 1024           # pilot b2_bs_lr
+  epochs: 10                 # protokol §11: b2_bs_lr best_by_mean (pilot 1-SE kararı E=8)
+  max_steps_per_epoch: 2000   # RelBench gnn_entity.py
+
+model:
+  channels: 64            # pilot b4_channels
+  aggr: mean                # pilot b5_aggr
+  num_layers: 2            # tasarım gereği sabit (protokol §2)
+  gnn: sage
+  norm: batch_norm
+
+sampler:
+  num_neighbors: 32        # pilot b3_fanout (FK başına)
+  temporal_strategy: uniform  # pilot b1_temporal
+
+data:
+  text_dim: 50        # pilot_v2.yaml datasets.rel-trial
+  max_text_len: 100
+  cache_dir: ../.cache/relbench_examples
+  missing:
+    strategy: median_mode_mask   # protokol §9
+
+runtime:
+  min_free_ram_gb: 1.5
+
+output:
+  results_path: results/v0/rel-trial/study-outcome.json
+  pred_dir: results/_preds/rel-trial/study-outcome

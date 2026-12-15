@@ -17,7 +17,7 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 ### Ay 1 — Pipeline Engineering, Bug Remediation & Scalable Solvers
 - **Hafta 1: Codebase Setup & Confound Control Fixes**
   - [~] Reusable PyG pipeline + saf-PyTorch neighbor sampler entegrasyonu
-  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); rel-f1 pilotu üç görevde koşuldu (Windows, 2026-11-16 → 19) ve sabitlendi (`configs/rel-f1/<görev>.yaml`, epoch: protokol §11); diğer veri setlerinin pilotları bekliyor
+  - [~] Batch size / lr (ve diğer eğitim sabitleri) — PDF'teki sabit değerler yerine V0 pilotuyla test tabanlı seçim; protokol ön-kayıtlı (`docs/pilot_protocol.md`); sampler düzeltmesi sonrası pilot yeniden koşuldu (Windows, 2026-12-03 → 14); rel-f1 (3 görev) ve rel-trial (study-outcome, study-adverse) sabitlendi (`configs/<veri seti>/<görev>.yaml`, epoch: protokol §11, 2026-12-15); site-success ve diğer veri setleri bekliyor
   - [x] rel-stack nullable FK `int64` cast hatasının düzeltilmesi — S1 (RelBench ile aynı), flag yok; rel-stack/rel-avito/rel-f1'de RelBench kenar kümesiyle birebir (`docs/nullable_fk_literature.md` §10)
 - **Hafta 2: Performance Profiling**
   - [x] rel-trial (5.4M) ve rel-hm (16.7M) skorlama hattının profili: aday madenciliği mi, öznitelik gömme mi >4 sa darboğazı? — ikisi de değil: korelasyon skorlaması (uygulama hatası, düzeltildi) ve ER çözücü (faktörizasyon + çift başına çözüm → Hafta 3–4)
@@ -52,6 +52,16 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 3 — 2026-12-15 · Config'lerin yeniden sabitlenmesi (sampler-fix pilotu)
+
+- `configs/rel-f1/{driver-top3,driver-dnf,driver-position}.yaml` yeni pilotla güncellendi. `configs/rel-trial/{study-outcome,study-adverse}.yaml`
+  eklendi. Hepsinde `pilot_sampler: fixed` var; Aşama B koruması geçiyor. Testler 141/141.
+- Epoch = §11 `best_by_mean` (1-SE değeri parantezde): top3 4 (3), dnf 13 (13), position 24 (18), study-outcome 10 (8),
+  study-adverse 83 (49).
+- Eski config'e göre değişenler: top3 fanout 32→64, channels 64→128, aggr sum→mean. dnf'de değişiklik yok. position
+  fanout 32→64, channels 256→128, aggr sum→mean, temporal last→uniform.
+- Sırada: V0 (rel-f1, rel-trial) + Aşama B için Windows talimatı.
 
 ### Hafta 3 — 2026-12-03/14 · Sampler-fix pilotu (Windows, zincir tamamlandı)
 
