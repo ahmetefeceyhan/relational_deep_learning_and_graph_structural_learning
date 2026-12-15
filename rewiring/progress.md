@@ -28,8 +28,8 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 
 ### Ay 2 — Dual Structural Optimizer & SOTA Backbones
 - **Hafta 5–6: Differentiable Information Filtering**
-  - [ ] Kolon (g_Ti) ve tablo (s_Ti) için Hard-Concrete L0 kapıları — *2026-11-26: Cheng & Luo baseline'ı olarak (katkı değil)*
-  - [ ] VIB sıkıştırma katmanı
+  - [~] Kolon (g_Ti) ve tablo (s_Ti) için Hard-Concrete L0 kapıları — *2026-11-26: Cheng & Luo baseline'ı olarak (katkı değil)*; kod + testler 2026-12-15, config taslak (`docs/cheng_luo_baseline.md`)
+  - [~] VIB sıkıştırma katmanı — aynı
   - [ ] rel-f1 ve rel-trial toy görevlerinde filtreleme davranışı doğrulaması
 - **Hafta 7–8: Schema Rewiring & Atomic Route Integration**
   - [ ] RELGNN şema ayrıştırıcı: köprü/hub düğümleri üzerinde atomic route çıkarımı
@@ -59,6 +59,35 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
   Zincir 2026-12-15 23:31:51'de başladı (ilk deneme Ctrl+C ile kesildi, sonuç kaybı yok).
 - rel-f1 V0 tamam (3 görev × 5 seed, hepsi rc=0, ölçütler ✅). Aşama B ara aşama 2026-12-16 00:07:43'te başladı.
   Ayrıntı: `docs/windows_stage_b_v0_report.md`.
+
+### Hafta 3 — 2026-12-15 (2) · Cheng & Luo baseline kodu (Mac; config taslak)
+
+- Aşama B Windows'ta koşarken sonraki iş olarak başlatıldı. Aşama B'nin sonucundan bağımsız: hangi sonuç çıkarsa
+  çıksın makalede baseline olarak gerekiyor.
+- Yazılanlar:
+  - `filtering/gates.py`: Hard-Concrete L0, VIB, adım bazlı sıcaklık azaltımı.
+  - `rewiring/templates.py`: knn, two_hop, behavioral ve temporal şablonları (C&L ile birebir), FK alanları,
+    sızıntı denetimli transform.
+  - `backbones/structural_optimizer.py`: V0 gövdesi + kapılar + şablon mesajları.
+  - `scripts/run_cheng_luo.py`: süreç izolasyonu, eşik seçimi, V0'a karşı seed eşleştirmeli `--analyse`.
+  - `configs/cheng_luo/{rel-f1,rel-trial}.yaml`: `status: draft`; sürücü kilitlenmemiş config'i koşmaz.
+- Yayınlanan koddan farklar (V0 gövdesi, eşit bütçe, adım bazlı azaltım, regresyon uyarlaması):
+  `docs/cheng_luo_baseline.md` §2.
+- Testler: `tests/test_cheng_luo.py` 17 test. Bunlardan biri, kapılar ve şablonlar kapalıyken modelin V0 ile aynı
+  çıktıyı verdiğini aynı ağırlıklarla doğruluyor. Toplam 158/158.
+- Smoke (Mac CPU, karara girmez): rel-f1 top3 ve position, `cl` ve `cl_filter_only` kolları uçtan uca koştu.
+  rel-f1'de 140 şablon var. Şablonlu kol adım başına ~3× maliyetli; en büyük pay two_hop kenarlarında (256
+  tohumda 5,2M kenar).
+
+**Açık uçlar (kullanıcı kararı, kilitlemeden önce):** `docs/cheng_luo_baseline.md` §5:
+- kollar (yalnızca `cl` mi, ablasyonlar da mı);
+- veri setleri;
+- weight_decay;
+- şablon conv aggr;
+- C&L varsayılanları;
+- seed sayısı.
+
+Kararlar kapanınca config kilitlenir ve Windows talimatı yazılır.
 
 ### Hafta 3 — 2026-12-15 · Config'lerin yeniden sabitlenmesi (sampler-fix pilotu)
 

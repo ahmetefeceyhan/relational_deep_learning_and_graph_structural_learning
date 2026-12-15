@@ -1,0 +1,31 @@
+# Hat testi (yalnızca kodun uçtan uca koştuğunu gösterir; hiçbir karara girmez).
+smoke: true
+status: locked
+device: cpu
+dataset: rel-f1
+tasks: [driver-top3, driver-position]
+gnn_config: configs/rel-f1/{task}.yaml
+gnn_overrides: {train: {epochs: 2, max_steps_per_epoch: 3}}
+smoke_rows: 256          # val/test ilk N satır
+seeds: [1]
+v0_results: results/v0/rel-f1/{task}
+cl:
+  strategies: all
+  lambda_w: 0.001
+  lambda_g: 0.01
+  lambda_h: 0.01
+  beta_vib: 0.001
+  hc_init_logit: 2.0
+  hc_tau_start: 2.0
+  hc_tau_end: 0.3
+  warmup_frac: 0.1
+  knn_k: 10
+  recent_k: 5
+  sim_threshold: 0.8
+  gate_thresholds: [0.5, 0.9]
+  weight_decay: 0.0
+arms:
+  cl: {}
+  cl_filter_only: {strategies: none}
+stats: {alpha: 0.01, ci: 0.95}
+output: {root: results/_smoke/cheng_luo/rel-f1}
