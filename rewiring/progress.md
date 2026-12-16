@@ -71,8 +71,9 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 - Geriye dönük tarama: pilot, V0 ve Aşama B'nin diğer 84 sonucu temiz; pilot sonuçları bu sorundan etkilenmemiş.
 - Bellek sondası: joint, own'dan büyük alt graf örneklemiyor; enjeksiyon her kolda batch'i ~7,5× büyütüyor.
   Ayrıntı: `docs/windows_stage_b_v0_report.md` "Mac incelemesi".
-- Açık uç: Windows'ta yeniden başlatma sonrası driver-position'ın kalan 35 koşusu; GPU tepe belleğinin
-  koşu sonucuna yazılması (karar bekliyor).
+- Sürücü ayrıca epoch başına GPU tepe belleğini kaydediyor (`gpu_mem`) ve val 3 epoch aynı kalırsa eğitimi hemen
+  kesiyor. Windows yeniden başlatma talimatı: `docs/windows_stage_b_v0_runbook.md` §8.
+- Açık uç: Windows'ta driver-position'ın kalan 36 koşusu, rel-trial V0 ve son raporlama (§8 zinciri).
 
 ### Hafta 3 — 2026-12-15/16 · V0 ana koşuları + Aşama B (Windows, zincir DURDURULDU)
 

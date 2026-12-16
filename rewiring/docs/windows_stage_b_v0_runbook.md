@@ -207,3 +207,60 @@ Dosya: `docs/windows_stage_b_v0_report.md`. Her commit'te güncellenir. İçeri�
 `ALL DONE` satırı görünce:
 1. Son adımı commit'le.
 2. Kullanıcıya kısaca bildir: her adımın durumu, toplam süre, push edilecek commit'ler.
+
+## 8. Yeniden başlatma — 2026-12-16 (karantina sonrası)
+
+Durum: rel-f1 V0 tamam; Aşama B ara aşamada top3 40/40, dnf 40/40, position 4/40 (rest+joint seed 1 karantinada,
+`results/stage_b/rel-f1/_invalid/`). Kalan: position 36 koşu → rel-trial V0 (2 görev) → Aşama B son raporlama.
+Neden ve ölçümler: `docs/windows_stage_b_v0_report.md` "Mac incelemesi".
+
+Yeni sürücü davranışı (`fd5357e`, `1aab553`):
+- Epoch satırının sonunda `gpu_peak=<allocated>/<reserved>GB`; sonuç JSON'unda `gpu_mem`.
+- val skoru art arda 3 epoch bit bit aynıysa eğitim hemen kesilir. Bozuk sonuç (bu durum, sonlu olmayan ya da
+  aralık dışı tahmin) asıl yola yazılmaz, `_invalid/` altına gider; çıkış 3, orkestra `BAŞARISIZ` yazar ve sonraki
+  koşuya geçer.
+
+**Ön hazırlık (kullanıcı):**
+1. Makineyi yeniden başlat. GPU kullanan uygulamaları (tarayıcı, oyun, video) kapalı tut; makinenin uykuya geçmesini
+   kapat.
+2. Ajan şunları doğrular (yalnızca okuma/çekme):
+   ```powershell
+   cd C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning
+   git pull --ff-only
+   git log --oneline -1          # fd5357e veya sonrası
+   git status --short            # boş olmalı (meta.git.dirty == false)
+   cd rewiring
+   ..\.venv\Scripts\python.exe -m pytest tests\test_stage_b.py -q   # 19 passed
+   ```
+   `git status` boş değilse dur, kullanıcıya bildir.
+
+**Zincir (kullanıcının bağımsız PowerShell penceresinde; pencere kapatılmaz):**
+
+```powershell
+cd C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning\rewiring
+$env:PYTHONUTF8 = "1"
+$py = "..\.venv\Scripts\python.exe"
+New-Item -ItemType Directory -Force results\v0\rel-trial, results\stage_b\rel-f1 | Out-Null
+$log = "results\stage_b_v0_chain.log"
+function Step($name, $cmdline, $out) {
+  "START $name  $(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $log
+  cmd /c "$cmdline > $out 2>&1"
+  "END $name rc=$LASTEXITCODE  $(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $log
+}
+Step "stage_b interim (resume)" "$py scripts\stage_b.py" "results\stage_b\rel-f1\run_interim.log"
+foreach ($t in "study-outcome", "study-adverse") {
+  Step "v0 rel-trial/$t" "$py scripts\run_baseline.py --config configs\rel-trial\$t.yaml" "results\v0\rel-trial\$t.log"
+}
+Step "stage_b final" "$py scripts\stage_b.py --final" "results\stage_b\rel-f1\run_final.log"
+"ALL DONE  $(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $log
+```
+
+**İzleme (ajan, ~1 saatte bir, yalnızca okuma):**
+- `run_interim.log`'da ilk `rest+own_b` ve ilk `rest+joint` koşusunun `gpu_peak` değerleri rapora yazılır.
+  reserved 7,5 GB'ı geçerse ya da bir epoch ilk epoch'lardan 5 kat yavaşsa kullanıcıya bildir (kart taşıyor olabilir).
+- `BAŞARISIZ` ya da `[akıl sağlığı]` satırı görülürse: ilgili `_invalid/` dosyasının `sanity_errors`, `val_curve`,
+  `gpu_mem` alanlarını ve log'un son 40 satırını rapora yaz, kullanıcıya bildir. Zinciri durdurma; orkestra sonraki
+  koşuya geçer. Aynı koşu bir sonraki başlatmada yeniden denenir.
+- Interim adımı `rc=1` ile biterse (eksik koşu var) analiz yazılmamıştır; final adımı da aynı nedenle eksik kalabilir.
+  Bu durumda karar MacBook'ta.
+- Adım sonu commit'leri §6'daki gibi.
