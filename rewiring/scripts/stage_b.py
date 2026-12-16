@@ -119,7 +119,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
     from relbench.modeling.graph import get_node_train_table_input
 
     from rewiring.backbones.model import Model
-    from rewiring.eval.run_sanity import check_run
+    from rewiring.eval.run_sanity import check_run, longest_identical_run
     from rewiring.data.missing import make_graph, stable_stype_proposal
     from rewiring.data.temporal_sampler import TemporalHeteroLoader, add_injected_edge_types
     from rewiring.data.text_embedder import GloveTextEmbedding
@@ -221,6 +221,15 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         return torch.cat(out).numpy()
 
     best, best_ep, best_state, curve, steps_total = None, None, None, [], 0
+    max_same = int(S.cfg["sanity"]["max_identical_val_epochs"])
+    gpu = device.type == "cuda"
+    gpu_mem = {"epoch_peak_alloc_gb": [], "epoch_peak_reserved_gb": []} if gpu else None
+    if gpu:
+        torch.cuda.reset_peak_memory_stats(device)
+        try:
+            gpu_mem["device_total_gb"] = torch.cuda.mem_get_info(device)[1] / 1e9
+        except Exception:   # bazı ROCm sürümlerinde desteklenmiyor; yalnızca kayıt
+            gpu_mem["device_total_gb"] = None
     t0 = time.perf_counter()
     for ep in range(1, C["train"]["epochs"] + 1):
         model.train()
@@ -238,9 +247,20 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         steps_total += steps
         score = float(task.evaluate(predict(loaders["val"]), tables["val"])[tune])
         curve.append(score)
-        print(f"[{task_name} {arm} seed {seed}] epoch {ep:02d} val_{tune}={score:.4f}", flush=True)
+        mem = ""
+        if gpu:   # epoch tepe belleği (train + val); bir sonraki epoch için sıfırlanır
+            a_gb = torch.cuda.max_memory_allocated(device) / 1e9
+            r_gb = torch.cuda.max_memory_reserved(device) / 1e9
+            gpu_mem["epoch_peak_alloc_gb"].append(a_gb)
+            gpu_mem["epoch_peak_reserved_gb"].append(r_gb)
+            torch.cuda.reset_peak_memory_stats(device)
+            mem = f" gpu_peak={a_gb:.2f}/{r_gb:.2f}GB"
+        print(f"[{task_name} {arm} seed {seed}] epoch {ep:02d} val_{tune}={score:.4f}{mem}", flush=True)
         if best is None or (score > best if hib else score < best):   # eşitlikte ilk epoch kalır
             best, best_ep, best_state = score, ep, copy.deepcopy(model.state_dict())
+        if longest_identical_run(curve) > max_same:   # bozuk hesap (2026-12-16): saatlerce sürmeden kes
+            print(f"[{task_name} {arm} seed {seed}] val {max_same + 1} epoch art arda bit bit aynı — eğitim kesildi", flush=True)
+            break
     secs = time.perf_counter() - t0
     model.load_state_dict(best_state)
     pred = predict(loaders["test"])
@@ -248,6 +268,10 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
     res = {"task": task_name, "arm": arm, "seed": seed, "best_val": best, "best_epoch": best_ep, "val_curve": curve,
            "test_metrics": test_metrics, "n_train_rows": len(tables["train"].df), "total_steps": steps_total,
            "train_seconds": secs, "injected": inj_stats, "tune_metric": tune, "higher_is_better": hib}
+    if gpu:
+        gpu_mem["peak_alloc_gb"] = max(gpu_mem["epoch_peak_alloc_gb"], default=None)
+        gpu_mem["peak_reserved_gb"] = max(gpu_mem["epoch_peak_reserved_gb"], default=None)
+        res["gpu_mem"] = gpu_mem
     if clamp is None:
         res["metric"], res["value"], res["score"] = "roc_auc", test_metrics["roc_auc"], test_metrics["roc_auc"]
     else:
@@ -256,8 +280,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         res["metric"], res["value"], res["score"] = "mae", mae, -mae   # pozitif = daha iyi (§5)
     res["meta"] = {"git": git_state(), "device": str(device), "stage_b_config": S.cfg, "gnn_config": C,
                    "gnn_config_sha256": sha256(S.gnn_cfg_path(task_name)), "selection_sha256": sha256(sel_path)}
-    res["sanity_errors"] = check_run(pred, curve, test_metrics, clamp,
-                                     int(S.cfg["sanity"]["max_identical_val_epochs"]))
+    res["sanity_errors"] = check_run(pred, curve, test_metrics, clamp, max_same)
     print(f"[{task_name} {arm} seed {seed}] best epoch {best_ep}, test {res['metric']}={res['value']:.4f} "
           f"({secs:.0f} sn)", flush=True)
     return res

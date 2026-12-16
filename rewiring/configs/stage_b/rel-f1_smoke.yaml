@@ -16,3 +16,4 @@ final_seeds: 2
 stats: {alpha: 0.01, bonferroni_k: 12, ci: 0.95}
 guards: {refixed_gnn_configs: false, selection_holdout: false}
 output: {root: results/_smoke/stage_b/rel-f1}
+sanity: {max_identical_val_epochs: 2}
