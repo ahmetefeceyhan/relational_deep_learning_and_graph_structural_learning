@@ -192,3 +192,43 @@ def test_analyse_uses_random_b_for_b_scorers():
     assert r["tasks"]["t"]["own_b"]["sel"]["mean"] == pytest.approx(-0.05)
     assert r["tasks"]["t"]["own_b"]["verdict"] == "fark yok"
     assert r["tasks"]["t"]["own"]["separation"] == "ayırmaya değer"
+
+
+# --- akıl sağlığı denetimi (rewiring.eval.run_sanity) -------------------------------------------------------
+
+from rewiring.eval.run_sanity import check_run, longest_identical_run  # noqa: E402
+
+
+def _good_curve():
+    return [1.04, 0.96, 0.88, 0.80, 0.74, 0.68, 0.63]
+
+
+def test_sanity_accepts_normal_run():
+    pred = np.float32([1.0, 3.7, 20.0, 11.5])          # float32 sınır yuvarlaması kabul edilir
+    assert check_run(pred, _good_curve(), {"nmae": 0.55}, (1.0, 20.0), 2) == []
+    assert check_run(np.float32([3.7, 5.0]), _good_curve(), {"nmae": 0.55}, (3.7, 18.3), 2) == []
+    assert check_run(np.float32([0.0, 0.3, 1.0]), [0.7, 0.71, 0.71], {"roc_auc": 0.74}, None, 2) == []
+
+
+def test_sanity_rejects_2026_12_16_gpu_corruption():
+    # driver-position rest+joint seed 1: epoch 10'dan sonra val bit bit aynı, test nmae 9.35e27
+    curve = _good_curve()[:3] + [0.5544136919925513] * 15
+    errs = check_run(np.array([1.0, 6.6e28]), curve, {"nmae": 9.346202968415335e27}, (1.0, 20.0), 2)
+    assert any("aralığı" in e for e in errs) and any("bit bit aynı" in e for e in errs)
+
+
+@pytest.mark.parametrize("pred,curve,metrics,clamp", [
+    ([np.nan, 0.5], [0.7, 0.72], {"roc_auc": 0.7}, None),
+    ([0.2, 1.3], [0.7, 0.72], {"roc_auc": 0.7}, None),
+    ([2.0, 3.0], [0.6, float("nan")], {"nmae": 0.6}, (1.0, 20.0)),
+    ([2.0, 3.0], [0.6, 0.55], {"nmae": float("inf")}, (1.0, 20.0)),
+    ([2.0, 3.0], [0.6, 0.55, 0.55, 0.55], {"nmae": 0.55}, (1.0, 20.0)),
+])
+def test_sanity_rejects_each_failure(pred, curve, metrics, clamp):
+    assert check_run(np.array(pred), curve, metrics, clamp, 2)
+
+
+def test_longest_identical_run():
+    assert longest_identical_run([]) == 0
+    assert longest_identical_run([1.0]) == 1
+    assert longest_identical_run([1.0, 2.0, 2.0, 2.0, 3.0, 3.0]) == 3

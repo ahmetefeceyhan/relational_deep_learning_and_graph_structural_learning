@@ -15,3 +15,5 @@ output: {root: results/stage_b/rel-f1}
 guards:                         # ön-kayıt korumaları (scripts/stage_b.py); ana koşuda ikisi de true kalır
   refixed_gnn_configs: true     # §4: GNN config'leri düzeltilmiş sampler'lı pilotla yeniden sabitlenmiş olmalı
   selection_holdout: true       # yeniden eğitilen scorer'ların holdout loss'u Aşama A ile tutmalı
+sanity:                         # sonuç yazılmadan önceki denetim (rewiring.eval.run_sanity); ön-kayıt değeri değil
+  max_identical_val_epochs: 2   # val skoru art arda >2 epoch bit bit aynıysa koşu geçersiz (GPU bozulması, 2026-12-16)

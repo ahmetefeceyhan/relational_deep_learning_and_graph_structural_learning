@@ -12,7 +12,9 @@ GNN hiperparametreleri yalnızca `configs/rel-f1/<görev>.yaml`'dan okunur. Koll
     cd rewiring && ../.venv/bin/python scripts/stage_b.py [--config configs/stage_b/rel-f1.yaml] [--final]
     cd rewiring && ../.venv/bin/python scripts/stage_b.py --analyse [--final]
 
-Çıkış: 0 tamam · 1 eksik koşu var · 5 ön-kayıt koruması (config yeniden sabitlenmemiş / seçim doğrulanmamış).
+Çıkış: 0 tamam · 1 eksik koşu var · 3 akıl sağlığı denetimi düştü (sonuç `<root>/_invalid/` altına yazılır,
+asıl yola yazılmaz; `rewiring.eval.run_sanity`) · 5 ön-kayıt koruması (config yeniden sabitlenmemiş / seçim
+doğrulanmamış).
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ import numpy as np
 import yaml
 
 REPO_DIR = Path(__file__).resolve().parent.parent
+EXIT_SANITY = 3
 EXIT_GUARD = 5
 
 
@@ -75,6 +78,10 @@ class Setup:
     def out(self, task: str, arm: str, seed: int) -> Path:
         return self.root / task / arm / f"seed{seed}.json"
 
+    def invalid_out(self, task: str, arm: str, seed: int) -> Path:
+        """Denetimden düşen ya da elle karantinaya alınan sonuçlar; orkestra ve analiz bunları görmez."""
+        return self.root / "_invalid" / task / arm / f"seed{seed}.json"
+
     def guard(self) -> list[str]:
         """Ön-kayıt korumaları (§4, §3): GNN config'leri düzeltilmiş sampler'lı pilotla yeniden sabitlenmiş olmalı;
         seçim dosyaları yeniden eğitilen scorer'ların Aşama A ile tuttuğunu kaydetmiş ve değişmemiş olmalı."""
@@ -112,6 +119,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
     from relbench.modeling.graph import get_node_train_table_input
 
     from rewiring.backbones.model import Model
+    from rewiring.eval.run_sanity import check_run
     from rewiring.data.missing import make_graph, stable_stype_proposal
     from rewiring.data.temporal_sampler import TemporalHeteroLoader, add_injected_edge_types
     from rewiring.data.text_embedder import GloveTextEmbedding
@@ -248,6 +256,8 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         res["metric"], res["value"], res["score"] = "mae", mae, -mae   # pozitif = daha iyi (§5)
     res["meta"] = {"git": git_state(), "device": str(device), "stage_b_config": S.cfg, "gnn_config": C,
                    "gnn_config_sha256": sha256(S.gnn_cfg_path(task_name)), "selection_sha256": sha256(sel_path)}
+    res["sanity_errors"] = check_run(pred, curve, test_metrics, clamp,
+                                     int(S.cfg["sanity"]["max_identical_val_epochs"]))
     print(f"[{task_name} {arm} seed {seed}] best epoch {best_ep}, test {res['metric']}={res['value']:.4f} "
           f"({secs:.0f} sn)", flush=True)
     return res
@@ -380,6 +390,13 @@ def main() -> int:
         print("\n".join(errs), flush=True)
         return EXIT_GUARD
     res = run_one(S, a.task, a.arm, a.seed)
+    if res["sanity_errors"]:
+        bad = S.invalid_out(a.task, a.arm, a.seed)
+        write_json_atomic(bad, res)
+        for e in res["sanity_errors"]:
+            print(f"[akıl sağlığı] {a.task} {a.arm} seed {a.seed}: {e}", flush=True)
+        print(f"[akıl sağlığı] sonuç geçersiz; {bad.relative_to(REPO_DIR)} altına yazıldı.", flush=True)
+        return EXIT_SANITY
     write_json_atomic(S.out(a.task, a.arm, a.seed), res)
     return 0
 
