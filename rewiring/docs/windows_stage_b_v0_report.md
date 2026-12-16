@@ -98,6 +98,32 @@ Kabul ölçütleri (`results/v0/rel-f1/<görev>.json`):
 - Not: `injected` istatistikleri rest+own ile aynı (örnek başına ~9,4 kenar, max 10); bellek farkının kaynağı bu
   raporda ölçülmedi.
 
+## Mac incelemesi (2026-12-16)
+
+- **Karantina:** `driver-position/rest+joint/seed1.json` → `results/stage_b/rel-f1/_invalid/` (README'de neden).
+  Orkestra yeniden başlatılınca bu koşuyu baştan yapar.
+- **Koruma:** sürücü artık sonucu yazmadan önce denetliyor (`rewiring.eval.run_sanity`): sonlu olmayan veya çıkış
+  aralığı (sigmoid [0,1] / regresyon clamp) dışındaki tahmin, sonlu olmayan metrik ya da art arda >2 epoch bit bit
+  aynı val skoru → sonuç `_invalid/` altına, çıkış kodu 3, orkestra BAŞARISIZ sayar. Bu koşu iki ölçütten de düşerdi.
+- **Geriye dönük tarama:** pilot (615 koşu), eski sampler'lı pilot (541), V0 ve Aşama B'nin diğer 84 sonucunda aynı
+  iz yok: plato, sonlu olmayan değer, yavaş epoch (>5× medyan) yok. Pilotun GPU tepe belleği en çok 3,86 GB
+  (enjeksiyonsuz). Zincir boyunca koşu sürelerinde birikme yok; bozulma bu koşuda epoch 10'dan sonra aniden başladı.
+- **Bellek sondası (Mac CPU, driver-position seed 1, 1 epoch, karara girmez):**
+
+| Kol | Train batch düğüm ort / max | Train batch kenar ort / max | Eval batch düğüm max | Tepe RSS (GB) |
+|---|---|---|---|---|
+| rest | 32 671 / 36 587 | 70 090 / 78 416 | 51 630 | 3,53 |
+| rest+own | 251 321 / 266 919 | 292 468 / 311 396 | 312 205 | 7,64 |
+| rest+joint | 246 881 / 261 538 | 288 642 / 306 606 | 317 140 | 7,32 |
+| rest+random | 178 622 / 192 083 | 219 786 / 236 323 | 243 977 | 7,21 |
+| rest+own_b | 234 093 / 249 307 | 281 898 / 300 695 | 267 524 | 6,92 |
+| rest+joint_b | 232 113 / 245 142 | 277 555 / 295 277 | 302 151 | 7,34 |
+
+  Joint, own'dan büyük alt graf örneklemiyor; own Windows'ta iki kez (kontrol + ara aşama) sorunsuz bitti. Enjeksiyon
+  her kolda batch alt grafını ~7,5× büyütüyor: eklenen `races`/`constructors` düğümleri 1. adım frontier'ına katılıp
+  kendi komşuluklarını getiriyor. Yani tüm enjeksiyonlu kollar 8 GB kartta aynı sınıra yakın; joint'e özgü bir neden
+  görünmüyor. GPU tepe belleği ölçülmedi (Mac'te MPS boş kenar tiplerinde çalışmıyor).
+
 ## Hatalar
 
 - Python hatası yok.
