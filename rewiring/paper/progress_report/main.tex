@@ -1,0 +1,297 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\bibsep}{1pt}
+\setlength{\tabcolsep}{4pt}
+
+\title{\vspace{-1.5em}Does Structure-Guided Rewiring Help Relational Deep Learning?\\
+\large Progress Report (end of Week 4)}
+\author{TEAM MEMBERS --- fill in}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section{Introduction}
+
+Relational Deep Learning (RDL)~\cite{fey2024rdl} turns a relational database into a heterogeneous temporal
+graph: every row is a node, every primary--foreign-key (PK--FK) link is an edge, and a GNN predicts a target
+defined on an entity table at a given time. On RelBench~\cite{robinson2024relbench}, a two-layer heterogeneous
+GraphSAGE~\cite{hamilton2017sage} already beats hand-engineered features. However, the graph is fixed by the schema. Two
+entities that are clearly related, such as two drivers in the same race or two trials at the same sponsor, are
+often more than two hops apart, so a two-layer model cannot see one from the other. The graph-learning
+literature offers many ways to add edges (\emph{rewiring}), but almost all of them were evaluated on static,
+homogeneous graphs with no notion of time.
+
+\paragraph{Research question.}
+\emph{Can a task-agnostic, leakage-free rule for choosing which entity-to-entity edges to add to the sampled
+relational subgraph improve RDL accuracy over the schema graph and over a task-driven structural optimizer,
+when every model gets the same training budget?}
+
+\paragraph{Expected contribution.}
+\begin{enumerate}
+  \item An equal-budget, pre-registered evaluation protocol for rewiring in RDL: fixed step budgets,
+    process-isolated seeds, paired tests with Bonferroni correction, and automated leakage tests.
+  \item A diagnostic analysis of why the most-cited rewiring signal, effective resistance
+    (ER)~\cite{black2023resistance}, does not transfer to relational schemas.
+  \item A task-agnostic, self-supervised edge scorer, evaluated inside the GNN at equal budget.
+  \item A shared-backbone reimplementation of the closest prior work~\cite{cheng2026desired}, extended to
+    regression tasks.
+\end{enumerate}
+A negative answer is also a useful result. It would show that, under budget control, the gains attributed to
+added structure in RDL come from task-specific signal and not from structure itself.
+
+\section{Related Work}
+
+\paragraph{Relational deep learning.}
+\citet{fey2024rdl} define RDL, and RelBench~\cite{robinson2024relbench} provides temporal splits and baselines.
+RelGNN~\cite{chen2025relgnn} changes the message passing itself: it adds \emph{composite} messages through bridge
+and hub tables (``atomic routes''). This is a schema-derived rewiring that ignores the task.
+
+\paragraph{Rewiring against over-squashing.}
+Topping et al.~\cite{topping2022curvature} relate bottlenecks to negative Ricci curvature (SDRF). Later work
+refines the curvature signal (BORF~\cite{nguyen2023borf}), maximises the spectral gap
+(FoSR~\cite{karhadkar2023fosr}), or uses effective resistance as an over-squashing measure and a rewiring
+criterion~\cite{black2023resistance,digiovanni2023oversquashing}. LASER~\cite{barbero2024laser} argues that
+rewiring should preserve locality. An independent empirical study~\cite{tortorella2025rewiring} finds that many
+of these methods give no consistent gain once hyperparameters are tuned fairly. This finding motivates our
+equal-budget protocol.
+
+\paragraph{Graph structure learning.}
+DIGL~\cite{klicpera2019digl} replaces the graph by a diffusion kernel. SUBLIME~\cite{liu2022sublime} learns
+structure without labels. GraphGLOW~\cite{zhao2023graphglow} learns a structure learner that transfers across
+graphs. IPR-MPNN~\cite{qian2024iprmpnn} learns probabilistic rewiring via virtual nodes. These methods target
+homogeneous graphs and do not model time.
+
+\paragraph{Effective resistance at scale.}
+ER underlies spectral sparsification~\cite{spielman2011sparsification}. Local and index-based estimators make it
+computable on large graphs~\cite{peng2021localer}.
+
+\paragraph{Closest work.}
+Cheng \& Luo~\cite{cheng2026desired} optimise the RDL graph for each task. They use Hard-Concrete $L_0$
+gates~\cite{louizos2018l0} on columns and tables, a variational information bottleneck~\cite{alemi2017vib}, and
+four edge templates (type-wise kNN, two-hop, behavioural similarity, temporal continuity), each switched on or
+off by a learned gate.
+
+\paragraph{Gap.}
+The prior work leaves three gaps:
+\begin{enumerate}
+  \item Cheng \& Luo's gates act on whole templates and are trained for each task. Their released code covers
+    only binary classification.
+  \item No work tests whether a \emph{task-agnostic} edge selection rule (structural or learned) helps RDL. Such
+    a rule could be reused across tasks and databases.
+  \item Rewiring results in RDL have not been checked under an equal training budget, which
+    \cite{tortorella2025rewiring} shows can erase the reported gains.
+\end{enumerate}
+This project fills these gaps.
+
+\section{System Setup}
+
+\paragraph{Hardware.}
+\begin{itemize}
+  \item Main runs: a Windows 11 workstation with an AMD Ryzen~5 2600X CPU, 17\,GB RAM and an AMD Radeon
+    RX~9060~XT GPU (8\,GB), running ROCm~7.2.1 and PyTorch~2.9.1.
+  \item Development and CPU diagnostics: an Apple M2 laptop.
+\end{itemize}
+
+\paragraph{Software.}
+Python~3.12, RelBench~3.0.1, PyTorch Geometric~2.8.0, pytorch-frame~0.3.0, GloVe-300d text embeddings.
+
+\paragraph{Data layer (in place of a DBMS).}
+RelBench ships each database as Parquet tables with PK/FK metadata, loaded with pandas.
+
+\paragraph{Workload generator (in place of a query generator).}
+RelBench's task definitions produce the training examples, i.e.\ (entity, timestamp, label) tables for
+train, validation and test.
+
+\paragraph{Temporal sampler.}
+The official PyG neighbour sampler depends on \texttt{pyg-lib}, which does not build on ROCm/Windows. We
+therefore wrote a pure-PyTorch temporal heterogeneous sampler with the same semantics: disjoint per-seed
+subgraphs, a $\le t$ time filter, and uniform or most-recent neighbour selection. While writing it we found and
+fixed a direction bug that stopped 2-hop information from reaching the seed. All results here use the fixed
+sampler.
+
+\paragraph{Datasets.}
+Table~\ref{tab:data} lists the datasets. rel-stack is used for diagnostics only.
+
+\begin{table}[t]
+\centering\small
+\caption{Datasets and tasks (RelBench). Rows = total rows over all tables.}
+\label{tab:data}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrr}
+\toprule
+DB (tables, rows) & Task (type) & Train & Val & Test\\
+\midrule
+rel-f1 (9, 74k) & driver-top3 (cls) & 1{,}353 & 588 & 726\\
+ & driver-dnf (cls) & 11{,}411 & 566 & 702\\
+ & driver-position (reg) & 7{,}453 & 499 & 760\\
+rel-trial (15, 5.4M) & study-outcome (cls) & 11{,}994 & 960 & 825\\
+ & study-adverse (reg) & 43{,}335 & 3{,}596 & 3{,}098\\
+\bottomrule
+\end{tabular}}
+\vspace{-1em}
+\end{table}
+
+\paragraph{Protocol (pre-registered before any measurement).}
+\begin{itemize}
+  \item \emph{Hyperparameters.} Batch size, learning rate, fan-out, width, aggregation and temporal strategy
+    are chosen once per task. The search is a block-sequential pilot on pilot-only seeds (101--105); the number
+    of epochs is the one with the best mean validation score. Every variant then reuses these values, so all
+    variants take the same number of optimizer steps.
+  \item \emph{Seeds.} Main results use seeds 1--5. Each seed runs in its own OS process.
+  \item \emph{Statistics.} Paired $t$-tests with Bonferroni correction and the claim threshold $p<0.01$.
+    Final claims use 20 seeds plus an exact Wilcoxon test.
+  \item \emph{Leakage tests.} Automated tests check two properties. First, changing a row with time $>t$ must
+    not change any feature or selection for an example at time $t$. Second, the injected nodes must satisfy the
+    sampler's time filter.
+\end{itemize}
+
+\paragraph{Repository.}
+Everything is scripted in one Git repository: drivers, configs, Windows runbooks and 158 passing tests. The
+repository will be made public for the final artifact.
+
+\section{Results so far}
+
+\subsection{Reproduced baseline}
+
+Table~\ref{tab:v0} compares our RDL baseline (V0) with the numbers reported in RelBench. V0 is the official
+RelBench GNN code with the hyperparameters from our pilot.
+\begin{itemize}
+  \item driver-dnf and driver-position match the published values within one standard deviation.
+  \item driver-top3 is higher than the published value. The difference comes from the tuned hyperparameters
+    (fan-out~64, mean aggregation, most-recent sampling); we report it rather than hide it.
+\end{itemize}
+
+We also ran the released code of Cheng \& Luo with its default settings (seed~42) on the two classification
+tasks:
+\begin{itemize}
+  \item Our training gives test AUROC 0.822 on driver-top3 and 0.727 on driver-dnf.
+  \item The released checkpoints give 0.903 and 0.804.
+  \item The gap suggests that the released checkpoints come from a hyperparameter search we have not yet
+    reproduced. We confirmed that the test labels of their data snapshot are identical to ours.
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\caption{V0 (5 seeds, mean $\pm$ std) vs.\ published RelBench GNN. AUROC $\uparrow$, MAE $\downarrow$.}
+\label{tab:v0}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lccc}
+\toprule
+Task & Ours (V0) & Published~\cite{robinson2024relbench} & s/seed\\
+\midrule
+driver-top3 (AUROC) & $0.792 \pm 0.010$ & 0.755 & 16\\
+driver-dnf (AUROC) & $0.728 \pm 0.014$ & 0.726 & 149\\
+driver-position (MAE) & $4.055 \pm 0.101$ & 4.022 & 181\\
+\bottomrule
+\end{tabular}}
+\vspace{-1em}
+\end{table}
+
+\subsection{First measurements of our idea}
+
+\paragraph{(a) ER-guided offline shortcuts (initial study).}
+In an earlier version of the pipeline we added $m=250$ 3-hop shortcuts to the global graph before training. The
+shortcuts were ranked by effective resistance, by semantic similarity, or by a hybrid of the two. On
+driver-top3 (5 seeds):
+\begin{itemize}
+  \item V0: $0.785 \pm 0.023$.
+  \item ER-filtered: $0.790 \pm 0.028$.
+  \item Hybrid: $0.776 \pm 0.028$.
+  \item Unfiltered 2-hop edges (our approximation of Cheng \& Luo's two-hop template): $0.803 \pm 0.020$.
+\end{itemize}
+None of the differences exceeds the seed noise. These runs predate the sampler fix, so they are only
+indicative.
+
+\paragraph{(b) Why ER fails: pre-registered diagnostic.}
+We computed exact ER per connected component, with two-sided Rayleigh bounds, for all $k$-hop candidate pairs.
+\begin{itemize}
+  \item On rel-f1, ER is almost a function of node degree: Spearman $\rho(R,\,1/d_u+1/d_v)=0.997$ for $k{=}2$
+    and $0.966$ for $k{=}3$.
+  \item High-ER and low-ER candidates were indistinguishable in task relevance in 10 of 12 comparisons on
+    rel-f1 and in 8 of 8 on rel-stack.
+  \item On a schema graph, ``connect high-resistance pairs'' therefore mostly means ``connect low-degree
+    rows''.
+\end{itemize}
+
+\paragraph{(c) Which neighbours carry task signal? (diagnostic D0).}
+We trained a linear probe on per-entity summaries of selected neighbours, using a temporal hold-out.
+\begin{itemize}
+  \item On rel-f1, 3-hop candidates ranked by walk count give large gains over random neighbours: +0.16
+    AUROC on top3, +0.15 AUROC on dnf, and +0.21 Spearman $\rho$ on position. All confidence intervals exclude
+    zero.
+  \item A task-agnostic proxy target (``future activity count'') ranks the same candidates
+    \emph{negatively}. It measures engagement, while the tasks measure outcomes.
+\end{itemize}
+
+\paragraph{(d) Learned task-agnostic scorer, Stage A.}
+We trained an 18-feature edge scorer (structure, behaviour, text) on the earliest 30\% of the training
+period, separated from the rest by a gap equal to the task horizon. Neither the per-task nor the joint scorer
+beat random selection reliably. Probe gain over random selection was $+0.051\,[+0.003,+0.117]$ for joint/top3,
+$-0.053\,[-0.090,-0.016]$ for own/dnf (worse than random), and covered zero in the other cases. The pre-registered rule therefore marks the scorer as failed at the probe level.
+Because a probe is not a GNN, we still test the selected edges inside the GNN (Stage B).
+
+\paragraph{(e) Stage B (running).}
+Selected edges are injected per seed into the sampled subgraph, as first-hop nodes that the second hop then
+expands. The run has 8 arms: full, rest, and rest + \{own, joint, random\} for each of two scorer variants. Each
+arm runs on 3 tasks with 5 seeds, 120 runs in total. A GPU control run passed all acceptance checks and the
+intermediate stage is now running.
+
+\paragraph{(f) Baseline reimplementation.}
+Cheng \& Luo's method is now reimplemented on our V0 backbone:
+\begin{itemize}
+  \item 140 templates on rel-f1, plus $L_0$ gates and the VIB.
+  \item When gates and templates are switched off, the model reproduces V0's outputs exactly (unit-tested).
+  \item It is extended to regression tasks.
+  \item With templates on, it costs about $3\times$ V0 per step, mostly because of two-hop edges.
+\end{itemize}
+
+\section{Plan for Weeks 5--8, Risks, Fallback}
+
+\paragraph{Plan.} The GPU runs continuously from a job queue; analysis and writing happen in parallel.
+\begin{itemize}
+  \item \textbf{W5:} Stage B analysis and pre-registered decision; rel-trial V0; lock the Cheng \& Luo config.
+  \item \textbf{W6:} Cheng \& Luo vs.\ V0 at equal budget on rel-f1, then rel-trial (5 seeds each).
+  \item \textbf{W7:} Stage B final reporting (20 seeds, Wilcoxon); ablations if time allows; one script that
+    regenerates every figure.
+  \item \textbf{W8:} final paper, artifact README, presentation and demo.
+\end{itemize}
+
+\paragraph{Risks and mitigations.}
+\begin{itemize}
+  \item \emph{R1: no gain from task-agnostic edges.}\ Stage A already points this way.
+    \emph{Fallback:} the paper becomes a budget-controlled negative result plus diagnostics, explaining
+    \emph{why} structure-only signals fail on relational schemas (ER $\approx$ degree; engagement proxies
+    vs.\ outcome tasks). We regard this as a publishable contribution in itself.
+  \item \emph{R2: compute.}\ Template edges cost $3\times$ V0, and rel-trial/study-adverse needs 83 epochs.
+    \emph{Fallback:} restrict the baseline comparison to rel-f1 and the full-method arm only.
+  \item \emph{R3: machine interruptions.}\ We already saw power outages and OS updates. All drivers resume
+    per (task, arm, seed).
+  \item \emph{R4: gap to the released Cheng \& Luo numbers.}\ We report both our equal-budget numbers and
+    the released-checkpoint numbers.
+  \item \emph{R5: leakage.}\ Automated perturbation tests, plus a runtime check that raises an error whenever a
+    sampled node is newer than its seed.
+\end{itemize}
+
+\paragraph{Descoped (future work).}
+\begin{itemize}
+  \item RelGT backbone.
+  \item RelGNN atomic routes.
+  \item A scalable approximate ER solver. ER is no longer the selection criterion, so the solver is not needed.
+  \item rel-avito, rel-amazon and rel-hm.
+  \item Density sweeps.
+\end{itemize}
+
+\small
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+
+\end{document}

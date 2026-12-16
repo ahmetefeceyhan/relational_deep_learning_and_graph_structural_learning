@@ -53,6 +53,15 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-16 · Hafta 4 ara raporu (ders teslimi)
+
+- `paper/progress_report/{main.tex,refs.bib,main.pdf}`: 4 sayfa ve kaynakça, İngilizce. İçerik: araştırma sorusu,
+  20 kaynaklı ilgili çalışma, sistem kurulumu, V0 yeniden üretimi (dnf 0.728 ± 0.014 / yayınlanan 0.726; position
+  MAE 4.055 ± 0.101 / 4.022; top3 0.792 / 0.755), Cheng & Luo koşuları, kendi yöntemimizin ilk ölçümleri (legacy ER,
+  ER tanısı, D0, S1 Aşama A, Aşama B sürüyor), Hafta 5–8 planı, riskler ve fallback.
+- Derleme: `cd paper/progress_report && tectonic main.tex`.
+- Takvim: dönem 2026-12-27'de bitiyor. Final teslim ve sunum takvimi ayrıca konuşulacak.
+
 ### Hafta 3 — 2026-12-15/16 · V0 ana koşuları + Aşama B (Windows, zincir sürüyor)
 
 - Hazırlık: testler 141/141. GPU kontrol koşusu (driver-position rest+own seed 1) 6/6 ölçütü geçti (937 sn eğitim).
