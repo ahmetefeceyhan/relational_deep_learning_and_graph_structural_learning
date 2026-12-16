@@ -1,0 +1,154 @@
+{
+  "task": "driver-position",
+  "arm": "rest+random",
+  "seed": 1,
+  "best_val": 0.44842702174663246,
+  "best_epoch": 22,
+  "val_curve": [
+    1.0330684483212826,
+    0.9509015232138385,
+    0.8724755142778098,
+    0.7979330496493322,
+    0.7317588720549567,
+    0.6739092236332719,
+    0.6278797547793235,
+    0.5928749278360206,
+    0.5693306107739656,
+    0.5541130739226936,
+    0.5497788065014457,
+    0.5526267159386762,
+    0.5590174507302025,
+    0.5655056544718786,
+    0.5563677382449411,
+    0.4905710953393421,
+    0.47221505977668543,
+    0.46124248567357745,
+    0.4532747164422241,
+    0.45307718976741795,
+    0.4545523232906638,
+    0.44842702174663246,
+    0.46438867581563337,
+    0.45967590420161775
+  ],
+  "test_metrics": {
+    "nmae": 0.5539403731448294
+  },
+  "n_train_rows": 5195,
+  "total_steps": 504,
+  "train_seconds": 712.7389544000034,
+  "injected": {
+    "train": {
+      "edges_per_example": 9.364773820981712,
+      "max_per_example": 10
+    },
+    "val": {
+      "edges_per_example": 9.519038076152304,
+      "max_per_example": 10
+    },
+    "test": {
+      "edges_per_example": 5.697368421052632,
+      "max_per_example": 10
+    }
+  },
+  "tune_metric": "nmae",
+  "higher_is_better": false,
+  "metric": "mae",
+  "value": 3.891837659509559,
+  "score": -3.891837659509559,
+  "meta": {
+    "git": {
+      "commit": "1fa1ab7b82bb55b7bb25db6bc2b17502598acb2c",
+      "dirty": false
+    },
+    "device": "cuda",
+    "stage_b_config": {
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "gnn_config": "configs/rel-f1/{task}.yaml",
+      "s1_config": "configs/diagnostic/s1.yaml",
+      "s1b_config": "configs/diagnostic/s1b.yaml",
+      "arms": [
+        "full",
+        "rest",
+        "rest+own",
+        "rest+joint",
+        "rest+random",
+        "rest+own_b",
+        "rest+joint_b",
+        "rest+random_b"
+      ],
+      "m": 10,
+      "random_seed": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "final_seeds": 20,
+      "stats": {
+        "alpha": 0.01,
+        "bonferroni_k": 12,
+        "ci": 0.95
+      },
+      "output": {
+        "root": "results/stage_b/rel-f1"
+      },
+      "guards": {
+        "refixed_gnn_configs": true,
+        "selection_holdout": true
+      }
+    },
+    "gnn_config": {
+      "dataset": "rel-f1",
+      "task": "driver-position",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.0005,
+        "batch_size": 256,
+        "epochs": 24,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "mean",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "uniform"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-position.json",
+        "pred_dir": "results/_preds/rel-f1/driver-position"
+      }
+    },
+    "gnn_config_sha256": "459e3b8696fdd68186d000f33b4c84b6a0594b72678200b10e9a44061ef1c70a",
+    "selection_sha256": "8a90b57b5cc839f802f9042c46f86721cc4ce1cf85bb280803e003f2fc2c64f7"
+  }
+}

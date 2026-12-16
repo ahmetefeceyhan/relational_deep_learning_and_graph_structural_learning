@@ -62,11 +62,14 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 - Derleme: `cd paper/progress_report && tectonic main.tex`.
 - Takvim: dönem 2026-12-27'de bitiyor. Final teslim ve sunum takvimi ayrıca konuşulacak.
 
-### Hafta 3 — 2026-12-15/16 · V0 ana koşuları + Aşama B (Windows, zincir sürüyor)
+### Hafta 3 — 2026-12-15/16 · V0 ana koşuları + Aşama B (Windows, zincir DURDURULDU)
 
 - Hazırlık: testler 141/141. GPU kontrol koşusu (driver-position rest+own seed 1) 6/6 ölçütü geçti (937 sn eğitim).
   Zincir 2026-12-15 23:31:51'de başladı (ilk deneme Ctrl+C ile kesildi, sonuç kaybı yok).
-- rel-f1 V0 tamam (3 görev × 5 seed, hepsi rc=0, ölçütler ✅). Aşama B ara aşama 2026-12-16 00:07:43'te başladı.
+- rel-f1 V0 tamam (3 görev × 5 seed, hepsi rc=0, ölçütler ✅).
+- Aşama B ara aşama **eksik**: top3 40/40, dnf 40/40, position 5/40. driver-position rest+joint seed 1 GPU belleğini
+  aştı (8,1 GB sistem RAM'ine taştı), 11 saat sürdü, test nmae 9,35e27 ile **geçersiz** sonuç yazdı. Zincir 2026-12-16
+  ~19:22'de durduruldu; joint kolları ve bu dosya için karar MacBook'ta. rel-trial V0 ve son raporlama koşulmadı.
   Ayrıntı: `docs/windows_stage_b_v0_report.md`.
 
 ### Hafta 3 — 2026-12-15 (2) · Cheng & Luo baseline kodu (Mac; config taslak)

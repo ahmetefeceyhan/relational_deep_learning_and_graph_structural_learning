@@ -62,11 +62,44 @@ Kabul ölçütleri (`results/v0/rel-f1/<görev>.json`):
 
 - `.pt` veya 50 MB üstü dosya yok. Tahminler `results/_preds/rel-f1/<görev>/` altında (312 KB).
 
-## Adım 2 — Aşama B ara aşama
+## Adım 2 — Aşama B ara aşama (EKSİK, durduruldu)
 
-- Başlangıç 2026-12-16 00:07:43. Sürüyor.
-- İlk ölçüm: driver-top3'te 27 koşu bitti, ortalama 57 sn/koşu, başarısız koşu yok.
+- Başlangıç 2026-12-16 00:07:43. Zincir 2026-12-16 ~19:22'de kullanıcı tarafından durduruldu (pencere kapatıldı);
+  END satırı yok, rc yok. Log `results/stage_b/rel-f1/run_interim.log.1` olarak yeniden adlandırıldı.
+- Yarıda kalan koşu: driver-position rest+own_b seed 1 (JSON yazılmadı).
+- `report.md` / `summary.json` yazılmadı (adım bitmedi).
+
+| Görev | Biten koşu (JSON) | Ortalama süre (orkestra, sn/koşu) |
+|---|---|---|
+| driver-top3 | 40 / 40 | 57 |
+| driver-dnf | 40 / 40 | 633 |
+| driver-position | 5 / 40 (seed 1: full, rest, rest+own [§4 kontrol], rest+joint, rest+random) | full 187, rest 150, rest+random 774, rest+joint 40 520 |
+
+- `BAŞARISIZ` satırı ve Traceback yok. 85 JSON'un hepsinde `meta.device == cuda`, `meta.git.dirty == false`,
+  `val_curve` sonlu. Rastgele 3 örnek: `driver-top3/full/seed5`, `driver-top3/rest+joint/seed4`,
+  `driver-dnf/rest+joint/seed1` → cuda, dirty=false.
+- `meta.git.commit` iki değer alıyor: `5b155c7` ve `1fa1ab7`. `1fa1ab7` zincir sürerken atılan rel-f1 V0 sonuç
+  commit'i (yalnızca `results/`, `docs/`, `progress.md`); kod aynı.
+- `selections/` değişmedi. `.pt` veya 50 MB üstü dosya yok.
+
+### Sorun: driver-position rest+joint seed 1 — GPU belleği taştı, sonuç geçersiz
+
+- Koşu 07:54'te başladı; epoch 10'a 08:02:48'de ulaştı, sonra ~11 saat log'a satır yazmadı. Toplam 40 491 sn eğitim
+  (aynı görevde rest+own 937 sn), sürücüye göre "çıkış 0, tamam".
+- 08:52'deki ölçüm (Windows performans sayaçları): süreç GPU'nun 7,2 GB ayrılmış belleğini doldurmuş, ayrıca
+  **8,1 GB paylaşılan (sistem RAM'i) GPU belleği** kullanıyordu. Boş RAM ~1 GB, boş commit ~1 GB; sistem çok
+  yavaşlamıştı. GPU: AMD Radeon RX 9060 XT (8 GB), ROCm 7.2.1.
+- `val_curve`: epoch 1–10 normal azalıyor (1,039 → 0,5544); **epoch 11–24 bit düzeyinde aynı** (0,5544136919925513).
+  `best_epoch` = 10. **`test_metrics.nmae` = 9,35 × 10²⁷.** Aynı seed'de rest+own test nmae 0,547.
+- Dosya `results/stage_b/rel-f1/driver-position/rest+joint/seed1.json` olarak yazıldı ve sürücü onu "tamam" sayar;
+  yeniden başlatmada atlanır. **Dokunulmadı**; ne yapılacağına MacBook'ta karar verilecek.
+- driver-position'da kalan joint / joint_b koşuları (9 adet) aynı belleği aşma riskini taşıyor. Bu yüzden zincir
+  durduruldu; joint kolları için çözüm (ayar ya da başka bir makine) MacBook'ta belirlenecek.
+- Not: `injected` istatistikleri rest+own ile aynı (örnek başına ~9,4 kenar, max 10); bellek farkının kaynağı bu
+  raporda ölçülmedi.
 
 ## Hatalar
 
-- Python hatası yok. Tek kesinti yukarıdaki Ctrl+C.
+- Python hatası yok.
+- Kesintiler: (1) ilk zincir denemesi Ctrl+C (yukarıda); (2) Aşama B ara aşama, driver-position rest+joint bellek
+  taşması sonrası kullanıcı tarafından durduruldu.
