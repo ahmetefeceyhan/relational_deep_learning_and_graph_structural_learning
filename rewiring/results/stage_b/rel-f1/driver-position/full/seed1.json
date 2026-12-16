@@ -1,0 +1,141 @@
+{
+  "task": "driver-position",
+  "arm": "full",
+  "seed": 1,
+  "best_val": 0.43861093632172016,
+  "best_epoch": 21,
+  "val_curve": [
+    0.9675974520415718,
+    0.8555592026150808,
+    0.7570321130171996,
+    0.6755972073278768,
+    0.6160029003808561,
+    0.5779830001528783,
+    0.5550949550417837,
+    0.5488036608150465,
+    0.5510711518126519,
+    0.4964033948344924,
+    0.5448280318176921,
+    0.47034823908776885,
+    0.46291605921165163,
+    0.4568937388655917,
+    0.4471384987407964,
+    0.44232818698784826,
+    0.45865653342924995,
+    0.4417805044619528,
+    0.47945476812963544,
+    0.48382114109342794,
+    0.43861093632172016,
+    0.49104209793473974,
+    0.4538596857229388,
+    0.45492090183484307
+  ],
+  "test_metrics": {
+    "nmae": 0.5862117507104809
+  },
+  "n_train_rows": 7453,
+  "total_steps": 720,
+  "train_seconds": 160.78587129997322,
+  "injected": {},
+  "tune_metric": "nmae",
+  "higher_is_better": false,
+  "metric": "mae",
+  "value": 4.118567770949581,
+  "score": -4.118567770949581,
+  "meta": {
+    "git": {
+      "commit": "1fa1ab7b82bb55b7bb25db6bc2b17502598acb2c",
+      "dirty": false
+    },
+    "device": "cuda",
+    "stage_b_config": {
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "gnn_config": "configs/rel-f1/{task}.yaml",
+      "s1_config": "configs/diagnostic/s1.yaml",
+      "s1b_config": "configs/diagnostic/s1b.yaml",
+      "arms": [
+        "full",
+        "rest",
+        "rest+own",
+        "rest+joint",
+        "rest+random",
+        "rest+own_b",
+        "rest+joint_b",
+        "rest+random_b"
+      ],
+      "m": 10,
+      "random_seed": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "final_seeds": 20,
+      "stats": {
+        "alpha": 0.01,
+        "bonferroni_k": 12,
+        "ci": 0.95
+      },
+      "output": {
+        "root": "results/stage_b/rel-f1"
+      },
+      "guards": {
+        "refixed_gnn_configs": true,
+        "selection_holdout": true
+      }
+    },
+    "gnn_config": {
+      "dataset": "rel-f1",
+      "task": "driver-position",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.0005,
+        "batch_size": 256,
+        "epochs": 24,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "mean",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "uniform"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-position.json",
+        "pred_dir": "results/_preds/rel-f1/driver-position"
+      }
+    },
+    "gnn_config_sha256": "459e3b8696fdd68186d000f33b4c84b6a0594b72678200b10e9a44061ef1c70a",
+    "selection_sha256": "8a90b57b5cc839f802f9042c46f86721cc4ce1cf85bb280803e003f2fc2c64f7"
+  }
+}
