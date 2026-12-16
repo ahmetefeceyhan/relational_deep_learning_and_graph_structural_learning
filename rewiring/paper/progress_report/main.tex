@@ -14,7 +14,7 @@
 
 \title{\vspace{-1.5em}Does Structure-Guided Rewiring Help Relational Deep Learning?\\
 \large Progress Report (end of Week 4)}
-\author{TEAM MEMBERS --- fill in}
+\author{Ahmet Efe Ceyhan}
 \date{December 2026}
 
 \begin{document}
@@ -182,15 +182,15 @@ tasks:
 
 \begin{table}[t]
 \centering\small
-\caption{V0 (5 seeds, mean $\pm$ std) vs.\ published RelBench GNN. AUROC $\uparrow$, MAE $\downarrow$.}
+\caption{V0 (5 seeds, mean $\pm$ std) vs.\ published RelBench RDL test results (Tables 3--4, std from Tables 6--7). AUROC $\uparrow$, MAE $\downarrow$.}
 \label{tab:v0}
 \resizebox{\columnwidth}{!}{\begin{tabular}{lccc}
 \toprule
 Task & Ours (V0) & Published~\cite{robinson2024relbench} & s/seed\\
 \midrule
-driver-top3 (AUROC) & $0.792 \pm 0.010$ & 0.755 & 16\\
-driver-dnf (AUROC) & $0.728 \pm 0.014$ & 0.726 & 149\\
-driver-position (MAE) & $4.055 \pm 0.101$ & 4.022 & 181\\
+driver-top3 (AUROC) & $0.792 \pm 0.010$ & $0.755 \pm 0.006$ & 16\\
+driver-dnf (AUROC) & $0.728 \pm 0.014$ & $0.726 \pm 0.003$ & 149\\
+driver-position (MAE) & $4.055 \pm 0.101$ & $4.022 \pm 0.119$ & 181\\
 \bottomrule
 \end{tabular}}
 \vspace{-1em}
