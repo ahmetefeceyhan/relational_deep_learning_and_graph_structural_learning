@@ -118,6 +118,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
     from relbench.base import Table, TaskType
     from relbench.modeling.graph import get_node_train_table_input
 
+    from rewiring.backbones import memory_efficient
     from rewiring.backbones.model import Model
     from rewiring.eval.run_sanity import check_run, longest_identical_run
     from rewiring.data.missing import make_graph, stable_stype_proposal
@@ -209,6 +210,18 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
     model = Model(data=data, col_stats_dict=col_stats_dict, num_layers=L, channels=C["model"]["channels"],
                   out_channels=1, aggr=C["model"]["aggr"], norm=C["model"]["norm"], gnn=C["model"]["gnn"]).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=C["train"]["lr"])
+    # Bellek (docs/memory_efficient_forward.md): aynı hesabı daha az GPU belleğiyle yapan ileri geçiş; tavan aşılırsa
+    # koşu OOM ile düşer (orkestra BAŞARISIZ yazar, sonrakine geçer), Windows'ta paylaşılan belleğe taşıp donmaz.
+    memc = S.cfg.get("memory") or {}
+    if memc.get("trim_layers") or memc.get("checkpoint_encoder"):
+        def forward(b):
+            return memory_efficient.forward(model, b, entity, trim_layers=bool(memc.get("trim_layers")),
+                                            checkpoint_encoder=bool(memc.get("checkpoint_encoder")))
+    else:
+        def forward(b):
+            return model(b, entity)
+    if device.type == "cuda" and memc.get("gpu_mem_fraction"):
+        torch.cuda.set_per_process_memory_fraction(float(memc["gpu_mem_fraction"]), device)
 
     @torch.no_grad()
     def predict(loader):
@@ -216,7 +229,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         out = []
         for b in loader:
             b = to_device(b)
-            p = model(b, entity).view(-1)
+            p = forward(b).view(-1)
             out.append((torch.sigmoid(p) if clamp is None else torch.clamp(p, *clamp)).cpu())
         return torch.cat(out).numpy()
 
@@ -237,7 +250,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         for b in loaders["train"]:
             b = to_device(b)
             opt.zero_grad()
-            p = model(b, entity).view(-1)
+            p = forward(b).view(-1)
             loss = loss_fn(p.float(), b[entity].y.float())
             loss.backward()
             opt.step()

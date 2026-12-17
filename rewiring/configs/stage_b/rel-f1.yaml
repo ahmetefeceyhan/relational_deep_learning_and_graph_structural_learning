@@ -17,3 +17,7 @@ guards:                         # ön-kayıt korumaları (scripts/stage_b.py); a
   selection_holdout: true       # yeniden eğitilen scorer'ların holdout loss'u Aşama A ile tutmalı
 sanity:                         # sonuç yazılmadan önceki denetim (rewiring.eval.run_sanity); ön-kayıt değeri değil
   max_identical_val_epochs: 2   # val skoru art arda >2 epoch bit bit aynıysa koşu geçersiz (GPU bozulması, 2026-12-16)
+memory:                         # uygulama ayarı, ön-kayıt değeri değil; hesap aynı (docs/memory_efficient_forward.md)
+  trim_layers: true             # son katman yalnızca tohumlar, önceki katman yalnızca gereken düğümler için
+  checkpoint_encoder: true      # encoder aktivasyonları backward'da yeniden hesaplanır (RNG korunur)
+  gpu_mem_fraction: 0.85        # 8 GB kartta ~6,8 GB tavan; aşılırsa OOM (donma yerine koşu düşer)
