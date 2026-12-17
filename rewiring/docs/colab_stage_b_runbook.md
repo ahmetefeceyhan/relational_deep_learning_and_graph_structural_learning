@@ -11,7 +11,8 @@ Dosyalar: `colab/stage_b_colab.ipynb` (defter), `colab/run_chain.sh` (zincir; §
 1. **Windows zincirini durdur** ve orada push edilmemiş sonuç varsa push et (`git status --short` boş olmalı).
    İki makine aynı anda koşarsa aynı (görev, kol, seed) iki kez üretilir.
 2. GitHub → Settings → Developer settings → Fine-grained token: yalnızca bu depo, *Contents: Read and write*.
-   Colab'da 🔑 Secrets → `GH_TOKEN`, defter erişimi açık.
+   Colab'da 🔑 Secrets → `GH_TOKEN`, defter erişimi açık. VS Code eklentisinde Secrets okunamaz; 2. hücre token'ı
+   gizli giriş kutusuyla ister.
 3. Defteri aç: Colab'da *File → Open notebook → GitHub* (özel depo için GitHub yetkisi) ya da VS Code Colab
    eklentisiyle `rewiring/colab/stage_b_colab.ipynb`'yi açıp Colab çekirdeğine bağlan.
 4. Çalışma zamanı: **GPU (A100 tercih, yoksa L4) + Yüksek RAM**. Tüm oturumlar aynı GPU modelinde koşar:
