@@ -264,3 +264,41 @@ Step "stage_b final" "$py scripts\stage_b.py --final" "results\stage_b\rel-f1\ru
 - Interim adımı `rc=1` ile biterse (eksik koşu var) analiz yazılmamıştır; final adımı da aynı nedenle eksik kalabilir.
   Bu durumda karar MacBook'ta.
 - Adım sonu commit'leri §6'daki gibi.
+
+## 9. Bellek düzeltmesiyle yeniden başlatma — 2026-12-17
+
+Neden: §8 zinciri makineyi dondurdu. Kenar eklenen kollar 8 GB kartta ~8 GB istiyordu, taşan kısım sistem RAM'ine
+gidiyordu. Düzeltme hesabı değiştirmeden belleği düşürür (`docs/memory_efficient_forward.md`): saklanan aktivasyon
+7,86 → 0,24 GB, tavan kartın %85'i (aşılırsa koşu düşer, makine donmaz). Ara dönemde Colab'da (A100) 31 driver-position
+koşusu bitti ve depoya alındı.
+
+Durum: top3 40/40, dnf 40/40, position 35/40. Kalan: position seed 5'in 5 kolu (rest+joint, rest+random, rest+own_b,
+rest+joint_b, rest+random_b) → rel-trial V0 (2 görev) → Aşama B son raporlama (seed 6–20).
+
+**Ön hazırlık (kullanıcı):** makineyi yeniden başlat, GPU kullanan uygulamaları kapat, uykuyu kapat.
+
+**Ajan doğrular (yalnızca okuma/çekme):**
+```powershell
+cd C:\relational_deep_learning_and_graph_structural_learning\relational_deep_learning_and_graph_structural_learning
+git pull --ff-only
+git status --short            # boş olmalı; değilse dur, kullanıcıya bildir
+cd rewiring
+..\.venv\Scripts\python.exe -m pytest tests\test_memory_efficient.py tests\test_stage_b.py -q
+# beklenen: hepsi geçer. GPU görünüyorsa test_memory_efficient GPU'da da koşar (cuda parametreli 13 test);
+# "skipped"/eksik cuda testi varsa GPU görünmüyor demektir: dur, bildir.
+..\.venv\Scripts\python.exe -c "import torch; torch.cuda.set_per_process_memory_fraction(0.85); n=int(torch.cuda.mem_get_info()[1]*0.9); x=None
+try:
+    x=torch.empty(n, dtype=torch.uint8, device='cuda'); print('TAVAN ÇALIŞMIYOR')
+except torch.OutOfMemoryError:
+    print('tavan çalışıyor')"
+```
+`TAVAN ÇALIŞMIYOR` yazarsa zinciri başlatma, kullanıcıya bildir (ROCm bu çağrıyı desteklemiyor olabilir).
+
+**Zincir:** §8'deki PowerShell bloğunun aynısı (kullanıcının bağımsız penceresinde). Biten koşular atlanır.
+
+**İzleme (ajan, yalnızca okuma):**
+- İlk koşu `driver-position rest+joint seed 5`: epoch satırlarındaki `gpu_peak` ayrılan değeri ~5 GB'ın altında
+  beklenir. 6,5 GB'ı geçerse ya da `OutOfMemoryError` görülürse kullanıcıya bildir.
+- Süre: aynı kolun Windows'taki eski süresi ~15–18 dk. Checkpoint encoder'ı bir kez daha hesapladığı için %10–30 uzun
+  sürebilir; ilk iki koşunun süresi rapora yazılır.
+- Diğer ölçütler §8 ile aynı (`BAŞARISIZ`, `[akıl sağlığı]`).

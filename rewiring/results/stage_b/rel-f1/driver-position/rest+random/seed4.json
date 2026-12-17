@@ -1,0 +1,216 @@
+{
+  "task": "driver-position",
+  "arm": "rest+random",
+  "seed": 4,
+  "best_val": 0.45614455406470933,
+  "best_epoch": 24,
+  "val_curve": [
+    0.9874605150985163,
+    0.9064778114288206,
+    0.8311923347315668,
+    0.7627174530860097,
+    0.7030454836926668,
+    0.6525259052704497,
+    0.6119922772411686,
+    0.5837451338039761,
+    0.5634737758395305,
+    0.5511969939584418,
+    0.5496188395670012,
+    0.5533146060460828,
+    0.5598417526361283,
+    0.5659519964423674,
+    0.5529552501306599,
+    0.48049380420703763,
+    0.49508863717088836,
+    0.47862546356371044,
+    0.4588490388149199,
+    0.4596746495480603,
+    0.4603791284825347,
+    0.45660200787787264,
+    0.467299459551165,
+    0.45614455406470933
+  ],
+  "test_metrics": {
+    "nmae": 0.5709654907460752
+  },
+  "n_train_rows": 5195,
+  "total_steps": 504,
+  "train_seconds": 272.371360051,
+  "injected": {
+    "train": {
+      "edges_per_example": 9.364773820981712,
+      "max_per_example": 10
+    },
+    "val": {
+      "edges_per_example": 9.519038076152304,
+      "max_per_example": 10
+    },
+    "test": {
+      "edges_per_example": 5.697368421052632,
+      "max_per_example": 10
+    }
+  },
+  "tune_metric": "nmae",
+  "higher_is_better": false,
+  "gpu_mem": {
+    "epoch_peak_alloc_gb": [
+      5.82284288,
+      5.868809216,
+      5.82966272,
+      5.829856256,
+      5.889733632,
+      5.795780608,
+      5.79263488,
+      5.88423936,
+      5.816173056,
+      5.89939456,
+      5.929211904,
+      5.776308736,
+      5.85516288,
+      5.865595392,
+      5.777692672,
+      5.812103168,
+      5.787190784,
+      5.838757888,
+      5.914838016,
+      5.792707584,
+      5.759630848,
+      5.88176128,
+      5.776847872,
+      5.848334336
+    ],
+    "epoch_peak_reserved_gb": [
+      11.532238848,
+      11.557404672,
+      11.557404672,
+      11.559501824,
+      11.559501824,
+      11.559501824,
+      11.559501824,
+      11.559501824,
+      11.559501824,
+      11.559501824,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128,
+      11.563696128
+    ],
+    "device_total_gb": 85.094825984,
+    "peak_alloc_gb": 5.929211904,
+    "peak_reserved_gb": 11.563696128
+  },
+  "metric": "mae",
+  "value": 4.011451605432912,
+  "score": -4.011451605432912,
+  "meta": {
+    "git": {
+      "commit": "9e5a147014b38f1bf5591dd505c3311e9675ec59",
+      "dirty": true
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA A100-SXM4-80GB",
+    "stage_b_config": {
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "gnn_config": "configs/rel-f1/{task}.yaml",
+      "s1_config": "configs/diagnostic/s1.yaml",
+      "s1b_config": "configs/diagnostic/s1b.yaml",
+      "arms": [
+        "full",
+        "rest",
+        "rest+own",
+        "rest+joint",
+        "rest+random",
+        "rest+own_b",
+        "rest+joint_b",
+        "rest+random_b"
+      ],
+      "m": 10,
+      "random_seed": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "final_seeds": 20,
+      "stats": {
+        "alpha": 0.01,
+        "bonferroni_k": 12,
+        "ci": 0.95
+      },
+      "output": {
+        "root": "results/stage_b/rel-f1"
+      },
+      "guards": {
+        "refixed_gnn_configs": true,
+        "selection_holdout": true
+      },
+      "sanity": {
+        "max_identical_val_epochs": 2
+      }
+    },
+    "gnn_config": {
+      "dataset": "rel-f1",
+      "task": "driver-position",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.0005,
+        "batch_size": 256,
+        "epochs": 24,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "mean",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "uniform"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-position.json",
+        "pred_dir": "results/_preds/rel-f1/driver-position"
+      }
+    },
+    "gnn_config_sha256": "42ef733a71372bf2fe08368c22b77709a97a15159b929935e090d6ebc0f0f357",
+    "selection_sha256": "8a90b57b5cc839f802f9042c46f86721cc4ce1cf85bb280803e003f2fc2c64f7"
+  },
+  "sanity_errors": []
+}

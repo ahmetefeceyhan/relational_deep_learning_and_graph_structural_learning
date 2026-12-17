@@ -53,6 +53,20 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-17 (2) · Aşama B tekrar Windows'a: bellek düzeltmesi
+
+- Colab uzun oturum tutmuyor, bağlantı kopunca zincir durdu. Bu arada A100'de 31 driver-position koşusu bitti
+  (sağlık denetimi temiz), Drive'dan alınıp depoya kondu. position 35/40.
+- Windows donmasının nedeni: kenar eklenen kollar ~7,9 GB GPU belleği istiyor, kart 8 GB. Hesabı değiştirmeyen düzeltme:
+  katman kırpma + encoder checkpoint'i (`src/rewiring/backbones/memory_efficient.py`, `docs/memory_efficient_forward.md`).
+  Saklanan aktivasyon 7,86 → 0,24 GB (gerçek rel-f1 batch'i). CPU'da çıktı birebir, gradyan farkı ≤9e-8 bağıl
+  (`tests/test_memory_efficient.py`, 14 test). Ayrıca GPU bellek tavanı (%85): aşılırsa koşu düşer, makine donmaz.
+- Windows talimatı §9. Kalan: position seed 5'in 5 kolu → rel-trial V0 → son raporlama.
+- Not: Colab sonuçlarında `meta.git.dirty = true`. Neden: zincir izlenen `results/stage_b_v0_chain.log`'a yazıyor.
+  Kod commit'i `9e5a147`, sürücü değişmemişti.
+- Açık uç: seed 1 ve seed 5'te kollar iki makineye bölündü (Windows ROCm / A100). Hesap aynı, fark yalnızca
+  deterministik olmayan GPU toplamları; raporda makine-seed eşlemesi verilecek.
+
 ### Hafta 3 — 2026-12-17 · Aşama B zinciri Colab'a taşındı
 
 - Windows makinesi §8 zincirinde sürekli donuyor (uzaktan erişim kayboluyor). Zincir Colab'a taşındı:
