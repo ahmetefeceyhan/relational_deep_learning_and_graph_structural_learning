@@ -278,7 +278,9 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         y = tables["test"].df[task.target_col].to_numpy(dtype=float)
         mae = float(np.mean(np.abs(pred - y)))
         res["metric"], res["value"], res["score"] = "mae", mae, -mae   # pozitif = daha iyi (§5)
-    res["meta"] = {"git": git_state(), "device": str(device), "stage_b_config": S.cfg, "gnn_config": C,
+    res["meta"] = {"git": git_state(), "device": str(device),
+                   "device_name": torch.cuda.get_device_name(device) if gpu else None,   # donanım karşılaştırması
+                   "stage_b_config": S.cfg, "gnn_config": C,
                    "gnn_config_sha256": sha256(S.gnn_cfg_path(task_name)), "selection_sha256": sha256(sel_path)}
     res["sanity_errors"] = check_run(pred, curve, test_metrics, clamp, max_same)
     print(f"[{task_name} {arm} seed {seed}] best epoch {best_ep}, test {res['metric']}={res['value']:.4f} "

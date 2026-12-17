@@ -477,6 +477,7 @@ def main():
         "higher_is_better": higher_is_better,
         "clamp": CLAMP,
         "device": str(device),
+        "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "git": git_state(),
         "config": CFG,
     }

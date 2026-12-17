@@ -53,6 +53,16 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 3 — 2026-12-17 · Aşama B zinciri Colab'a taşındı
+
+- Windows makinesi §8 zincirinde sürekli donuyor (uzaktan erişim kayboluyor). Zincir Colab'a taşındı:
+  `colab/stage_b_colab.ipynb` + `colab/run_chain.sh`, talimat `docs/colab_stage_b_runbook.md`. Sürücü, config ve
+  seçim dosyaları aynı; sonuçlar Drive'a eşitlenir, oturum düşerse aynı hücrelerle devam edilir.
+- `stage_b.py` ve `run_baseline.py` sonuç JSON'una `meta.device_name` (GPU adı) yazıyor (donanım karşılaştırması için).
+- Açık uç: driver-position seed 1'in 4 kolu Windows'ta koştu, kalan 4 kolu Colab'da koşacak (karışık donanım çifti).
+  4 Windows sonucu ayrılıp seed 1 Colab'da baştan mı koşulacak, karar bekliyor.
+- Açık uç: Colab compute unit bütçesi ilk koşu süresine göre hesaplanacak.
+
 ### Hafta 3 — 2026-12-16 · Hafta 4 ara raporu (ders teslimi)
 
 - `paper/progress_report/{main.tex,refs.bib,main.pdf}`: 4 sayfa ve kaynakça, İngilizce. İçerik: araştırma sorusu,
