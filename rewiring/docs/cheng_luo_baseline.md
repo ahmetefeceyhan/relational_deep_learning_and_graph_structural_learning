@@ -1,5 +1,10 @@
 # Cheng & Luo (ICML 2026) baseline'ı — tasarım ve uyarlamalar
 
+**Güncelleme (2026-12-23):** §5'teki kararlar kapandı, config'ler kilitlendi. Ana deney `docs/structure_protocol.md`'dir:
+bu yöntem orada `cl` ve `filter` kollarıdır; `cl_templates_only` koşulmaz. Sürücü `scripts/run_structure.py`, config'ler
+`configs/structure/*.yaml` oldu (aşağıdaki eski adların yerine). Kararlar: rel-f1 + rel-trial (2 görev), weight_decay 0,
+şablon conv'unda V0'ın aggr'ı, C&L varsayılanları, seed sayısı protokolde.
+
 **Durum (2026-12-15):** Kod yazıldı ve test edildi. Config **taslak** (`status: draft`). §5'teki açık kararlar
 kapanmadan ve config kilitlenmeden ana koşu yapılmaz; sürücü bunu kendisi engeller (çıkış 5). Bu belge ölçüm
 yapılmadan yazıldı. Smoke koşularının sonuçları hiçbir karara girmez.

@@ -264,7 +264,7 @@ def test_threshold_selection_tie_keeps_first():
     import importlib.util
     from pathlib import Path
     spec = importlib.util.spec_from_file_location(
-        "run_cheng_luo", Path(__file__).resolve().parent.parent / "scripts" / "run_cheng_luo.py")
+        "run_structure", Path(__file__).resolve().parent.parent / "scripts" / "run_structure.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert mod.threshold_selection({0.5: 0.7, 0.7: 0.7, 0.9: 0.6}, True) == (0.5, 0.7)

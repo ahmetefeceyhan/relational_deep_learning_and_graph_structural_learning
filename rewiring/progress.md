@@ -9,8 +9,8 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
 |---|---|---|---|
 | 1–2 | 1 | Codebase Standardization, Bug Fixes & Profiling | 🟡 Hafta 2 hazırlığı |
 | 3–4 | 1 | Scalable O(\|V\|) Resistance & ANN Solver | ⬜ |
-| 5–6 | 2 | Differentiable Column/Table Filtering (L0 + VIB) | ⬜ |
-| 7–8 | 2 | RELGNN Atomic Route & Template Injection Module | ⬜ |
+| 5–6 | 2 | Differentiable Column/Table Filtering (L0 + VIB) | 🟡 kod hazır, koşu bekliyor |
+| 7–8 | 2 | RELGNN Atomic Route & Template Injection Module | 🟡 kod hazır, koşu bekliyor |
 | 9–10 | 3 | Full RelBench Benchmark & Density Sweeps | ⬜ |
 | 11–12 | 3 | Statistical Verification, Ablations & Paper Writing | ⬜ |
 
@@ -32,8 +32,8 @@ yapılan iş, bu haftanın kalanında yapılacaklar, açık uçlar, ilgili commi
   - [~] VIB sıkıştırma katmanı — aynı
   - [ ] rel-f1 ve rel-trial toy görevlerinde filtreleme davranışı doğrulaması
 - **Hafta 7–8: Schema Rewiring & Atomic Route Integration**
-  - [ ] RELGNN şema ayrıştırıcı: köprü/hub düğümleri üzerinde atomic route çıkarımı
-  - [ ] Türevlenebilir mesaj füzyonu FUSE(h_mid, h_src) + öğrenilebilir şablon kapıları g_k
+  - [x] RELGNN şema ayrıştırıcı: köprü/hub düğümleri üzerinde atomic route çıkarımı (`rewiring/atomic_routes.py`)
+  - [x] Türevlenebilir mesaj füzyonu FUSE(h_mid, h_src) + öğrenilebilir şablon kapıları g_k (kod + test; ölçüm yok)
   - [ ] RelGT backbone (5-elemanlı tokenization: feature, type, hop, time, GNN-PE)
 
 ### Ay 3 — Benchmarking, İstatistik, Makale
@@ -52,6 +52,24 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 ---
 
 ## Kayıtlar (en yeni üstte)
+
+### Hafta 4 — 2026-12-23 · Yapı deneyi: ana hipotezin ilk testi (kod + ön-kayıt + tek komutluk Windows zinciri)
+
+- **Kapsam kararı (kullanıcı):** teslime ~2 hafta var. rel-f1 + rel-trial (study-outcome, study-adverse) ile ana hipotez
+  test edilecek. RelGT, diğer veri setleri ve ER çözücü gelecek çalışma. Koşular Windows'ta, tek seferde.
+- **Ön-kayıt:** `docs/structure_protocol.md`. Kollar: `v0`, `filter`, `atomic`, `cl`, `full`. Birincil karşılaştırma
+  `full − v0`. Config'ler kilitli (`configs/structure/*.yaml`).
+- **Kod:** atomic route'lar (`rewiring/atomic_routes.py`, RelGNN'in rota kataloğu), `StructuralOptimizer`'a rota
+  mesajları ve bellek kırpma, sürücü (`scripts/run_structure.py`: GPU tavanı, akıl sağlığı denetimi, süre sınırı, ölçüm
+  modu), analiz (`scripts/analyse_structure.py`), zincir (`scripts/run_chain.py`, `windows_run_all.bat`).
+- **Bulunan hata:** 17 Aralık'ın bellek kırpması kenarı olmayan tiplerin kök terimini düşürüyordu; düzeltildi. Bu kodla
+  üretilmiş sonuç yok (`docs/memory_efficient_forward.md`).
+- **Not:** legacy sampler'ında 1 Aralık'ta düzeltilen yön hatası duruyor (`legacy/experiments/temporal_sampler.py:89`).
+  Legacy'nin H1 reddi raporda kanıt olarak kullanılmayacak. Legacy'ye dokunulmadı.
+- Doğrulama: 209 test; rel-f1 smoke'unda 5 kol × 2 görev uçtan uca (CPU; karara girmez). Gerçek batch'te `full` kolunun
+  sakladığı bellek 0,62 GB. **Denenmedi:** GPU'da koşu ve rel-trial verisi; zincirin ilk adımı ikisini de ölçer.
+- **Sırada:** kullanıcı zinciri Windows'ta başlatır (`docs/windows_final_runbook.md`), bu sırada rapor metni yazılır.
+- **Açık uç:** study-adverse ~32 sa; kesin süre ilk yarım saatteki ölçümden çıkar.
 
 ### Hafta 3 — 2026-12-17 (2) · Aşama B tekrar Windows'a: bellek düzeltmesi
 

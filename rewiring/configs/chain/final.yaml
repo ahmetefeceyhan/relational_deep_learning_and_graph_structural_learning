@@ -1,0 +1,17 @@
+# Tek komutluk zincir (scripts/run_chain.py). Sıra önceliktir: en önemli iş önce biter. Her adım devam edilebilir:
+# biten koşular atlanır, zincir aynı komutla yeniden başlatılabilir.
+steps:
+  - {name: olcum-rel-f1,      script: run_structure.py, args: [--config, configs/structure/rel-f1.yaml, --probe]}
+  - {name: olcum-outcome,     script: run_structure.py, args: [--config, configs/structure/rel-trial_outcome.yaml, --probe]}
+  - {name: olcum-adverse,     script: run_structure.py, args: [--config, configs/structure/rel-trial_adverse.yaml, --probe]}
+  - {name: yapi-rel-f1,       script: run_structure.py, args: [--config, configs/structure/rel-f1.yaml], commit: [results/structure]}
+  - {name: yapi-outcome,      script: run_structure.py, args: [--config, configs/structure/rel-trial_outcome.yaml], commit: [results/structure]}
+  - {name: asama-b-eksik,     script: stage_b.py,       args: [], commit: [results/stage_b/rel-f1]}
+  - {name: yapi-adverse,      script: run_structure.py, args: [--config, configs/structure/rel-trial_adverse.yaml], commit: [results/structure]}
+  - {name: analiz,            script: analyse_structure.py, args: [], commit: [results/structure]}
+extra_steps:               # rapor için gerekli değil; yukarıdakiler (tekrar denemeleri dahil) bitince başlar
+  - {name: asama-b-20-seed,   script: stage_b.py,       args: [--final], commit: [results/stage_b/rel-f1]}
+passes: 2                  # düşen adımlar, ek adımlardan önce bir kez daha denenir
+min_free_disk_gb: 5
+preflight_tests: [tests/test_structure.py, tests/test_cheng_luo.py, tests/test_memory_efficient.py, tests/test_stage_b.py]
+log_dir: results/chain     # git'e girmez
