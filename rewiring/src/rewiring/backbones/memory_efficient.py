@@ -47,7 +47,7 @@ def _needed_rows(edge_index_dict, num_seeds: int, entity: str, num_layers: int) 
     for l in range(num_layers - 1, 0, -1):
         cur = {nt: [rows] for nt, rows in need[l].items()}   # kök terim: düğümün kendi önceki temsili
         for (src, _, dst), ei in edge_index_dict.items():
-            if dst in need[l] and ei.numel():
+            if dst in need[l]:   # kenarı olmayan tip de (boş satır kümesiyle) kalır: conv'unun kök terimi hesaba girer
                 hit = torch.isin(ei[1], need[l][dst])
                 cur.setdefault(src, []).append(ei[0, hit])
         need[l - 1] = {nt: torch.unique(torch.cat(v)) for nt, v in cur.items()}

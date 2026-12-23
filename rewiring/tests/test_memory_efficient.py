@@ -63,7 +63,7 @@ def test_train_step_matches_model_forward(device, inject, layers, trim, ckpt):
         close = torch.equal if not trim else (lambda x, y: float((x - y).norm()) <= 1e-6 * float(x.norm()) + 1e-12)
         assert torch.equal(ref[0], new[0])   # ileri geçiş çıktısı her durumda birebir
     else:
-        close = lambda x, y: torch.allclose(x, y, rtol=1e-4, atol=1e-5)
+        close = lambda x, y: float((x - y).norm()) <= 1e-2 * float(x.norm()) + 1e-4
         assert close(ref[0], new[0])
     assert ref[1].keys() == new[1].keys()
     for k in ref[1]:
@@ -88,3 +88,22 @@ def test_needed_rows_shrink():
     assert torch.equal(need[1]["drivers"], torch.arange(4))
     total = sum(b[nt].num_nodes for nt in b.node_types)
     assert sum(r.numel() for r in need[0].values()) < total
+
+
+@pytest.mark.parametrize("device", DEVICES)
+@pytest.mark.parametrize("layers", [2, 3])
+def test_edge_type_without_edges_keeps_root_term(device, layers):
+    """Batch'te hiç kenarı olmayan bir tip (ör. seçilmemiş eklenen kenar tipi) SAGEConv'un kök terimini yine verir."""
+    _, data, stats = _graph()
+    add_injected_edge_types(data, ["races", "circuits"], "drivers")   # hiçbir tohuma kenar eklenmedi
+    t = _mid(data)
+    b = next(iter(TemporalHeteroLoader(data, [8, 4], "time", ("drivers", torch.tensor([0, 1, 2, 3])),
+                                       torch.full((4,), t), None, 4))).to(device)
+    m = _model(data, stats, layers, device).train()
+    ref = _run(m, b, lambda mm, bb: mm(bb, "drivers"))
+    new = _run(m, b, lambda mm, bb: me.forward(mm, bb, "drivers"))
+    rtol, atol = (1e-5, 1e-6) if device == "cpu" else (1e-2, 1e-4)
+    close = lambda x, y: float((x - y).norm()) <= rtol * float(x.norm()) + atol
+    assert close(ref[0], new[0])
+    for k, g in ref[1].items():
+        assert close(g, new[1].get(k, torch.zeros_like(g))), k

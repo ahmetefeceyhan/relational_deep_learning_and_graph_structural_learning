@@ -20,6 +20,13 @@ Hiperparametre, sampler, batch, adım sayısı ve model değişmez. İki uygulam
 2. **Encoder checkpoint'i.** torch_frame ResNet encoder aktivasyonları saklanmaz, backward'da yeniden hesaplanır.
    Dropout (p=0.2) maskesi aynı kalsın diye RNG durumu saklanıp geri yüklenir (cihaz RNG'si dahil).
 
+## Düzeltme (2026-12-23, bu kodla üretilmiş sonuç yokken)
+
+Kırpma, batch'te hiç kenarı olmayan bir kenar tipinde (ör. o batch'te seçilmemiş eklenen kenar tipi) kaynak tipi
+düşürüyor, böylece o tipin SAGEConv kök terimi hesaba girmiyordu; çıktı `Model.forward`'dan farklıydı. Artık kaynak tip
+boş satır kümesiyle kalıyor. Test: `test_edge_type_without_edges_keeps_root_term` (eski kodda başarısız). Depodaki 115
+Aşama B sonucunun hiçbiri bu yolla koşulmadı (`meta.stage_b_config.memory` yok).
+
 ## Doğrulama
 
 - CPU, sentetik graf, eklenen kenarlı ve kenarsız, 2 ve 3 katman (`tests/test_memory_efficient.py`, 14 test):
