@@ -53,6 +53,14 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2026-12-23 · Windows zinciri ilk denemede düştü: GPU bellek tavanı çağrısı düzeltildi
+
+- 22:17'de başlatılan zincirin ilk ölçüm koşuları (`driver-top3` v0/full) eğitim başlamadan `ValueError` ile düştü:
+  `set_per_process_memory_fraction(..., device)` numarasız `torch.device("cuda")` kabul etmiyor. Sonuç dosyası yazılmadı.
+- Düzeltme (kullanıcı onayıyla, Windows'ta): `scripts/run_structure.py:187` ve `scripts/stage_b.py:224`'te `device` →
+  `torch.cuda.current_device()`. Seed/hiperparametre/config değişmedi. `max_memory_*`/`reset_peak_memory_stats`
+  numarasız cihazı kabul ediyor (RX 9060 XT'de denendi). Ön kontrol bunu yakalamıyordu (tavanı cihazsız deniyor).
+
 ### Hafta 4 — 2026-12-23 · Yapı deneyi: ana hipotezin ilk testi (kod + ön-kayıt + tek komutluk Windows zinciri)
 
 - **Kapsam kararı (kullanıcı):** teslime ~2 hafta var. rel-f1 + rel-trial (study-outcome, study-adverse) ile ana hipotez

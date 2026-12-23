@@ -184,7 +184,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int, probe: bool = False) 
     memc = S.cfg.get("memory") or {}
     gpu = device.type == "cuda"
     if gpu and memc.get("gpu_mem_fraction"):
-        torch.cuda.set_per_process_memory_fraction(float(memc["gpu_mem_fraction"]), device)
+        torch.cuda.set_per_process_memory_fraction(float(memc["gpu_mem_fraction"]), torch.cuda.current_device())
 
     def gpu_peak():
         """Son çağrıdan beri tepe (ayrılan, rezerve) GB."""

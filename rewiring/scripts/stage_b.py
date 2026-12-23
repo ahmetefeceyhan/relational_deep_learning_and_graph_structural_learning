@@ -221,7 +221,7 @@ def run_one(S: Setup, task_name: str, arm: str, seed: int) -> dict:
         def forward(b):
             return model(b, entity)
     if device.type == "cuda" and memc.get("gpu_mem_fraction"):
-        torch.cuda.set_per_process_memory_fraction(float(memc["gpu_mem_fraction"]), device)
+        torch.cuda.set_per_process_memory_fraction(float(memc["gpu_mem_fraction"]), torch.cuda.current_device())
 
     @torch.no_grad()
     def predict(loader):
