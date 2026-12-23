@@ -1,6 +1,7 @@
 # Windows: kalan bütün koşular tek komutla
 
 Zincir: `scripts/run_chain.py`, adımlar `configs/chain/final.yaml`. Önceki Windows talimatlarının (§8, §9) yerine geçer.
+Windows'taki ajan için: `docs/windows_final_agent_runbook.md`.
 
 ## Başlatma
 

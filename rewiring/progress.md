@@ -68,6 +68,7 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
   Legacy'nin H1 reddi raporda kanıt olarak kullanılmayacak. Legacy'ye dokunulmadı.
 - Doğrulama: 209 test; rel-f1 smoke'unda 5 kol × 2 görev uçtan uca (CPU; karara girmez). Gerçek batch'te `full` kolunun
   sakladığı bellek 0,62 GB. **Denenmedi:** GPU'da koşu ve rel-trial verisi; zincirin ilk adımı ikisini de ölçer.
+- **Windows ajanı talimatı:** `docs/windows_final_agent_runbook.md`; izleme için salt okunur `scripts/chain_status.py`.
 - **Sırada:** kullanıcı zinciri Windows'ta başlatır (`docs/windows_final_runbook.md`), bu sırada rapor metni yazılır.
 - **Açık uç:** study-adverse ~32 sa; kesin süre ilk yarım saatteki ölçümden çıkar.
 
