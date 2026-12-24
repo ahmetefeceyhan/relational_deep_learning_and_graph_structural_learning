@@ -1,0 +1,3744 @@
+{
+  "task": "driver-position",
+  "arm": "full",
+  "seed": 3,
+  "best_val": 0.4528310143414895,
+  "best_epoch": 15,
+  "best_threshold": 0.86,
+  "val_curve": [
+    {
+      "epoch": 1,
+      "by_threshold": {
+        "0.5": 1.027771671970632,
+        "0.7": 1.027771671970632,
+        "0.78": 1.027771671970632,
+        "0.82": 1.027771671970632,
+        "0.86": 1.027771671970632,
+        "0.9": 1.0669648692411569
+      },
+      "best_threshold": 0.5,
+      "score": 1.027771671970632,
+      "train_task_loss": 10.827743117014567,
+      "train_reg_loss": 3.2249922355016074,
+      "tau": 2.0,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 2,
+      "by_threshold": {
+        "0.5": 0.9140341725151436,
+        "0.7": 0.9140341725151436,
+        "0.78": 0.9140341725151436,
+        "0.82": 0.9140341725151436,
+        "0.86": 0.9140341725151436,
+        "0.9": 0.9476556195259849
+      },
+      "best_threshold": 0.5,
+      "score": 0.9140341725151436,
+      "train_task_loss": 9.58759422302246,
+      "train_reg_loss": 2.9872427622477216,
+      "tau": 2.0,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 3,
+      "by_threshold": {
+        "0.5": 0.806423906511832,
+        "0.7": 0.806423906511832,
+        "0.78": 0.806423906511832,
+        "0.82": 0.806423906511832,
+        "0.86": 0.806423906511832,
+        "0.9": 0.8329819808771058
+      },
+      "best_threshold": 0.5,
+      "score": 0.806423906511832,
+      "train_task_loss": 8.777213509877523,
+      "train_reg_loss": 2.8953492403030396,
+      "tau": 1.8973333835601807,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 4,
+      "by_threshold": {
+        "0.5": 0.7136603002049893,
+        "0.7": 0.7136603002049893,
+        "0.78": 0.7136603002049893,
+        "0.82": 0.7136603002049893,
+        "0.86": 0.7136603002049893,
+        "0.9": 0.7340782274855985
+      },
+      "best_threshold": 0.5,
+      "score": 0.7136603002049893,
+      "train_task_loss": 7.98736735979716,
+      "train_reg_loss": 2.887756522496541,
+      "tau": 1.7377996444702148,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 5,
+      "by_threshold": {
+        "0.5": 0.6406195703919975,
+        "0.7": 0.6406195703919975,
+        "0.78": 0.6406195703919975,
+        "0.82": 0.6406195703919975,
+        "0.86": 0.6406195703919975,
+        "0.9": 0.6543601162196158
+      },
+      "best_threshold": 0.5,
+      "score": 0.6406195703919975,
+      "train_task_loss": 7.264430030186971,
+      "train_reg_loss": 2.882052842775981,
+      "tau": 1.5916801691055298,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 6,
+      "by_threshold": {
+        "0.5": 0.5914451129685248,
+        "0.7": 0.5914451129685248,
+        "0.78": 0.5914451129685248,
+        "0.82": 0.5914451129685248,
+        "0.86": 0.5914451129685248,
+        "0.9": 0.600011991970279
+      },
+      "best_threshold": 0.5,
+      "score": 0.5914451129685248,
+      "train_task_loss": 6.625121370951335,
+      "train_reg_loss": 2.875040642420451,
+      "tau": 1.457846760749817,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 7,
+      "by_threshold": {
+        "0.5": 0.5622657234149908,
+        "0.7": 0.5622657234149908,
+        "0.78": 0.5622657234149908,
+        "0.82": 0.5622657234149908,
+        "0.86": 0.5622657234149908,
+        "0.9": 0.5675316169183221
+      },
+      "best_threshold": 0.5,
+      "score": 0.5622657234149908,
+      "train_task_loss": 6.277215655644735,
+      "train_reg_loss": 2.8653440634409586,
+      "tau": 1.3352664709091187,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 8,
+      "by_threshold": {
+        "0.5": 0.5496560409152298,
+        "0.7": 0.5496560409152298,
+        "0.78": 0.5496560409152298,
+        "0.82": 0.5496560409152298,
+        "0.86": 0.5496560409152298,
+        "0.9": 0.5504995226079923
+      },
+      "best_threshold": 0.5,
+      "score": 0.5496560409152298,
+      "train_task_loss": 5.925689729054769,
+      "train_reg_loss": 2.8655155738194784,
+      "tau": 1.2229931354522705,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 9,
+      "by_threshold": {
+        "0.5": 0.55161987669067,
+        "0.7": 0.55161987669067,
+        "0.78": 0.55161987669067,
+        "0.82": 0.55161987669067,
+        "0.86": 0.5516176575157014,
+        "0.9": 0.5498866988096082
+      },
+      "best_threshold": 0.9,
+      "score": 0.5498866988096082,
+      "train_task_loss": 5.782297293345134,
+      "train_reg_loss": 2.851436988512675,
+      "tau": 1.1201601028442383,
+      "templates_open": 0,
+      "routes_open": 0
+    },
+    {
+      "epoch": 10,
+      "by_threshold": {
+        "0.5": 0.5313681635659572,
+        "0.7": 0.5313681635659572,
+        "0.78": 0.5313681635659572,
+        "0.82": 0.5313681635659572,
+        "0.86": 0.531986325389609,
+        "0.9": 0.5557632155246884
+      },
+      "best_threshold": 0.5,
+      "score": 0.5313681635659572,
+      "train_task_loss": 5.626711622873942,
+      "train_reg_loss": 2.838787563641866,
+      "tau": 1.0259735584259033,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 11,
+      "by_threshold": {
+        "0.5": 0.488560108171031,
+        "0.7": 0.488560108171031,
+        "0.78": 0.488560108171031,
+        "0.82": 0.488560108171031,
+        "0.86": 0.48831752457327493,
+        "0.9": 0.5680441618634239
+      },
+      "best_threshold": 0.86,
+      "score": 0.48831752457327493,
+      "train_task_loss": 5.520569117863973,
+      "train_reg_loss": 2.8589589754740397,
+      "tau": 0.939706563949585,
+      "templates_open": 31,
+      "routes_open": 5
+    },
+    {
+      "epoch": 12,
+      "by_threshold": {
+        "0.5": 0.5878352738981257,
+        "0.7": 0.5878352738981257,
+        "0.78": 0.5878352738981257,
+        "0.82": 0.5878352738981257,
+        "0.86": 0.5822443166718352,
+        "0.9": 0.5928657959591339
+      },
+      "best_threshold": 0.86,
+      "score": 0.5822443166718352,
+      "train_task_loss": 5.248046493530273,
+      "train_reg_loss": 2.849694021542867,
+      "tau": 0.860693097114563,
+      "templates_open": 26,
+      "routes_open": 5
+    },
+    {
+      "epoch": 13,
+      "by_threshold": {
+        "0.5": 0.4817609931923574,
+        "0.7": 0.4817609931923574,
+        "0.78": 0.4817609931923574,
+        "0.82": 0.4817609931923574,
+        "0.86": 0.4845423130357775,
+        "0.9": 0.6207932213697228
+      },
+      "best_threshold": 0.5,
+      "score": 0.4817609931923574,
+      "train_task_loss": 5.156725184122721,
+      "train_reg_loss": 2.835399866104126,
+      "tau": 0.7883234024047852,
+      "templates_open": 140,
+      "routes_open": 18
+    },
+    {
+      "epoch": 14,
+      "by_threshold": {
+        "0.5": 0.49575140727673234,
+        "0.7": 0.49575140727673234,
+        "0.78": 0.49575140727673234,
+        "0.82": 0.49575140727673234,
+        "0.86": 0.48396367249315664,
+        "0.9": 0.6481630236036826
+      },
+      "best_threshold": 0.86,
+      "score": 0.48396367249315664,
+      "train_task_loss": 5.086470158894857,
+      "train_reg_loss": 2.8262266397476195,
+      "tau": 0.722038745880127,
+      "templates_open": 23,
+      "routes_open": 5
+    },
+    {
+      "epoch": 15,
+      "by_threshold": {
+        "0.5": 0.4552152320836088,
+        "0.7": 0.4552152320836088,
+        "0.78": 0.4552152320836088,
+        "0.82": 0.4552152320836088,
+        "0.86": 0.4528310143414895,
+        "0.9": 0.6769595030851564
+      },
+      "best_threshold": 0.86,
+      "score": 0.4528310143414895,
+      "train_task_loss": 5.0254149278004965,
+      "train_reg_loss": 2.820084238052368,
+      "tau": 0.6613274812698364,
+      "templates_open": 21,
+      "routes_open": 5
+    },
+    {
+      "epoch": 16,
+      "by_threshold": {
+        "0.5": 0.5771464935100237,
+        "0.7": 0.5771464935100237,
+        "0.78": 0.5771464935100237,
+        "0.82": 0.5771464935100237,
+        "0.86": 0.5557502011887718,
+        "0.9": 0.7047189114166009
+      },
+      "best_threshold": 0.86,
+      "score": 0.5557502011887718,
+      "train_task_loss": 4.8994907220204675,
+      "train_reg_loss": 2.784013533592224,
+      "tau": 0.6057209968566895,
+      "templates_open": 19,
+      "routes_open": 5
+    },
+    {
+      "epoch": 17,
+      "by_threshold": {
+        "0.5": 0.476791209262924,
+        "0.7": 0.476791209262924,
+        "0.78": 0.476791209262924,
+        "0.82": 0.476791209262924,
+        "0.86": 0.4666863668204018,
+        "0.9": 0.7262566424201429
+      },
+      "best_threshold": 0.86,
+      "score": 0.4666863668204018,
+      "train_task_loss": 4.965694316228231,
+      "train_reg_loss": 2.7816855748494467,
+      "tau": 0.5547901391983032,
+      "templates_open": 18,
+      "routes_open": 5
+    },
+    {
+      "epoch": 18,
+      "by_threshold": {
+        "0.5": 0.5372199395358783,
+        "0.7": 0.5372199395358783,
+        "0.78": 0.5372199395358783,
+        "0.82": 0.5372199374956954,
+        "0.86": 0.5152486754558777,
+        "0.9": 0.751496432243997
+      },
+      "best_threshold": 0.86,
+      "score": 0.5152486754558777,
+      "train_task_loss": 4.919552628199259,
+      "train_reg_loss": 2.7639601548512776,
+      "tau": 0.5081416368484497,
+      "templates_open": 18,
+      "routes_open": 5
+    },
+    {
+      "epoch": 19,
+      "by_threshold": {
+        "0.5": 0.49076103836407386,
+        "0.7": 0.49076103836407386,
+        "0.78": 0.49076103836407386,
+        "0.82": 0.4907397157323121,
+        "0.86": 0.47878440587295495,
+        "0.9": 0.7839527782572724
+      },
+      "best_threshold": 0.86,
+      "score": 0.47878440587295495,
+      "train_task_loss": 4.78615554968516,
+      "train_reg_loss": 2.7534987926483154,
+      "tau": 0.4654155373573303,
+      "templates_open": 17,
+      "routes_open": 5
+    },
+    {
+      "epoch": 20,
+      "by_threshold": {
+        "0.5": 0.46481794608402693,
+        "0.7": 0.46481794608402693,
+        "0.78": 0.46481794608402693,
+        "0.82": 0.4665871604323421,
+        "0.86": 0.4614906609230744,
+        "0.9": 0.8145085247354601
+      },
+      "best_threshold": 0.86,
+      "score": 0.4614906609230744,
+      "train_task_loss": 4.793771107991536,
+      "train_reg_loss": 2.710934289296468,
+      "tau": 0.42628195881843567,
+      "templates_open": 17,
+      "routes_open": 5
+    },
+    {
+      "epoch": 21,
+      "by_threshold": {
+        "0.5": 0.47991357922209077,
+        "0.7": 0.47991357922209077,
+        "0.78": 0.47991357922209077,
+        "0.82": 0.4801343402072574,
+        "0.86": 0.46583551503484566,
+        "0.9": 0.8402026811404799
+      },
+      "best_threshold": 0.86,
+      "score": 0.46583551503484566,
+      "train_task_loss": 4.750385681788127,
+      "train_reg_loss": 2.720577534039815,
+      "tau": 0.39043885469436646,
+      "templates_open": 17,
+      "routes_open": 4
+    },
+    {
+      "epoch": 22,
+      "by_threshold": {
+        "0.5": 0.4935158381598715,
+        "0.7": 0.4935158381598715,
+        "0.78": 0.4935158381598715,
+        "0.82": 0.48910731341200026,
+        "0.86": 0.48088683744006183,
+        "0.9": 0.8733274390091652
+      },
+      "best_threshold": 0.86,
+      "score": 0.48088683744006183,
+      "train_task_loss": 4.763629213968913,
+      "train_reg_loss": 2.6876847743988037,
+      "tau": 0.3576095402240753,
+      "templates_open": 15,
+      "routes_open": 4
+    },
+    {
+      "epoch": 23,
+      "by_threshold": {
+        "0.5": 0.4853478326097018,
+        "0.7": 0.4853478326097018,
+        "0.78": 0.4853478326097018,
+        "0.82": 0.48104948078620363,
+        "0.86": 0.4694685743247419,
+        "0.9": 0.8910816972667864
+      },
+      "best_threshold": 0.86,
+      "score": 0.4694685743247419,
+      "train_task_loss": 4.701866030693054,
+      "train_reg_loss": 2.671839721997579,
+      "tau": 0.32754063606262207,
+      "templates_open": 11,
+      "routes_open": 4
+    },
+    {
+      "epoch": 24,
+      "by_threshold": {
+        "0.5": 0.5066953607870853,
+        "0.7": 0.5066953607870853,
+        "0.78": 0.5066953607870853,
+        "0.82": 0.5051105562788699,
+        "0.86": 0.47007692268719725,
+        "0.9": 0.8968058428388516
+      },
+      "best_threshold": 0.86,
+      "score": 0.47007692268719725,
+      "train_task_loss": 4.658568572998047,
+      "train_reg_loss": 2.6247814655303956,
+      "tau": 0.30000001192092896,
+      "templates_open": 11,
+      "routes_open": 4
+    }
+  ],
+  "test_metrics": {
+    "nmae": 0.5485866780704366
+  },
+  "total_steps": 720,
+  "train_seconds": 780.4667337999999,
+  "tune_metric": "nmae",
+  "higher_is_better": false,
+  "gates_at_best": {
+    "threshold": 0.86,
+    "column_open_frac": {
+      "races": 1.0,
+      "qualifying": 0.9296875,
+      "constructor_standings": 0.0,
+      "standings": 0.9921875,
+      "constructors": 0.9921875,
+      "drivers": 1.0,
+      "constructor_results": 0.0,
+      "circuits": 0.0,
+      "results": 1.0
+    },
+    "table_open": {
+      "races": true,
+      "qualifying": true,
+      "constructor_standings": false,
+      "standings": true,
+      "constructors": true,
+      "drivers": true,
+      "constructor_results": false,
+      "circuits": false,
+      "results": true
+    },
+    "templates_open": [
+      "knn:races",
+      "knn:standings",
+      "knn:results",
+      "two_hop:races/rev_f2p_raceId/qualifying|qualifying/f2p_driverId/drivers",
+      "two_hop:drivers/rev_f2p_driverId/qualifying|qualifying/f2p_driverId/drivers",
+      "two_hop:constructors/rev_f2p_constructorId/qualifying|qualifying/f2p_driverId/drivers",
+      "two_hop:races/rev_f2p_raceId/standings|standings/f2p_driverId/drivers",
+      "two_hop:standings/f2p_driverId/drivers|drivers/rev_f2p_driverId/standings",
+      "two_hop:standings/f2p_driverId/drivers|drivers/rev_f2p_driverId/results",
+      "two_hop:drivers/rev_f2p_driverId/standings|standings/f2p_driverId/drivers",
+      "two_hop:races/rev_f2p_raceId/results|results/f2p_driverId/drivers",
+      "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/qualifying",
+      "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/standings",
+      "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/results",
+      "two_hop:drivers/rev_f2p_driverId/results|results/f2p_driverId/drivers",
+      "two_hop:constructors/rev_f2p_constructorId/results|results/f2p_driverId/drivers",
+      "behavioral:standings/f2p_driverId/drivers",
+      "behavioral:races/rev_f2p_raceId/results",
+      "behavioral:results/f2p_driverId/drivers",
+      "temporal:results/temporal_entity_0",
+      "temporal:results/temporal_entity_1"
+    ],
+    "n_templates": 140,
+    "routes_open": [
+      "route:races>qualifying>drivers|rev_f2p_raceId|f2p_driverId",
+      "route:constructors>qualifying>drivers|rev_f2p_constructorId|f2p_driverId",
+      "route:races>standings>drivers|rev_f2p_raceId|f2p_driverId",
+      "route:races>results>drivers|rev_f2p_raceId|f2p_driverId",
+      "route:constructors>results>drivers|rev_f2p_constructorId|f2p_driverId"
+    ],
+    "n_routes": 18
+  },
+  "test_template_edges": {
+    "knn:races": 331946,
+    "knn:standings": 214020,
+    "knn:results": 213086,
+    "two_hop:races/rev_f2p_raceId/qualifying|qualifying/f2p_driverId/drivers": 20983,
+    "two_hop:drivers/rev_f2p_driverId/qualifying|qualifying/f2p_driverId/drivers": 433,
+    "two_hop:constructors/rev_f2p_constructorId/qualifying|qualifying/f2p_driverId/drivers": 1014,
+    "two_hop:races/rev_f2p_raceId/standings|standings/f2p_driverId/drivers": 21530,
+    "two_hop:standings/f2p_driverId/drivers|drivers/rev_f2p_driverId/standings": 1246984,
+    "two_hop:standings/f2p_driverId/drivers|drivers/rev_f2p_driverId/results": 1241399,
+    "two_hop:drivers/rev_f2p_driverId/standings|standings/f2p_driverId/drivers": 433,
+    "two_hop:races/rev_f2p_raceId/results|results/f2p_driverId/drivers": 21433,
+    "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/qualifying": 1209519,
+    "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/standings": 1241399,
+    "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/results": 1238319,
+    "two_hop:drivers/rev_f2p_driverId/results|results/f2p_driverId/drivers": 433,
+    "two_hop:constructors/rev_f2p_constructorId/results|results/f2p_driverId/drivers": 1083,
+    "behavioral:standings/f2p_driverId/drivers": 1225454,
+    "behavioral:races/rev_f2p_raceId/results": 621136,
+    "behavioral:results/f2p_driverId/drivers": 1216886,
+    "temporal:results/temporal_entity_0": 91568,
+    "temporal:results/temporal_entity_1": 100790
+  },
+  "templates": [
+    {
+      "kind": "knn",
+      "src": "races",
+      "dst": "races",
+      "route": [],
+      "name": "knn:races"
+    },
+    {
+      "kind": "knn",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [],
+      "name": "knn:qualifying"
+    },
+    {
+      "kind": "knn",
+      "src": "constructor_standings",
+      "dst": "constructor_standings",
+      "route": [],
+      "name": "knn:constructor_standings"
+    },
+    {
+      "kind": "knn",
+      "src": "standings",
+      "dst": "standings",
+      "route": [],
+      "name": "knn:standings"
+    },
+    {
+      "kind": "knn",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [],
+      "name": "knn:constructors"
+    },
+    {
+      "kind": "knn",
+      "src": "drivers",
+      "dst": "drivers",
+      "route": [],
+      "name": "knn:drivers"
+    },
+    {
+      "kind": "knn",
+      "src": "constructor_results",
+      "dst": "constructor_results",
+      "route": [],
+      "name": "knn:constructor_results"
+    },
+    {
+      "kind": "knn",
+      "src": "circuits",
+      "dst": "circuits",
+      "route": [],
+      "name": "knn:circuits"
+    },
+    {
+      "kind": "knn",
+      "src": "results",
+      "dst": "results",
+      "route": [],
+      "name": "knn:results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ],
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:races/f2p_circuitId/circuits|circuits/rev_f2p_circuitId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "circuits",
+      "dst": "circuits",
+      "route": [
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ],
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ]
+      ],
+      "name": "two_hop:circuits/rev_f2p_circuitId/races|races/f2p_circuitId/circuits"
+    },
+    {
+      "kind": "two_hop",
+      "src": "circuits",
+      "dst": "qualifying",
+      "route": [
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:circuits/rev_f2p_circuitId/races|races/rev_f2p_raceId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "circuits",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:circuits/rev_f2p_circuitId/races|races/rev_f2p_raceId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "circuits",
+      "dst": "standings",
+      "route": [
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:circuits/rev_f2p_circuitId/races|races/rev_f2p_raceId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "circuits",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:circuits/rev_f2p_circuitId/races|races/rev_f2p_raceId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "circuits",
+      "dst": "results",
+      "route": [
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:circuits/rev_f2p_circuitId/races|races/rev_f2p_raceId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "circuits",
+      "route": [
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_raceId/races|races/f2p_circuitId/circuits"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_raceId/races|races/rev_f2p_raceId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_raceId/races|races/rev_f2p_raceId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "standings",
+      "route": [
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_raceId/races|races/rev_f2p_raceId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_raceId/races|races/rev_f2p_raceId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "results",
+      "route": [
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_raceId/races|races/rev_f2p_raceId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/qualifying|qualifying/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "drivers",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/qualifying|qualifying/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "constructors",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/qualifying|qualifying/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        [
+          "qualifying",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_driverId/drivers|drivers/rev_f2p_driverId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "standings",
+      "route": [
+        [
+          "qualifying",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_driverId/drivers|drivers/rev_f2p_driverId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "results",
+      "route": [
+        [
+          "qualifying",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_driverId/drivers|drivers/rev_f2p_driverId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "races",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/qualifying|qualifying/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "drivers",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/qualifying|qualifying/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "constructors",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/qualifying|qualifying/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "qualifying",
+      "dst": "results",
+      "route": [
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:qualifying/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "races",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/qualifying|qualifying/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "drivers",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/qualifying|qualifying/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ],
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/qualifying|qualifying/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "circuits",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_raceId/races|races/f2p_circuitId/circuits"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "qualifying",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_raceId/races|races/rev_f2p_raceId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_raceId/races|races/rev_f2p_raceId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "standings",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_raceId/races|races/rev_f2p_raceId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_raceId/races|races/rev_f2p_raceId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "results",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_raceId/races|races/rev_f2p_raceId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ],
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/constructor_standings|constructor_standings/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "constructors",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ],
+        [
+          "constructor_standings",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/constructor_standings|constructor_standings/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "qualifying",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_standings",
+      "dst": "results",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:constructor_standings/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "races",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_standings"
+        ],
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/constructor_standings|constructor_standings/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_standings"
+        ],
+        [
+          "constructor_standings",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/constructor_standings|constructor_standings/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "circuits",
+      "route": [
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_raceId/races|races/f2p_circuitId/circuits"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "qualifying",
+      "route": [
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_raceId/races|races/rev_f2p_raceId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_raceId/races|races/rev_f2p_raceId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "standings",
+      "route": [
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_raceId/races|races/rev_f2p_raceId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_raceId/races|races/rev_f2p_raceId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "results",
+      "route": [
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_raceId/races|races/rev_f2p_raceId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ],
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/standings|standings/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "drivers",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ],
+        [
+          "standings",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/standings|standings/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "qualifying",
+      "route": [
+        [
+          "standings",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_driverId/drivers|drivers/rev_f2p_driverId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "standings",
+      "route": [
+        [
+          "standings",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_driverId/drivers|drivers/rev_f2p_driverId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "standings",
+      "dst": "results",
+      "route": [
+        [
+          "standings",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:standings/f2p_driverId/drivers|drivers/rev_f2p_driverId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "races",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "standings"
+        ],
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/standings|standings/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "drivers",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "standings"
+        ],
+        [
+          "standings",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/standings|standings/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "circuits",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_raceId/races|races/f2p_circuitId/circuits"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "qualifying",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_raceId/races|races/rev_f2p_raceId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_raceId/races|races/rev_f2p_raceId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "standings",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_raceId/races|races/rev_f2p_raceId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_raceId/races|races/rev_f2p_raceId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "results",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_raceId/races|races/rev_f2p_raceId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ],
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/constructor_results|constructor_results/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "constructors",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ],
+        [
+          "constructor_results",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/constructor_results|constructor_results/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "qualifying",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructor_results",
+      "dst": "results",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:constructor_results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "races",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_results"
+        ],
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/constructor_results|constructor_results/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_results"
+        ],
+        [
+          "constructor_results",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/constructor_results|constructor_results/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "circuits",
+      "route": [
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ]
+      ],
+      "name": "two_hop:results/f2p_raceId/races|races/f2p_circuitId/circuits"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "qualifying",
+      "route": [
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:results/f2p_raceId/races|races/rev_f2p_raceId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:results/f2p_raceId/races|races/rev_f2p_raceId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "standings",
+      "route": [
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:results/f2p_raceId/races|races/rev_f2p_raceId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:results/f2p_raceId/races|races/rev_f2p_raceId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ],
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:results/f2p_raceId/races|races/rev_f2p_raceId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/results|results/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "drivers",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/results|results/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "races",
+      "dst": "constructors",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:races/rev_f2p_raceId/results|results/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "qualifying",
+      "route": [
+        [
+          "results",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "standings",
+      "route": [
+        [
+          "results",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "standings"
+        ]
+      ],
+      "name": "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        [
+          "results",
+          "f2p_driverId",
+          "drivers"
+        ],
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:results/f2p_driverId/drivers|drivers/rev_f2p_driverId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "races",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/results|results/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "drivers",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/results|results/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drivers",
+      "dst": "constructors",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:drivers/rev_f2p_driverId/results|results/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "qualifying",
+      "route": [
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ]
+      ],
+      "name": "two_hop:results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/qualifying"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "two_hop:results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_standings"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_results"
+        ]
+      ],
+      "name": "two_hop:results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/constructor_results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ],
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ]
+      ],
+      "name": "two_hop:results/f2p_constructorId/constructors|constructors/rev_f2p_constructorId/results"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "races",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/results|results/f2p_raceId/races"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "drivers",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/results|results/f2p_driverId/drivers"
+    },
+    {
+      "kind": "two_hop",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ],
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "two_hop:constructors/rev_f2p_constructorId/results|results/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "behavioral",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "f2p_circuitId",
+          "circuits"
+        ]
+      ],
+      "name": "behavioral:races/f2p_circuitId/circuits"
+    },
+    {
+      "kind": "behavioral",
+      "src": "circuits",
+      "dst": "circuits",
+      "route": [
+        [
+          "circuits",
+          "rev_f2p_circuitId",
+          "races"
+        ]
+      ],
+      "name": "behavioral:circuits/rev_f2p_circuitId/races"
+    },
+    {
+      "kind": "behavioral",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        [
+          "qualifying",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "behavioral:qualifying/f2p_raceId/races"
+    },
+    {
+      "kind": "behavioral",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "qualifying"
+        ]
+      ],
+      "name": "behavioral:races/rev_f2p_raceId/qualifying"
+    },
+    {
+      "kind": "behavioral",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        [
+          "qualifying",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "behavioral:qualifying/f2p_driverId/drivers"
+    },
+    {
+      "kind": "behavioral",
+      "src": "drivers",
+      "dst": "drivers",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "qualifying"
+        ]
+      ],
+      "name": "behavioral:drivers/rev_f2p_driverId/qualifying"
+    },
+    {
+      "kind": "behavioral",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        [
+          "qualifying",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "behavioral:qualifying/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "qualifying"
+        ]
+      ],
+      "name": "behavioral:constructors/rev_f2p_constructorId/qualifying"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructor_standings",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "behavioral:constructor_standings/f2p_raceId/races"
+    },
+    {
+      "kind": "behavioral",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "behavioral:races/rev_f2p_raceId/constructor_standings"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructor_standings",
+      "dst": "constructor_standings",
+      "route": [
+        [
+          "constructor_standings",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "behavioral:constructor_standings/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_standings"
+        ]
+      ],
+      "name": "behavioral:constructors/rev_f2p_constructorId/constructor_standings"
+    },
+    {
+      "kind": "behavioral",
+      "src": "standings",
+      "dst": "standings",
+      "route": [
+        [
+          "standings",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "behavioral:standings/f2p_raceId/races"
+    },
+    {
+      "kind": "behavioral",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "standings"
+        ]
+      ],
+      "name": "behavioral:races/rev_f2p_raceId/standings"
+    },
+    {
+      "kind": "behavioral",
+      "src": "standings",
+      "dst": "standings",
+      "route": [
+        [
+          "standings",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "behavioral:standings/f2p_driverId/drivers"
+    },
+    {
+      "kind": "behavioral",
+      "src": "drivers",
+      "dst": "drivers",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "standings"
+        ]
+      ],
+      "name": "behavioral:drivers/rev_f2p_driverId/standings"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructor_results",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "behavioral:constructor_results/f2p_raceId/races"
+    },
+    {
+      "kind": "behavioral",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "constructor_results"
+        ]
+      ],
+      "name": "behavioral:races/rev_f2p_raceId/constructor_results"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructor_results",
+      "dst": "constructor_results",
+      "route": [
+        [
+          "constructor_results",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "behavioral:constructor_results/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "constructor_results"
+        ]
+      ],
+      "name": "behavioral:constructors/rev_f2p_constructorId/constructor_results"
+    },
+    {
+      "kind": "behavioral",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        [
+          "results",
+          "f2p_raceId",
+          "races"
+        ]
+      ],
+      "name": "behavioral:results/f2p_raceId/races"
+    },
+    {
+      "kind": "behavioral",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        [
+          "races",
+          "rev_f2p_raceId",
+          "results"
+        ]
+      ],
+      "name": "behavioral:races/rev_f2p_raceId/results"
+    },
+    {
+      "kind": "behavioral",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        [
+          "results",
+          "f2p_driverId",
+          "drivers"
+        ]
+      ],
+      "name": "behavioral:results/f2p_driverId/drivers"
+    },
+    {
+      "kind": "behavioral",
+      "src": "drivers",
+      "dst": "drivers",
+      "route": [
+        [
+          "drivers",
+          "rev_f2p_driverId",
+          "results"
+        ]
+      ],
+      "name": "behavioral:drivers/rev_f2p_driverId/results"
+    },
+    {
+      "kind": "behavioral",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        [
+          "results",
+          "f2p_constructorId",
+          "constructors"
+        ]
+      ],
+      "name": "behavioral:results/f2p_constructorId/constructors"
+    },
+    {
+      "kind": "behavioral",
+      "src": "constructors",
+      "dst": "constructors",
+      "route": [
+        [
+          "constructors",
+          "rev_f2p_constructorId",
+          "results"
+        ]
+      ],
+      "name": "behavioral:constructors/rev_f2p_constructorId/results"
+    },
+    {
+      "kind": "temporal",
+      "src": "races",
+      "dst": "races",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:races/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:qualifying/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:qualifying/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "qualifying",
+      "dst": "qualifying",
+      "route": [
+        "temporal_entity_2"
+      ],
+      "name": "temporal:qualifying/temporal_entity_2"
+    },
+    {
+      "kind": "temporal",
+      "src": "constructor_standings",
+      "dst": "constructor_standings",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:constructor_standings/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "constructor_standings",
+      "dst": "constructor_standings",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:constructor_standings/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "standings",
+      "dst": "standings",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:standings/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "standings",
+      "dst": "standings",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:standings/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "constructor_results",
+      "dst": "constructor_results",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:constructor_results/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "constructor_results",
+      "dst": "constructor_results",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:constructor_results/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:results/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:results/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "results",
+      "dst": "results",
+      "route": [
+        "temporal_entity_2"
+      ],
+      "name": "temporal:results/temporal_entity_2"
+    }
+  ],
+  "test_pred": [
+    7.119884,
+    8.83251,
+    8.161035,
+    7.77264,
+    7.905499,
+    9.187063,
+    8.357607,
+    8.805726,
+    14.618419,
+    9.820322,
+    9.000463,
+    8.318197,
+    8.456292,
+    14.980148,
+    7.124205,
+    14.923065,
+    14.811843,
+    14.943217,
+    9.955731,
+    12.669983,
+    12.744443,
+    12.727048,
+    12.49916,
+    12.604802,
+    7.137054,
+    8.892508,
+    7.851971,
+    7.722414,
+    7.889458,
+    9.289371,
+    8.374857,
+    9.521983,
+    14.683832,
+    9.619674,
+    8.712874,
+    8.323215,
+    9.100852,
+    14.983327,
+    7.303357,
+    14.927064,
+    14.798309,
+    14.956966,
+    10.97385,
+    12.669983,
+    12.744445,
+    12.727046,
+    12.499159,
+    12.604802,
+    7.17609,
+    9.102813,
+    7.972096,
+    7.687228,
+    7.856006,
+    9.350148,
+    8.498525,
+    9.601775,
+    14.796604,
+    10.786254,
+    9.187318,
+    8.57401,
+    8.666674,
+    14.984071,
+    14.979309,
+    7.268785,
+    14.941528,
+    14.722761,
+    14.957134,
+    10.766684,
+    12.669984,
+    12.744444,
+    12.727047,
+    12.499159,
+    12.604802,
+    7.001632,
+    10.799644,
+    8.8703,
+    7.894022,
+    7.441997,
+    7.641499,
+    8.955825,
+    8.247885,
+    9.482187,
+    14.526364,
+    9.379798,
+    9.374455,
+    8.234337,
+    9.056609,
+    14.981378,
+    14.977673,
+    7.342152,
+    14.371778,
+    14.934139,
+    14.283519,
+    14.925689,
+    11.117488,
+    12.669984,
+    12.744444,
+    12.727046,
+    12.499159,
+    7.051037,
+    9.495104,
+    8.765644,
+    8.125096,
+    7.464332,
+    7.672891,
+    8.951375,
+    8.573697,
+    8.857373,
+    14.5493,
+    10.369867,
+    9.806734,
+    8.272243,
+    9.339079,
+    14.983783,
+    7.351923,
+    14.536703,
+    13.252043,
+    14.89358,
+    9.584729,
+    12.669982,
+    12.744443,
+    12.727047,
+    12.499161,
+    7.10729,
+    9.459907,
+    9.029162,
+    8.170461,
+    7.66728,
+    8.984233,
+    8.449451,
+    9.328298,
+    14.624269,
+    10.29361,
+    9.08433,
+    8.365499,
+    8.749413,
+    14.982262,
+    7.032373,
+    14.977048,
+    14.175325,
+    13.647517,
+    8.210285,
+    12.744444,
+    12.276654,
+    15.029281,
+    12.588017,
+    15.027917,
+    7.326762,
+    9.772282,
+    9.307852,
+    7.791831,
+    7.968953,
+    9.439207,
+    8.501535,
+    10.374357,
+    14.811883,
+    9.836699,
+    9.310973,
+    8.607475,
+    8.781295,
+    14.982218,
+    7.081261,
+    14.952662,
+    14.976915,
+    14.80007,
+    14.78229,
+    8.899157,
+    12.744444,
+    12.276655,
+    15.029283,
+    12.588017,
+    15.027916,
+    7.293106,
+    9.551321,
+    9.264791,
+    8.081129,
+    7.923183,
+    9.5521,
+    8.574682,
+    9.894582,
+    14.825914,
+    9.6877,
+    9.607201,
+    8.523067,
+    8.420271,
+    14.982343,
+    7.180803,
+    14.977226,
+    14.860588,
+    14.940706,
+    10.488521,
+    12.744443,
+    12.604803,
+    12.276654,
+    15.029282,
+    12.588017,
+    15.027916,
+    15.027396,
+    7.304025,
+    9.075221,
+    7.990965,
+    8.006516,
+    9.519154,
+    8.759499,
+    9.590054,
+    14.859066,
+    9.77913,
+    9.046984,
+    8.673905,
+    8.620338,
+    14.983083,
+    7.176911,
+    14.857541,
+    14.954588,
+    11.267539,
+    12.744443,
+    12.49916,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027916,
+    15.027397,
+    7.209301,
+    9.2275,
+    8.086401,
+    7.900883,
+    9.448154,
+    8.508611,
+    9.362481,
+    14.812825,
+    9.62411,
+    9.435168,
+    8.49971,
+    8.957145,
+    14.981719,
+    7.141513,
+    14.977139,
+    14.912049,
+    14.953582,
+    13.667096,
+    12.744443,
+    12.499161,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027918,
+    15.027397,
+    7.420045,
+    9.287824,
+    7.856809,
+    8.074843,
+    7.497702,
+    9.437006,
+    8.850094,
+    9.930544,
+    9.261382,
+    8.655306,
+    7.092605,
+    14.937818,
+    14.976291,
+    14.967488,
+    11.100555,
+    12.669984,
+    12.744444,
+    12.499159,
+    12.276654,
+    15.029283,
+    12.588016,
+    15.027396,
+    15.027354,
+    15.029301,
+    7.485237,
+    9.683201,
+    7.8308,
+    8.185335,
+    7.602409,
+    9.710933,
+    8.550395,
+    10.47948,
+    9.054654,
+    8.814885,
+    7.232598,
+    14.928922,
+    14.975826,
+    14.97228,
+    11.952433,
+    12.669984,
+    12.744442,
+    12.499159,
+    12.276656,
+    15.029282,
+    12.588016,
+    15.027397,
+    15.027355,
+    15.029302,
+    7.49703,
+    9.729177,
+    8.3113,
+    8.190018,
+    8.059597,
+    9.798887,
+    8.860959,
+    11.156283,
+    9.287703,
+    8.805086,
+    7.043034,
+    14.938472,
+    14.975232,
+    14.972341,
+    13.491257,
+    12.669982,
+    12.744443,
+    12.499161,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027397,
+    15.027354,
+    15.029301,
+    7.418235,
+    9.69188,
+    8.026374,
+    8.067044,
+    7.899775,
+    9.827455,
+    8.63538,
+    10.047597,
+    8.985895,
+    8.666262,
+    7.21576,
+    14.951695,
+    14.975368,
+    14.973917,
+    13.096509,
+    12.669984,
+    12.744444,
+    12.49916,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027917,
+    15.027397,
+    15.027357,
+    15.029302,
+    7.391152,
+    10.150628,
+    7.844604,
+    8.272835,
+    7.723668,
+    9.896404,
+    8.688761,
+    10.605724,
+    9.264528,
+    8.708601,
+    7.186131,
+    14.913888,
+    14.975635,
+    14.971437,
+    14.085689,
+    12.669983,
+    12.744445,
+    12.499159,
+    12.276655,
+    15.029283,
+    12.588017,
+    15.027397,
+    15.027356,
+    15.029301,
+    7.528668,
+    9.845111,
+    8.076469,
+    7.595342,
+    8.856213,
+    14.915597,
+    10.665944,
+    9.656746,
+    8.88779,
+    14.971463,
+    12.669983,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027397,
+    15.027354,
+    15.029301,
+    15.02831,
+    15.030121,
+    15.030354,
+    15.027214,
+    15.028374,
+    7.587602,
+    10.141304,
+    8.059976,
+    7.695445,
+    8.706443,
+    14.915535,
+    11.114353,
+    9.933734,
+    8.875306,
+    14.972178,
+    12.669983,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027397,
+    15.027357,
+    15.029302,
+    15.02831,
+    15.030121,
+    15.030355,
+    15.027212,
+    15.028375,
+    7.588889,
+    10.326486,
+    8.226053,
+    7.703833,
+    9.038131,
+    14.923512,
+    11.480527,
+    10.005152,
+    8.950135,
+    14.971618,
+    12.669983,
+    12.276656,
+    15.029283,
+    12.588017,
+    15.027397,
+    15.027356,
+    15.029301,
+    15.028309,
+    15.03012,
+    15.030354,
+    15.027211,
+    15.028378,
+    7.558316,
+    10.029387,
+    8.076788,
+    7.613713,
+    8.748491,
+    14.920496,
+    11.735689,
+    9.297419,
+    8.909002,
+    14.968568,
+    12.669983,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027396,
+    15.027355,
+    15.029301,
+    15.02831,
+    15.030121,
+    15.030354,
+    15.027214,
+    15.028374,
+    7.516677,
+    9.970873,
+    8.030669,
+    8.233568,
+    7.745786,
+    8.474406,
+    14.916462,
+    10.759663,
+    9.421453,
+    8.925817,
+    14.966894,
+    12.669983,
+    12.276655,
+    15.029281,
+    12.588017,
+    15.027397,
+    15.027354,
+    15.029302,
+    15.028309,
+    15.030121,
+    15.030355,
+    15.027212,
+    15.028375,
+    7.687231,
+    10.394202,
+    7.868251,
+    7.716061,
+    8.393351,
+    14.923613,
+    9.666954,
+    9.02,
+    14.973547,
+    12.354198,
+    12.669983,
+    12.276655,
+    12.588017,
+    15.027397,
+    15.027356,
+    15.028309,
+    15.03012,
+    15.030354,
+    15.028378,
+    15.027624,
+    15.027849,
+    15.027337,
+    7.655587,
+    10.719337,
+    7.936187,
+    7.712467,
+    8.791495,
+    14.933663,
+    10.218841,
+    9.0413,
+    14.96673,
+    14.689384,
+    12.669983,
+    12.276654,
+    12.588017,
+    15.027396,
+    15.027355,
+    15.02831,
+    15.030121,
+    15.030354,
+    15.028374,
+    15.027623,
+    15.027849,
+    15.027337,
+    7.686756,
+    10.72758,
+    8.047061,
+    7.82105,
+    8.392773,
+    14.933475,
+    10.743114,
+    9.083389,
+    14.967252,
+    14.743448,
+    12.669983,
+    12.276655,
+    12.588017,
+    15.027397,
+    15.027354,
+    15.028309,
+    15.030121,
+    15.030355,
+    15.028375,
+    15.027622,
+    15.027849,
+    15.027337,
+    7.740629,
+    11.399352,
+    8.163051,
+    7.494332,
+    8.977791,
+    14.935613,
+    9.400678,
+    9.156716,
+    14.970543,
+    14.850128,
+    12.669983,
+    12.276655,
+    12.588017,
+    15.027397,
+    15.027356,
+    15.02831,
+    15.030122,
+    15.030354,
+    15.028378,
+    15.027624,
+    15.027849,
+    15.027833,
+    15.027337,
+    7.699627,
+    10.328563,
+    8.045886,
+    7.780483,
+    8.906463,
+    14.933877,
+    10.290002,
+    9.207735,
+    14.97105,
+    11.471802,
+    12.669984,
+    12.276654,
+    12.588017,
+    15.027396,
+    15.027355,
+    15.02831,
+    15.030121,
+    15.030354,
+    15.027623,
+    15.027849,
+    15.027337,
+    15.02862,
+    7.657418,
+    10.293899,
+    8.056503,
+    7.650618,
+    8.888296,
+    8.930939,
+    9.194702,
+    14.968199,
+    12.669983,
+    12.276655,
+    12.588017,
+    15.027397,
+    15.030355,
+    15.027622,
+    15.027849,
+    15.027337,
+    15.02862,
+    15.028337,
+    15.027442,
+    12.738412,
+    15.030131,
+    7.649126,
+    10.546325,
+    8.141996,
+    7.656341,
+    8.772757,
+    9.506143,
+    9.170391,
+    14.969505,
+    12.669983,
+    12.276655,
+    12.588017,
+    15.027397,
+    15.030354,
+    15.027849,
+    15.027337,
+    15.02862,
+    15.028336,
+    15.027443,
+    12.738412,
+    15.030131,
+    7.752089,
+    11.208997,
+    7.905904,
+    7.868712,
+    9.144933,
+    9.670364,
+    9.407358,
+    14.96855,
+    12.669983,
+    12.276654,
+    12.588017,
+    15.027396,
+    15.030354,
+    15.027848,
+    15.027338,
+    15.02862,
+    15.028336,
+    15.027442,
+    12.738412,
+    15.030132,
+    7.722503,
+    10.69396,
+    8.058789,
+    7.948161,
+    8.735371,
+    9.737249,
+    9.463335,
+    14.97039,
+    12.669983,
+    12.276655,
+    12.588017,
+    15.027397,
+    15.030355,
+    15.027849,
+    15.027337,
+    15.02862,
+    15.028337,
+    15.027443,
+    12.738412,
+    15.030131,
+    12.20677,
+    7.691474,
+    11.310324,
+    8.042296,
+    7.853889,
+    9.305627,
+    10.00561,
+    9.533146,
+    14.96667,
+    12.669983,
+    12.276655,
+    12.588017,
+    15.027397,
+    15.030354,
+    15.027849,
+    15.027338,
+    15.028621,
+    15.028336,
+    15.027443,
+    12.738412,
+    15.030131,
+    12.206769,
+    7.543321,
+    10.186197,
+    8.157893,
+    7.51502,
+    8.496581,
+    9.510774,
+    8.944614,
+    14.968342,
+    12.669983,
+    12.588017,
+    15.027397,
+    15.030121,
+    15.030354,
+    15.027622,
+    15.027848,
+    15.027338,
+    15.028336,
+    15.027442,
+    12.73841,
+    15.028265,
+    15.027739,
+    12.509562,
+    7.623182,
+    10.852048,
+    7.972196,
+    7.711315,
+    8.748974,
+    9.628527,
+    9.160091,
+    14.969197,
+    12.669983,
+    12.588017,
+    15.027397,
+    15.030122,
+    15.030355,
+    15.027622,
+    15.027849,
+    15.027337,
+    15.028337,
+    15.027443,
+    12.738412,
+    15.028264,
+    15.027739,
+    12.509561,
+    15.028017,
+    7.68913,
+    10.666007,
+    8.176987,
+    7.634947,
+    8.669181,
+    10.079004,
+    9.23799,
+    14.968876,
+    12.669983,
+    12.588017,
+    15.027397,
+    15.03012,
+    15.030354,
+    15.027623,
+    15.027849,
+    15.027337,
+    15.028336,
+    15.027443,
+    12.738412,
+    15.028266,
+    15.027739,
+    12.509561
+  ],
+  "gpu_peak_gb": [
+    [
+      1.106840064,
+      2.350907392
+    ],
+    [
+      1.169736192,
+      2.415919104
+    ],
+    [
+      1.155890688,
+      2.415919104
+    ],
+    [
+      1.177176064,
+      2.415919104
+    ],
+    [
+      1.178715136,
+      2.415919104
+    ],
+    [
+      1.205956608,
+      2.415919104
+    ],
+    [
+      1.159048704,
+      2.415919104
+    ],
+    [
+      1.19614208,
+      2.415919104
+    ],
+    [
+      1.172427776,
+      2.415919104
+    ],
+    [
+      1.17270784,
+      2.415919104
+    ],
+    [
+      1.178495488,
+      2.415919104
+    ],
+    [
+      1.1797632,
+      2.415919104
+    ],
+    [
+      1.168606208,
+      2.415919104
+    ],
+    [
+      1.198102528,
+      2.415919104
+    ],
+    [
+      1.175752704,
+      2.415919104
+    ],
+    [
+      1.164934656,
+      2.415919104
+    ],
+    [
+      1.142257664,
+      2.415919104
+    ],
+    [
+      1.152562688,
+      2.415919104
+    ],
+    [
+      1.142137856,
+      2.415919104
+    ],
+    [
+      1.156557312,
+      2.415919104
+    ],
+    [
+      1.191851008,
+      2.415919104
+    ],
+    [
+      1.152465408,
+      2.415919104
+    ],
+    [
+      1.15572736,
+      2.415919104
+    ],
+    [
+      1.19162112,
+      2.415919104
+    ]
+  ],
+  "n_params": 11935528,
+  "metric": "mae",
+  "value": 3.854224022522307,
+  "score": -3.854224022522307,
+  "meta": {
+    "git": {
+      "commit": "af41705d9b69313188fc68148fa073faaf737bc5",
+      "dirty": false
+    },
+    "device": "cuda",
+    "device_name": "AMD Radeon RX 9060 XT",
+    "cl_config": {
+      "status": "locked",
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "gnn_config": "configs/rel-f1/{task}.yaml",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cl": {
+        "strategies": "all",
+        "atomic": "off",
+        "lambda_w": 0.001,
+        "lambda_g": 0.01,
+        "lambda_h": 0.01,
+        "beta_vib": 0.001,
+        "hc_init_logit": 2.0,
+        "hc_tau_start": 2.0,
+        "hc_tau_end": 0.3,
+        "warmup_frac": 0.1,
+        "knn_k": 10,
+        "recent_k": 5,
+        "sim_threshold": 0.8,
+        "gate_thresholds": [
+          0.5,
+          0.7,
+          0.78,
+          0.82,
+          0.86,
+          0.9
+        ],
+        "weight_decay": 0.0
+      },
+      "arms": {
+        "v0": {
+          "strategies": "none",
+          "lambda_w": 0.0,
+          "lambda_g": 0.0,
+          "lambda_h": 0.0,
+          "beta_vib": 0.0,
+          "gate_thresholds": [
+            0.5
+          ]
+        },
+        "filter": {
+          "strategies": "none"
+        },
+        "atomic": {
+          "strategies": "none",
+          "lambda_w": 0.0,
+          "lambda_g": 0.0,
+          "lambda_h": 0.0,
+          "beta_vib": 0.0,
+          "gate_thresholds": [
+            0.5
+          ],
+          "atomic": "plain"
+        },
+        "cl": {},
+        "full": {
+          "atomic": "gated"
+        }
+      },
+      "stats": {
+        "alpha": 0.01,
+        "ci": 0.95,
+        "k_primary": 5,
+        "k_secondary": 25
+      },
+      "output": {
+        "root": "results/structure/rel-f1"
+      },
+      "memory": {
+        "trim_layers": true,
+        "checkpoint_encoder": true,
+        "gpu_mem_fraction": 0.85
+      },
+      "sanity": {
+        "max_identical_val_epochs": 2
+      },
+      "runtime": {
+        "run_timeout_h": 3
+      }
+    },
+    "cl_arm": {
+      "strategies": "all",
+      "atomic": "gated",
+      "lambda_w": 0.001,
+      "lambda_g": 0.01,
+      "lambda_h": 0.01,
+      "beta_vib": 0.001,
+      "hc_init_logit": 2.0,
+      "hc_tau_start": 2.0,
+      "hc_tau_end": 0.3,
+      "warmup_frac": 0.1,
+      "knn_k": 10,
+      "recent_k": 5,
+      "sim_threshold": 0.8,
+      "gate_thresholds": [
+        0.5,
+        0.7,
+        0.78,
+        0.82,
+        0.86,
+        0.9
+      ],
+      "weight_decay": 0.0
+    },
+    "gnn_config": {
+      "dataset": "rel-f1",
+      "task": "driver-position",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.0005,
+        "batch_size": 256,
+        "epochs": 24,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "mean",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "uniform"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-position.json",
+        "pred_dir": "results/_preds/rel-f1/driver-position"
+      }
+    },
+    "gnn_config_sha256": "459e3b8696fdd68186d000f33b4c84b6a0594b72678200b10e9a44061ef1c70a",
+    "cl_config_sha256": "0278c44a639036a5c717f8e59acaa5020817f61323aa3c8c57f123f31649bd8b"
+  },
+  "sanity_errors": []
+}
