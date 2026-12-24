@@ -1,0 +1,4560 @@
+{
+  "task": "study-outcome",
+  "arm": "full",
+  "seed": 6,
+  "best_val": 0.6394104691318314,
+  "best_epoch": 10,
+  "best_threshold": 0.5,
+  "val_curve": [
+    {
+      "epoch": 1,
+      "by_threshold": {
+        "0.5": 0.5592635778394293,
+        "0.7": 0.5592635778394293,
+        "0.78": 0.5592635778394293,
+        "0.82": 0.5592635778394293,
+        "0.86": 0.5592635778394293,
+        "0.9": 0.5065002077385978
+      },
+      "best_threshold": 0.5,
+      "score": 0.5592635778394293,
+      "train_task_loss": 0.6669231802225113,
+      "train_reg_loss": 3.5230859518051147,
+      "tau": 2.0,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 2,
+      "by_threshold": {
+        "0.5": 0.5635613096913407,
+        "0.7": 0.5635613096913407,
+        "0.78": 0.5635613096913407,
+        "0.82": 0.5635613096913407,
+        "0.86": 0.5635613096913407,
+        "0.9": 0.5075277319859363
+      },
+      "best_threshold": 0.5,
+      "score": 0.5635613096913407,
+      "train_task_loss": 0.651213472088178,
+      "train_reg_loss": 3.4255502820014954,
+      "tau": 1.6198865175247192,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 3,
+      "by_threshold": {
+        "0.5": 0.5641331492724682,
+        "0.7": 0.5641331492724682,
+        "0.78": 0.5641331492724682,
+        "0.82": 0.5641331492724682,
+        "0.86": 0.5641331492724682,
+        "0.9": 0.5011079391884345
+      },
+      "best_threshold": 0.5,
+      "score": 0.5641331492724682,
+      "train_task_loss": 0.6491175492604574,
+      "train_reg_loss": 3.237393577893575,
+      "tau": 1.3120161294937134,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 4,
+      "by_threshold": {
+        "0.5": 0.5866493327793638,
+        "0.7": 0.5866493327793638,
+        "0.78": 0.5866493327793638,
+        "0.82": 0.5866493327793638,
+        "0.86": 0.5866493327793638,
+        "0.9": 0.5115842190145596
+      },
+      "best_threshold": 0.5,
+      "score": 0.5866493327793638,
+      "train_task_loss": 0.646244024236997,
+      "train_reg_loss": 3.1916548808415732,
+      "tau": 1.0626585483551025,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 5,
+      "by_threshold": {
+        "0.5": 0.5902724726254138,
+        "0.7": 0.5902724726254138,
+        "0.78": 0.5902724726254138,
+        "0.82": 0.5902724726254138,
+        "0.86": 0.5902724726254138,
+        "0.9": 0.5160695857290285
+      },
+      "best_threshold": 0.5,
+      "score": 0.5902724726254138,
+      "train_task_loss": 0.6402383844057719,
+      "train_reg_loss": 3.1522387266159058,
+      "tau": 0.860693097114563,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 6,
+      "by_threshold": {
+        "0.5": 0.599989278007854,
+        "0.7": 0.599989278007854,
+        "0.78": 0.599989278007854,
+        "0.82": 0.599989278007854,
+        "0.86": 0.599989278007854,
+        "0.9": 0.5229227257091034
+      },
+      "best_threshold": 0.5,
+      "score": 0.599989278007854,
+      "train_task_loss": 0.6371394842863083,
+      "train_reg_loss": 3.138614296913147,
+      "tau": 0.6971125602722168,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 7,
+      "by_threshold": {
+        "0.5": 0.6115645620289583,
+        "0.7": 0.6115645620289583,
+        "0.78": 0.6115645620289583,
+        "0.82": 0.6115645620289583,
+        "0.86": 0.6115645620289583,
+        "0.9": 0.5261192196176716
+      },
+      "best_threshold": 0.5,
+      "score": 0.6115645620289583,
+      "train_task_loss": 0.6343148698409399,
+      "train_reg_loss": 3.109410564104716,
+      "tau": 0.56462162733078,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 8,
+      "by_threshold": {
+        "0.5": 0.6198875084324,
+        "0.7": 0.6198875084324,
+        "0.78": 0.6198875084324,
+        "0.82": 0.6198875084324,
+        "0.86": 0.6198875084324,
+        "0.9": 0.5384696143210075
+      },
+      "best_threshold": 0.5,
+      "score": 0.6198875084324,
+      "train_task_loss": 0.6336547533671061,
+      "train_reg_loss": 3.0613450407981873,
+      "tau": 0.4573114514350891,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 9,
+      "by_threshold": {
+        "0.5": 0.6325886016288493,
+        "0.7": 0.6325886016288493,
+        "0.78": 0.6325886016288493,
+        "0.82": 0.6325886016288493,
+        "0.86": 0.6325886016288493,
+        "0.9": 0.5255317437979978
+      },
+      "best_threshold": 0.5,
+      "score": 0.6325886016288493,
+      "train_task_loss": 0.6335567931334177,
+      "train_reg_loss": 3.0237117211023965,
+      "tau": 0.37039631605148315,
+      "templates_open": 192,
+      "routes_open": 10
+    },
+    {
+      "epoch": 10,
+      "by_threshold": {
+        "0.5": 0.6394104691318314,
+        "0.7": 0.6394104691318314,
+        "0.78": 0.6394104691318314,
+        "0.82": 0.6394104691318314,
+        "0.86": 0.6394104691318314,
+        "0.9": 0.50704524233936
+      },
+      "best_threshold": 0.5,
+      "score": 0.6394104691318314,
+      "train_task_loss": 0.6337850342194239,
+      "train_reg_loss": 2.9910731514294944,
+      "tau": 0.30000001192092896,
+      "templates_open": 192,
+      "routes_open": 10
+    }
+  ],
+  "test_metrics": {
+    "roc_auc": 0.6792766941508359
+  },
+  "total_steps": 120,
+  "train_seconds": 134.11446170000272,
+  "tune_metric": "roc_auc",
+  "higher_is_better": true,
+  "gates_at_best": {
+    "threshold": 0.5,
+    "column_open_frac": {
+      "conditions_studies": 1.0,
+      "interventions": 1.0,
+      "drop_withdrawals": 1.0,
+      "outcome_analyses": 1.0,
+      "sponsors_studies": 1.0,
+      "facilities_studies": 1.0,
+      "eligibilities": 1.0,
+      "interventions_studies": 1.0,
+      "outcomes": 1.0,
+      "facilities": 1.0,
+      "reported_event_totals": 1.0,
+      "sponsors": 1.0,
+      "studies": 1.0,
+      "conditions": 1.0,
+      "designs": 1.0
+    },
+    "table_open": {
+      "conditions_studies": true,
+      "interventions": true,
+      "drop_withdrawals": true,
+      "outcome_analyses": true,
+      "sponsors_studies": true,
+      "facilities_studies": true,
+      "eligibilities": true,
+      "interventions_studies": true,
+      "outcomes": true,
+      "facilities": true,
+      "reported_event_totals": true,
+      "sponsors": true,
+      "studies": true,
+      "conditions": true,
+      "designs": true
+    },
+    "templates_open": [
+      "knn:conditions_studies",
+      "knn:interventions",
+      "knn:drop_withdrawals",
+      "knn:outcome_analyses",
+      "knn:sponsors_studies",
+      "knn:facilities_studies",
+      "knn:eligibilities",
+      "knn:interventions_studies",
+      "knn:outcomes",
+      "knn:facilities",
+      "knn:reported_event_totals",
+      "knn:sponsors",
+      "knn:studies",
+      "knn:conditions",
+      "knn:designs",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/conditions_studies|conditions_studies/f2p_nct_id/studies",
+      "two_hop:studies/rev_f2p_nct_id/conditions_studies|conditions_studies/f2p_condition_id/conditions",
+      "two_hop:conditions_studies/f2p_condition_id/conditions|conditions/rev_f2p_condition_id/conditions_studies",
+      "two_hop:conditions/rev_f2p_condition_id/conditions_studies|conditions_studies/f2p_nct_id/studies",
+      "two_hop:conditions/rev_f2p_condition_id/conditions_studies|conditions_studies/f2p_condition_id/conditions",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/drop_withdrawals|drop_withdrawals/f2p_nct_id/studies",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/outcome_analyses|outcome_analyses/f2p_nct_id/studies",
+      "two_hop:studies/rev_f2p_nct_id/outcome_analyses|outcome_analyses/f2p_outcome_id/outcomes",
+      "two_hop:outcome_analyses/f2p_outcome_id/outcomes|outcomes/rev_f2p_outcome_id/outcome_analyses",
+      "two_hop:outcome_analyses/f2p_outcome_id/outcomes|outcomes/f2p_nct_id/studies",
+      "two_hop:outcomes/rev_f2p_outcome_id/outcome_analyses|outcome_analyses/f2p_nct_id/studies",
+      "two_hop:outcomes/rev_f2p_outcome_id/outcome_analyses|outcome_analyses/f2p_outcome_id/outcomes",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/sponsors_studies|sponsors_studies/f2p_nct_id/studies",
+      "two_hop:studies/rev_f2p_nct_id/sponsors_studies|sponsors_studies/f2p_sponsor_id/sponsors",
+      "two_hop:sponsors_studies/f2p_sponsor_id/sponsors|sponsors/rev_f2p_sponsor_id/sponsors_studies",
+      "two_hop:sponsors/rev_f2p_sponsor_id/sponsors_studies|sponsors_studies/f2p_nct_id/studies",
+      "two_hop:sponsors/rev_f2p_sponsor_id/sponsors_studies|sponsors_studies/f2p_sponsor_id/sponsors",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/facilities_studies|facilities_studies/f2p_nct_id/studies",
+      "two_hop:studies/rev_f2p_nct_id/facilities_studies|facilities_studies/f2p_facility_id/facilities",
+      "two_hop:facilities_studies/f2p_facility_id/facilities|facilities/rev_f2p_facility_id/facilities_studies",
+      "two_hop:facilities/rev_f2p_facility_id/facilities_studies|facilities_studies/f2p_nct_id/studies",
+      "two_hop:facilities/rev_f2p_facility_id/facilities_studies|facilities_studies/f2p_facility_id/facilities",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/eligibilities|eligibilities/f2p_nct_id/studies",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/interventions_studies|interventions_studies/f2p_nct_id/studies",
+      "two_hop:studies/rev_f2p_nct_id/interventions_studies|interventions_studies/f2p_intervention_id/interventions",
+      "two_hop:interventions_studies/f2p_intervention_id/interventions|interventions/rev_f2p_intervention_id/interventions_studies",
+      "two_hop:interventions/rev_f2p_intervention_id/interventions_studies|interventions_studies/f2p_nct_id/studies",
+      "two_hop:interventions/rev_f2p_intervention_id/interventions_studies|interventions_studies/f2p_intervention_id/interventions",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/outcomes|outcomes/rev_f2p_outcome_id/outcome_analyses",
+      "two_hop:studies/rev_f2p_nct_id/outcomes|outcomes/f2p_nct_id/studies",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/reported_event_totals|reported_event_totals/f2p_nct_id/studies",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals",
+      "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs",
+      "two_hop:studies/rev_f2p_nct_id/designs|designs/f2p_nct_id/studies",
+      "behavioral:conditions_studies/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/conditions_studies",
+      "behavioral:conditions_studies/f2p_condition_id/conditions",
+      "behavioral:conditions/rev_f2p_condition_id/conditions_studies",
+      "behavioral:drop_withdrawals/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/drop_withdrawals",
+      "behavioral:outcome_analyses/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/outcome_analyses",
+      "behavioral:outcome_analyses/f2p_outcome_id/outcomes",
+      "behavioral:outcomes/rev_f2p_outcome_id/outcome_analyses",
+      "behavioral:sponsors_studies/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/sponsors_studies",
+      "behavioral:sponsors_studies/f2p_sponsor_id/sponsors",
+      "behavioral:sponsors/rev_f2p_sponsor_id/sponsors_studies",
+      "behavioral:facilities_studies/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/facilities_studies",
+      "behavioral:facilities_studies/f2p_facility_id/facilities",
+      "behavioral:facilities/rev_f2p_facility_id/facilities_studies",
+      "behavioral:eligibilities/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/eligibilities",
+      "behavioral:interventions_studies/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/interventions_studies",
+      "behavioral:interventions_studies/f2p_intervention_id/interventions",
+      "behavioral:interventions/rev_f2p_intervention_id/interventions_studies",
+      "behavioral:outcomes/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/outcomes",
+      "behavioral:reported_event_totals/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/reported_event_totals",
+      "behavioral:designs/f2p_nct_id/studies",
+      "behavioral:studies/rev_f2p_nct_id/designs",
+      "temporal:conditions_studies/temporal_entity_0",
+      "temporal:conditions_studies/temporal_entity_1",
+      "temporal:drop_withdrawals/temporal_entity_0",
+      "temporal:outcome_analyses/temporal_entity_0",
+      "temporal:outcome_analyses/temporal_entity_1",
+      "temporal:sponsors_studies/temporal_entity_0",
+      "temporal:sponsors_studies/temporal_entity_1",
+      "temporal:facilities_studies/temporal_entity_0",
+      "temporal:facilities_studies/temporal_entity_1",
+      "temporal:eligibilities/temporal_entity_0",
+      "temporal:interventions_studies/temporal_entity_0",
+      "temporal:interventions_studies/temporal_entity_1",
+      "temporal:outcomes/temporal_entity_0",
+      "temporal:reported_event_totals/temporal_entity_0",
+      "temporal:designs/temporal_entity_0"
+    ],
+    "n_templates": 192,
+    "routes_open": [
+      "route:conditions>conditions_studies>studies|rev_f2p_condition_id|f2p_nct_id",
+      "route:studies>conditions_studies>conditions|rev_f2p_nct_id|f2p_condition_id",
+      "route:outcomes>outcome_analyses>studies|rev_f2p_outcome_id|f2p_nct_id",
+      "route:studies>outcome_analyses>outcomes|rev_f2p_nct_id|f2p_outcome_id",
+      "route:sponsors>sponsors_studies>studies|rev_f2p_sponsor_id|f2p_nct_id",
+      "route:studies>sponsors_studies>sponsors|rev_f2p_nct_id|f2p_sponsor_id",
+      "route:facilities>facilities_studies>studies|rev_f2p_facility_id|f2p_nct_id",
+      "route:studies>facilities_studies>facilities|rev_f2p_nct_id|f2p_facility_id",
+      "route:interventions>interventions_studies>studies|rev_f2p_intervention_id|f2p_nct_id",
+      "route:studies>interventions_studies>interventions|rev_f2p_nct_id|f2p_intervention_id"
+    ],
+    "n_routes": 10
+  },
+  "test_template_edges": {
+    "knn:conditions_studies": 3172,
+    "knn:interventions": 2194,
+    "knn:sponsors_studies": 1850,
+    "knn:facilities_studies": 124094,
+    "knn:interventions_studies": 2194,
+    "knn:facilities": 98342,
+    "knn:sponsors": 1850,
+    "knn:conditions": 3172,
+    "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies": 4737,
+    "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies": 2501,
+    "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies": 26280,
+    "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities": 1565,
+    "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies": 1810,
+    "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs": 1565,
+    "two_hop:studies/rev_f2p_nct_id/conditions_studies|conditions_studies/f2p_nct_id/studies": 748,
+    "two_hop:conditions/rev_f2p_condition_id/conditions_studies|conditions_studies/f2p_nct_id/studies": 1565,
+    "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies": 2501,
+    "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies": 3270,
+    "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies": 18726,
+    "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities": 1340,
+    "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies": 1371,
+    "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs": 1340,
+    "two_hop:studies/rev_f2p_nct_id/sponsors_studies|sponsors_studies/f2p_nct_id/studies": 825,
+    "two_hop:sponsors/rev_f2p_sponsor_id/sponsors_studies|sponsors_studies/f2p_nct_id/studies": 1340,
+    "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies": 26280,
+    "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies": 18726,
+    "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies": 370120,
+    "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities": 12936,
+    "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies": 15856,
+    "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs": 12936,
+    "two_hop:studies/rev_f2p_nct_id/facilities_studies|facilities_studies/f2p_nct_id/studies": 813,
+    "two_hop:facilities/rev_f2p_facility_id/facilities_studies|facilities_studies/f2p_nct_id/studies": 10460,
+    "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies": 1565,
+    "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies": 1340,
+    "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies": 12936,
+    "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities": 825,
+    "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies": 857,
+    "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs": 825,
+    "two_hop:studies/rev_f2p_nct_id/eligibilities|eligibilities/f2p_nct_id/studies": 825,
+    "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies": 1810,
+    "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies": 1371,
+    "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies": 15856,
+    "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities": 857,
+    "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies": 3243,
+    "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs": 857,
+    "two_hop:studies/rev_f2p_nct_id/interventions_studies|interventions_studies/f2p_nct_id/studies": 415,
+    "two_hop:interventions/rev_f2p_intervention_id/interventions_studies|interventions_studies/f2p_nct_id/studies": 857,
+    "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies": 1565,
+    "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies": 1340,
+    "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies": 12936,
+    "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities": 825,
+    "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies": 857,
+    "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs": 825,
+    "two_hop:studies/rev_f2p_nct_id/designs|designs/f2p_nct_id/studies": 825,
+    "behavioral:conditions_studies/f2p_nct_id/studies": 3172,
+    "behavioral:conditions/rev_f2p_condition_id/conditions_studies": 3172,
+    "behavioral:sponsors_studies/f2p_nct_id/studies": 1930,
+    "behavioral:sponsors/rev_f2p_sponsor_id/sponsors_studies": 1930,
+    "behavioral:facilities_studies/f2p_nct_id/studies": 357184,
+    "behavioral:facilities/rev_f2p_facility_id/facilities_studies": 277194,
+    "behavioral:interventions_studies/f2p_nct_id/studies": 2386,
+    "behavioral:interventions/rev_f2p_intervention_id/interventions_studies": 2386
+  },
+  "templates": [
+    {
+      "kind": "knn",
+      "src": "conditions_studies",
+      "dst": "conditions_studies",
+      "route": [],
+      "name": "knn:conditions_studies"
+    },
+    {
+      "kind": "knn",
+      "src": "interventions",
+      "dst": "interventions",
+      "route": [],
+      "name": "knn:interventions"
+    },
+    {
+      "kind": "knn",
+      "src": "drop_withdrawals",
+      "dst": "drop_withdrawals",
+      "route": [],
+      "name": "knn:drop_withdrawals"
+    },
+    {
+      "kind": "knn",
+      "src": "outcome_analyses",
+      "dst": "outcome_analyses",
+      "route": [],
+      "name": "knn:outcome_analyses"
+    },
+    {
+      "kind": "knn",
+      "src": "sponsors_studies",
+      "dst": "sponsors_studies",
+      "route": [],
+      "name": "knn:sponsors_studies"
+    },
+    {
+      "kind": "knn",
+      "src": "facilities_studies",
+      "dst": "facilities_studies",
+      "route": [],
+      "name": "knn:facilities_studies"
+    },
+    {
+      "kind": "knn",
+      "src": "eligibilities",
+      "dst": "eligibilities",
+      "route": [],
+      "name": "knn:eligibilities"
+    },
+    {
+      "kind": "knn",
+      "src": "interventions_studies",
+      "dst": "interventions_studies",
+      "route": [],
+      "name": "knn:interventions_studies"
+    },
+    {
+      "kind": "knn",
+      "src": "outcomes",
+      "dst": "outcomes",
+      "route": [],
+      "name": "knn:outcomes"
+    },
+    {
+      "kind": "knn",
+      "src": "facilities",
+      "dst": "facilities",
+      "route": [],
+      "name": "knn:facilities"
+    },
+    {
+      "kind": "knn",
+      "src": "reported_event_totals",
+      "dst": "reported_event_totals",
+      "route": [],
+      "name": "knn:reported_event_totals"
+    },
+    {
+      "kind": "knn",
+      "src": "sponsors",
+      "dst": "sponsors",
+      "route": [],
+      "name": "knn:sponsors"
+    },
+    {
+      "kind": "knn",
+      "src": "studies",
+      "dst": "studies",
+      "route": [],
+      "name": "knn:studies"
+    },
+    {
+      "kind": "knn",
+      "src": "conditions",
+      "dst": "conditions",
+      "route": [],
+      "name": "knn:conditions"
+    },
+    {
+      "kind": "knn",
+      "src": "designs",
+      "dst": "designs",
+      "route": [],
+      "name": "knn:designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "outcomes",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "designs",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ],
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/conditions_studies|conditions_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "conditions",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ],
+        [
+          "conditions_studies",
+          "f2p_condition_id",
+          "conditions"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/conditions_studies|conditions_studies/f2p_condition_id/conditions"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions_studies",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_condition_id",
+          "conditions"
+        ],
+        [
+          "conditions",
+          "rev_f2p_condition_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:conditions_studies/f2p_condition_id/conditions|conditions/rev_f2p_condition_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions",
+      "dst": "studies",
+      "route": [
+        [
+          "conditions",
+          "rev_f2p_condition_id",
+          "conditions_studies"
+        ],
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:conditions/rev_f2p_condition_id/conditions_studies|conditions_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "conditions",
+      "dst": "conditions",
+      "route": [
+        [
+          "conditions",
+          "rev_f2p_condition_id",
+          "conditions_studies"
+        ],
+        [
+          "conditions_studies",
+          "f2p_condition_id",
+          "conditions"
+        ]
+      ],
+      "name": "two_hop:conditions/rev_f2p_condition_id/conditions_studies|conditions_studies/f2p_condition_id/conditions"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "outcomes",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "drop_withdrawals",
+      "dst": "designs",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:drop_withdrawals/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ],
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/drop_withdrawals|drop_withdrawals/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "outcomes",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "designs",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ],
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/outcome_analyses|outcome_analyses/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "outcomes",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ],
+        [
+          "outcome_analyses",
+          "f2p_outcome_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/outcome_analyses|outcome_analyses/f2p_outcome_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_outcome_id",
+          "outcomes"
+        ],
+        [
+          "outcomes",
+          "rev_f2p_outcome_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_outcome_id/outcomes|outcomes/rev_f2p_outcome_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcome_analyses",
+      "dst": "studies",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_outcome_id",
+          "outcomes"
+        ],
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:outcome_analyses/f2p_outcome_id/outcomes|outcomes/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "studies",
+      "route": [
+        [
+          "outcomes",
+          "rev_f2p_outcome_id",
+          "outcome_analyses"
+        ],
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:outcomes/rev_f2p_outcome_id/outcome_analyses|outcome_analyses/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "outcomes",
+      "route": [
+        [
+          "outcomes",
+          "rev_f2p_outcome_id",
+          "outcome_analyses"
+        ],
+        [
+          "outcome_analyses",
+          "f2p_outcome_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:outcomes/rev_f2p_outcome_id/outcome_analyses|outcome_analyses/f2p_outcome_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "outcomes",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "designs",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ],
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/sponsors_studies|sponsors_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "sponsors",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ],
+        [
+          "sponsors_studies",
+          "f2p_sponsor_id",
+          "sponsors"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/sponsors_studies|sponsors_studies/f2p_sponsor_id/sponsors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_sponsor_id",
+          "sponsors"
+        ],
+        [
+          "sponsors",
+          "rev_f2p_sponsor_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:sponsors_studies/f2p_sponsor_id/sponsors|sponsors/rev_f2p_sponsor_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors",
+      "dst": "studies",
+      "route": [
+        [
+          "sponsors",
+          "rev_f2p_sponsor_id",
+          "sponsors_studies"
+        ],
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:sponsors/rev_f2p_sponsor_id/sponsors_studies|sponsors_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "sponsors",
+      "dst": "sponsors",
+      "route": [
+        [
+          "sponsors",
+          "rev_f2p_sponsor_id",
+          "sponsors_studies"
+        ],
+        [
+          "sponsors_studies",
+          "f2p_sponsor_id",
+          "sponsors"
+        ]
+      ],
+      "name": "two_hop:sponsors/rev_f2p_sponsor_id/sponsors_studies|sponsors_studies/f2p_sponsor_id/sponsors"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "outcomes",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "designs",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ],
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/facilities_studies|facilities_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "facilities",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ],
+        [
+          "facilities_studies",
+          "f2p_facility_id",
+          "facilities"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/facilities_studies|facilities_studies/f2p_facility_id/facilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities_studies",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_facility_id",
+          "facilities"
+        ],
+        [
+          "facilities",
+          "rev_f2p_facility_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:facilities_studies/f2p_facility_id/facilities|facilities/rev_f2p_facility_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities",
+      "dst": "studies",
+      "route": [
+        [
+          "facilities",
+          "rev_f2p_facility_id",
+          "facilities_studies"
+        ],
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:facilities/rev_f2p_facility_id/facilities_studies|facilities_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "facilities",
+      "dst": "facilities",
+      "route": [
+        [
+          "facilities",
+          "rev_f2p_facility_id",
+          "facilities_studies"
+        ],
+        [
+          "facilities_studies",
+          "f2p_facility_id",
+          "facilities"
+        ]
+      ],
+      "name": "two_hop:facilities/rev_f2p_facility_id/facilities_studies|facilities_studies/f2p_facility_id/facilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "outcomes",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "eligibilities",
+      "dst": "designs",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:eligibilities/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ],
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/eligibilities|eligibilities/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "outcomes",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "designs",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ],
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/interventions_studies|interventions_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "interventions",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ],
+        [
+          "interventions_studies",
+          "f2p_intervention_id",
+          "interventions"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/interventions_studies|interventions_studies/f2p_intervention_id/interventions"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions_studies",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_intervention_id",
+          "interventions"
+        ],
+        [
+          "interventions",
+          "rev_f2p_intervention_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:interventions_studies/f2p_intervention_id/interventions|interventions/rev_f2p_intervention_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions",
+      "dst": "studies",
+      "route": [
+        [
+          "interventions",
+          "rev_f2p_intervention_id",
+          "interventions_studies"
+        ],
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:interventions/rev_f2p_intervention_id/interventions_studies|interventions_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "interventions",
+      "dst": "interventions",
+      "route": [
+        [
+          "interventions",
+          "rev_f2p_intervention_id",
+          "interventions_studies"
+        ],
+        [
+          "interventions_studies",
+          "f2p_intervention_id",
+          "interventions"
+        ]
+      ],
+      "name": "two_hop:interventions/rev_f2p_intervention_id/interventions_studies|interventions_studies/f2p_intervention_id/interventions"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "outcomes",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "outcomes",
+      "dst": "designs",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:outcomes/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ],
+        [
+          "outcomes",
+          "rev_f2p_outcome_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/outcomes|outcomes/rev_f2p_outcome_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ],
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/outcomes|outcomes/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "outcomes",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "reported_event_totals",
+      "dst": "designs",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:reported_event_totals/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ],
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/reported_event_totals|reported_event_totals/f2p_nct_id/studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "outcomes",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "two_hop",
+      "src": "designs",
+      "dst": "designs",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ],
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "two_hop:designs/f2p_nct_id/studies|studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "two_hop",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ],
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "two_hop:studies/rev_f2p_nct_id/designs|designs/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "conditions_studies",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:conditions_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/conditions_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "conditions_studies",
+      "dst": "conditions_studies",
+      "route": [
+        [
+          "conditions_studies",
+          "f2p_condition_id",
+          "conditions"
+        ]
+      ],
+      "name": "behavioral:conditions_studies/f2p_condition_id/conditions"
+    },
+    {
+      "kind": "behavioral",
+      "src": "conditions",
+      "dst": "conditions",
+      "route": [
+        [
+          "conditions",
+          "rev_f2p_condition_id",
+          "conditions_studies"
+        ]
+      ],
+      "name": "behavioral:conditions/rev_f2p_condition_id/conditions_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "drop_withdrawals",
+      "dst": "drop_withdrawals",
+      "route": [
+        [
+          "drop_withdrawals",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:drop_withdrawals/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "drop_withdrawals"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/drop_withdrawals"
+    },
+    {
+      "kind": "behavioral",
+      "src": "outcome_analyses",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:outcome_analyses/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/outcome_analyses"
+    },
+    {
+      "kind": "behavioral",
+      "src": "outcome_analyses",
+      "dst": "outcome_analyses",
+      "route": [
+        [
+          "outcome_analyses",
+          "f2p_outcome_id",
+          "outcomes"
+        ]
+      ],
+      "name": "behavioral:outcome_analyses/f2p_outcome_id/outcomes"
+    },
+    {
+      "kind": "behavioral",
+      "src": "outcomes",
+      "dst": "outcomes",
+      "route": [
+        [
+          "outcomes",
+          "rev_f2p_outcome_id",
+          "outcome_analyses"
+        ]
+      ],
+      "name": "behavioral:outcomes/rev_f2p_outcome_id/outcome_analyses"
+    },
+    {
+      "kind": "behavioral",
+      "src": "sponsors_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:sponsors_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/sponsors_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "sponsors_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        [
+          "sponsors_studies",
+          "f2p_sponsor_id",
+          "sponsors"
+        ]
+      ],
+      "name": "behavioral:sponsors_studies/f2p_sponsor_id/sponsors"
+    },
+    {
+      "kind": "behavioral",
+      "src": "sponsors",
+      "dst": "sponsors",
+      "route": [
+        [
+          "sponsors",
+          "rev_f2p_sponsor_id",
+          "sponsors_studies"
+        ]
+      ],
+      "name": "behavioral:sponsors/rev_f2p_sponsor_id/sponsors_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "facilities_studies",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:facilities_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/facilities_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "facilities_studies",
+      "dst": "facilities_studies",
+      "route": [
+        [
+          "facilities_studies",
+          "f2p_facility_id",
+          "facilities"
+        ]
+      ],
+      "name": "behavioral:facilities_studies/f2p_facility_id/facilities"
+    },
+    {
+      "kind": "behavioral",
+      "src": "facilities",
+      "dst": "facilities",
+      "route": [
+        [
+          "facilities",
+          "rev_f2p_facility_id",
+          "facilities_studies"
+        ]
+      ],
+      "name": "behavioral:facilities/rev_f2p_facility_id/facilities_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "eligibilities",
+      "dst": "eligibilities",
+      "route": [
+        [
+          "eligibilities",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:eligibilities/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "eligibilities"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/eligibilities"
+    },
+    {
+      "kind": "behavioral",
+      "src": "interventions_studies",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:interventions_studies/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/interventions_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "interventions_studies",
+      "dst": "interventions_studies",
+      "route": [
+        [
+          "interventions_studies",
+          "f2p_intervention_id",
+          "interventions"
+        ]
+      ],
+      "name": "behavioral:interventions_studies/f2p_intervention_id/interventions"
+    },
+    {
+      "kind": "behavioral",
+      "src": "interventions",
+      "dst": "interventions",
+      "route": [
+        [
+          "interventions",
+          "rev_f2p_intervention_id",
+          "interventions_studies"
+        ]
+      ],
+      "name": "behavioral:interventions/rev_f2p_intervention_id/interventions_studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "outcomes",
+      "dst": "outcomes",
+      "route": [
+        [
+          "outcomes",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:outcomes/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "outcomes"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/outcomes"
+    },
+    {
+      "kind": "behavioral",
+      "src": "reported_event_totals",
+      "dst": "reported_event_totals",
+      "route": [
+        [
+          "reported_event_totals",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:reported_event_totals/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "reported_event_totals"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/reported_event_totals"
+    },
+    {
+      "kind": "behavioral",
+      "src": "designs",
+      "dst": "designs",
+      "route": [
+        [
+          "designs",
+          "f2p_nct_id",
+          "studies"
+        ]
+      ],
+      "name": "behavioral:designs/f2p_nct_id/studies"
+    },
+    {
+      "kind": "behavioral",
+      "src": "studies",
+      "dst": "studies",
+      "route": [
+        [
+          "studies",
+          "rev_f2p_nct_id",
+          "designs"
+        ]
+      ],
+      "name": "behavioral:studies/rev_f2p_nct_id/designs"
+    },
+    {
+      "kind": "temporal",
+      "src": "conditions_studies",
+      "dst": "conditions_studies",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:conditions_studies/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "conditions_studies",
+      "dst": "conditions_studies",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:conditions_studies/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "drop_withdrawals",
+      "dst": "drop_withdrawals",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:drop_withdrawals/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "outcome_analyses",
+      "dst": "outcome_analyses",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:outcome_analyses/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "outcome_analyses",
+      "dst": "outcome_analyses",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:outcome_analyses/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "sponsors_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:sponsors_studies/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "sponsors_studies",
+      "dst": "sponsors_studies",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:sponsors_studies/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "facilities_studies",
+      "dst": "facilities_studies",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:facilities_studies/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "facilities_studies",
+      "dst": "facilities_studies",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:facilities_studies/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "eligibilities",
+      "dst": "eligibilities",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:eligibilities/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "interventions_studies",
+      "dst": "interventions_studies",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:interventions_studies/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "interventions_studies",
+      "dst": "interventions_studies",
+      "route": [
+        "temporal_entity_1"
+      ],
+      "name": "temporal:interventions_studies/temporal_entity_1"
+    },
+    {
+      "kind": "temporal",
+      "src": "outcomes",
+      "dst": "outcomes",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:outcomes/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "reported_event_totals",
+      "dst": "reported_event_totals",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:reported_event_totals/temporal_entity_0"
+    },
+    {
+      "kind": "temporal",
+      "src": "designs",
+      "dst": "designs",
+      "route": [
+        "temporal_entity_0"
+      ],
+      "name": "temporal:designs/temporal_entity_0"
+    }
+  ],
+  "test_pred": [
+    0.792332,
+    0.426241,
+    0.443517,
+    0.749615,
+    0.428366,
+    0.418497,
+    0.419665,
+    0.729909,
+    0.447883,
+    0.792513,
+    0.679232,
+    0.572893,
+    0.439821,
+    0.408646,
+    0.830815,
+    0.560846,
+    0.450417,
+    0.418966,
+    0.756168,
+    0.444735,
+    0.420747,
+    0.659259,
+    0.589876,
+    0.519215,
+    0.414649,
+    0.769777,
+    0.779573,
+    0.411148,
+    0.427391,
+    0.429817,
+    0.788566,
+    0.544059,
+    0.498842,
+    0.437402,
+    0.498095,
+    0.41408,
+    0.817713,
+    0.484681,
+    0.728288,
+    0.428204,
+    0.442135,
+    0.810946,
+    0.766116,
+    0.754102,
+    0.491016,
+    0.411444,
+    0.421409,
+    0.425603,
+    0.773905,
+    0.659981,
+    0.702644,
+    0.420977,
+    0.416341,
+    0.727089,
+    0.634307,
+    0.423035,
+    0.427108,
+    0.412063,
+    0.551853,
+    0.469833,
+    0.806706,
+    0.431378,
+    0.411973,
+    0.458261,
+    0.417562,
+    0.806624,
+    0.503092,
+    0.425909,
+    0.438721,
+    0.736614,
+    0.416532,
+    0.447724,
+    0.426563,
+    0.440677,
+    0.457718,
+    0.615149,
+    0.420191,
+    0.807683,
+    0.429964,
+    0.560932,
+    0.713234,
+    0.443563,
+    0.424404,
+    0.776253,
+    0.450986,
+    0.684204,
+    0.420887,
+    0.760426,
+    0.594865,
+    0.710044,
+    0.723739,
+    0.507203,
+    0.446253,
+    0.405223,
+    0.69725,
+    0.792097,
+    0.526627,
+    0.487096,
+    0.433202,
+    0.79957,
+    0.449866,
+    0.649066,
+    0.773051,
+    0.811068,
+    0.46362,
+    0.504982,
+    0.425154,
+    0.763285,
+    0.754863,
+    0.784453,
+    0.781061,
+    0.692031,
+    0.49111,
+    0.522776,
+    0.632188,
+    0.726681,
+    0.440295,
+    0.47423,
+    0.742272,
+    0.568847,
+    0.723195,
+    0.709707,
+    0.417095,
+    0.432929,
+    0.704074,
+    0.475998,
+    0.447543,
+    0.435555,
+    0.761937,
+    0.475815,
+    0.419984,
+    0.426025,
+    0.414795,
+    0.739378,
+    0.621812,
+    0.782376,
+    0.567632,
+    0.666893,
+    0.508489,
+    0.409255,
+    0.435491,
+    0.441904,
+    0.657991,
+    0.720486,
+    0.7088,
+    0.764767,
+    0.42916,
+    0.507568,
+    0.45195,
+    0.511435,
+    0.495523,
+    0.765551,
+    0.466703,
+    0.427452,
+    0.433303,
+    0.411398,
+    0.765852,
+    0.42946,
+    0.720059,
+    0.412382,
+    0.733824,
+    0.450222,
+    0.43117,
+    0.435986,
+    0.428736,
+    0.762328,
+    0.717976,
+    0.412812,
+    0.626638,
+    0.509581,
+    0.416729,
+    0.770981,
+    0.439211,
+    0.728788,
+    0.435647,
+    0.425513,
+    0.425865,
+    0.778922,
+    0.425691,
+    0.795672,
+    0.731995,
+    0.67609,
+    0.419611,
+    0.425636,
+    0.487294,
+    0.536947,
+    0.769776,
+    0.766861,
+    0.805192,
+    0.450436,
+    0.448624,
+    0.662929,
+    0.426587,
+    0.671663,
+    0.746907,
+    0.735577,
+    0.415364,
+    0.629227,
+    0.741655,
+    0.43428,
+    0.754524,
+    0.495024,
+    0.40574,
+    0.768262,
+    0.757935,
+    0.433351,
+    0.417161,
+    0.432999,
+    0.441357,
+    0.650213,
+    0.424725,
+    0.425503,
+    0.439282,
+    0.420996,
+    0.419748,
+    0.41167,
+    0.414729,
+    0.443757,
+    0.416414,
+    0.630162,
+    0.466996,
+    0.445726,
+    0.410644,
+    0.414269,
+    0.766525,
+    0.415235,
+    0.433702,
+    0.416623,
+    0.50054,
+    0.410813,
+    0.698907,
+    0.419141,
+    0.726465,
+    0.433088,
+    0.741843,
+    0.409267,
+    0.72959,
+    0.43433,
+    0.414525,
+    0.429053,
+    0.586044,
+    0.471333,
+    0.403938,
+    0.443841,
+    0.431909,
+    0.700372,
+    0.422797,
+    0.454873,
+    0.741847,
+    0.691401,
+    0.676924,
+    0.501742,
+    0.440871,
+    0.582757,
+    0.406224,
+    0.416556,
+    0.701028,
+    0.474817,
+    0.420502,
+    0.420963,
+    0.407013,
+    0.564816,
+    0.414779,
+    0.414883,
+    0.44839,
+    0.693701,
+    0.725767,
+    0.6555,
+    0.458164,
+    0.408119,
+    0.407609,
+    0.419208,
+    0.407357,
+    0.42697,
+    0.800484,
+    0.463754,
+    0.413849,
+    0.518805,
+    0.726206,
+    0.444314,
+    0.714756,
+    0.775465,
+    0.52126,
+    0.418758,
+    0.757701,
+    0.463393,
+    0.430848,
+    0.772079,
+    0.420007,
+    0.447243,
+    0.470822,
+    0.527194,
+    0.429948,
+    0.617509,
+    0.780643,
+    0.435202,
+    0.805369,
+    0.42309,
+    0.448288,
+    0.470539,
+    0.691241,
+    0.435479,
+    0.42605,
+    0.426463,
+    0.75307,
+    0.435421,
+    0.557898,
+    0.445934,
+    0.413583,
+    0.721475,
+    0.453721,
+    0.637791,
+    0.430695,
+    0.413152,
+    0.78341,
+    0.413606,
+    0.42555,
+    0.796902,
+    0.515373,
+    0.42492,
+    0.480779,
+    0.787997,
+    0.418836,
+    0.738774,
+    0.440715,
+    0.72909,
+    0.433403,
+    0.424083,
+    0.75844,
+    0.454208,
+    0.75309,
+    0.673106,
+    0.639185,
+    0.435245,
+    0.767383,
+    0.756118,
+    0.466527,
+    0.808968,
+    0.426171,
+    0.438564,
+    0.798179,
+    0.420788,
+    0.441427,
+    0.408156,
+    0.448207,
+    0.441663,
+    0.791586,
+    0.537173,
+    0.803733,
+    0.422001,
+    0.447338,
+    0.456865,
+    0.417372,
+    0.538216,
+    0.788282,
+    0.487593,
+    0.481021,
+    0.410977,
+    0.788355,
+    0.539045,
+    0.523292,
+    0.431345,
+    0.571646,
+    0.804692,
+    0.77965,
+    0.51337,
+    0.411409,
+    0.450384,
+    0.445177,
+    0.399336,
+    0.764489,
+    0.744677,
+    0.780627,
+    0.414039,
+    0.804395,
+    0.418131,
+    0.770759,
+    0.434528,
+    0.414777,
+    0.447449,
+    0.521758,
+    0.707702,
+    0.440956,
+    0.434021,
+    0.705921,
+    0.680014,
+    0.655919,
+    0.439092,
+    0.575157,
+    0.425044,
+    0.764622,
+    0.443,
+    0.420333,
+    0.444187,
+    0.807295,
+    0.446061,
+    0.781845,
+    0.637945,
+    0.749874,
+    0.422078,
+    0.808316,
+    0.438047,
+    0.414515,
+    0.787506,
+    0.434215,
+    0.420004,
+    0.417362,
+    0.751881,
+    0.451287,
+    0.422736,
+    0.412945,
+    0.434749,
+    0.464682,
+    0.75206,
+    0.450141,
+    0.788681,
+    0.41893,
+    0.454088,
+    0.410331,
+    0.765883,
+    0.413812,
+    0.557745,
+    0.524499,
+    0.454669,
+    0.785112,
+    0.789061,
+    0.798477,
+    0.796676,
+    0.795728,
+    0.812355,
+    0.814329,
+    0.433357,
+    0.801851,
+    0.41291,
+    0.423608,
+    0.4534,
+    0.635762,
+    0.755253,
+    0.782824,
+    0.415946,
+    0.427944,
+    0.780117,
+    0.58493,
+    0.812687,
+    0.809805,
+    0.816195,
+    0.816529,
+    0.785121,
+    0.808745,
+    0.427154,
+    0.529877,
+    0.426806,
+    0.809377,
+    0.453167,
+    0.814651,
+    0.788637,
+    0.800174,
+    0.800093,
+    0.733294,
+    0.793733,
+    0.788702,
+    0.736243,
+    0.773496,
+    0.505728,
+    0.796313,
+    0.539129,
+    0.800363,
+    0.495552,
+    0.790142,
+    0.43831,
+    0.451112,
+    0.764734,
+    0.41683,
+    0.420163,
+    0.453264,
+    0.545185,
+    0.794344,
+    0.798794,
+    0.659492,
+    0.731784,
+    0.534141,
+    0.455222,
+    0.443306,
+    0.567931,
+    0.551948,
+    0.443376,
+    0.437008,
+    0.78206,
+    0.438499,
+    0.433866,
+    0.414422,
+    0.418639,
+    0.432356,
+    0.468463,
+    0.426402,
+    0.41863,
+    0.587697,
+    0.772572,
+    0.768376,
+    0.766689,
+    0.772263,
+    0.497865,
+    0.795295,
+    0.423628,
+    0.788291,
+    0.736408,
+    0.429225,
+    0.760613,
+    0.428107,
+    0.762228,
+    0.473972,
+    0.472242,
+    0.455612,
+    0.524999,
+    0.652276,
+    0.49127,
+    0.535809,
+    0.807275,
+    0.578489,
+    0.814011,
+    0.814668,
+    0.767483,
+    0.438965,
+    0.768485,
+    0.495485,
+    0.808268,
+    0.766411,
+    0.53778,
+    0.480561,
+    0.713018,
+    0.505694,
+    0.812886,
+    0.738113,
+    0.465225,
+    0.7788,
+    0.447416,
+    0.443671,
+    0.588071,
+    0.82354,
+    0.826424,
+    0.778352,
+    0.757385,
+    0.811976,
+    0.68773,
+    0.756482,
+    0.432727,
+    0.768032,
+    0.768171,
+    0.780843,
+    0.536236,
+    0.810012,
+    0.826056,
+    0.79824,
+    0.827133,
+    0.442818,
+    0.435517,
+    0.798202,
+    0.411498,
+    0.79508,
+    0.787195,
+    0.805418,
+    0.806131,
+    0.42033,
+    0.557403,
+    0.415402,
+    0.500832,
+    0.713258,
+    0.792685,
+    0.434756,
+    0.442901,
+    0.691705,
+    0.450912,
+    0.454293,
+    0.761982,
+    0.771831,
+    0.483919,
+    0.818712,
+    0.746464,
+    0.817557,
+    0.776322,
+    0.643745,
+    0.618797,
+    0.734693,
+    0.774323,
+    0.500304,
+    0.422462,
+    0.423501,
+    0.417148,
+    0.748959,
+    0.807297,
+    0.414515,
+    0.78374,
+    0.802537,
+    0.804067,
+    0.788002,
+    0.461368,
+    0.419027,
+    0.803446,
+    0.420449,
+    0.798254,
+    0.634166,
+    0.815767,
+    0.438679,
+    0.771584,
+    0.437313,
+    0.54289,
+    0.787325,
+    0.44327,
+    0.686439,
+    0.599053,
+    0.79331,
+    0.80418,
+    0.769246,
+    0.803482,
+    0.446053,
+    0.812285,
+    0.797079,
+    0.81532,
+    0.459249,
+    0.782987,
+    0.442608,
+    0.795488,
+    0.491417,
+    0.486465,
+    0.811466,
+    0.466752,
+    0.749665,
+    0.512857,
+    0.433989,
+    0.447772,
+    0.461128,
+    0.80755,
+    0.817464,
+    0.791381,
+    0.465179,
+    0.744239,
+    0.73486,
+    0.823269,
+    0.795767,
+    0.806579,
+    0.823373,
+    0.816251,
+    0.809501,
+    0.462274,
+    0.816737,
+    0.731993,
+    0.469509,
+    0.819279,
+    0.812334,
+    0.80267,
+    0.711647,
+    0.504236,
+    0.448612,
+    0.823119,
+    0.426768,
+    0.806728,
+    0.477297,
+    0.495449,
+    0.784554,
+    0.804684,
+    0.803751,
+    0.801041,
+    0.692035,
+    0.81618,
+    0.785994,
+    0.792181,
+    0.798102,
+    0.770092,
+    0.75286,
+    0.695913,
+    0.53492,
+    0.789236,
+    0.630914,
+    0.65083,
+    0.809549,
+    0.563504,
+    0.482339,
+    0.434576,
+    0.605919,
+    0.519847,
+    0.41958,
+    0.8079,
+    0.431997,
+    0.460644,
+    0.454659,
+    0.822532,
+    0.813174,
+    0.471476,
+    0.789254,
+    0.799821,
+    0.818751,
+    0.817825,
+    0.809172,
+    0.680974,
+    0.463061,
+    0.446239,
+    0.771687,
+    0.474814,
+    0.441733,
+    0.430137,
+    0.444123,
+    0.43114,
+    0.798897,
+    0.426919,
+    0.433232,
+    0.810026,
+    0.794195,
+    0.443856,
+    0.815868,
+    0.79681,
+    0.802282,
+    0.7962,
+    0.431041,
+    0.816416,
+    0.808685,
+    0.469659,
+    0.79021,
+    0.829208,
+    0.815886,
+    0.655953,
+    0.429461,
+    0.43964,
+    0.813841,
+    0.810638,
+    0.448781,
+    0.822232,
+    0.821523,
+    0.822455,
+    0.771865,
+    0.457433,
+    0.801313,
+    0.821806,
+    0.499454,
+    0.450657,
+    0.436441,
+    0.810267,
+    0.50046,
+    0.823888,
+    0.819964,
+    0.803737,
+    0.495066,
+    0.819526,
+    0.504929,
+    0.48218,
+    0.815544,
+    0.820369,
+    0.780723,
+    0.542657,
+    0.664317,
+    0.561184,
+    0.659097,
+    0.470668,
+    0.497063,
+    0.802578,
+    0.821504,
+    0.811265,
+    0.808385,
+    0.828613,
+    0.826704,
+    0.814021,
+    0.536961,
+    0.52855,
+    0.820365,
+    0.816941,
+    0.807571,
+    0.82111,
+    0.5055,
+    0.817791,
+    0.53898,
+    0.805784,
+    0.819616,
+    0.610458,
+    0.815244,
+    0.542639,
+    0.815105,
+    0.814183,
+    0.804186,
+    0.77421,
+    0.484905,
+    0.596225,
+    0.813012,
+    0.813816,
+    0.541627,
+    0.486724,
+    0.828048,
+    0.802448,
+    0.817618,
+    0.824862,
+    0.529576,
+    0.818697,
+    0.822291,
+    0.81427,
+    0.817568,
+    0.824216,
+    0.805661,
+    0.794942,
+    0.4586,
+    0.655889,
+    0.808896,
+    0.468053,
+    0.817372,
+    0.80445,
+    0.803804,
+    0.774652,
+    0.697793,
+    0.829281,
+    0.814969,
+    0.80835,
+    0.827643,
+    0.816673,
+    0.819014,
+    0.815501,
+    0.543048,
+    0.656177,
+    0.780415,
+    0.794042,
+    0.463696,
+    0.819171,
+    0.804752,
+    0.745384,
+    0.600301,
+    0.797278,
+    0.439574,
+    0.68708,
+    0.810789
+  ],
+  "gpu_peak_gb": [
+    [
+      0.6418432,
+      0.819986432
+    ],
+    [
+      0.676219904,
+      0.847249408
+    ],
+    [
+      0.674758144,
+      0.847249408
+    ],
+    [
+      0.678624256,
+      0.847249408
+    ],
+    [
+      0.681140224,
+      0.847249408
+    ],
+    [
+      0.684264448,
+      0.851443712
+    ],
+    [
+      0.681932288,
+      0.851443712
+    ],
+    [
+      0.681099776,
+      0.851443712
+    ],
+    [
+      0.679661056,
+      0.851443712
+    ],
+    [
+      0.678610432,
+      0.851443712
+    ]
+  ],
+  "n_params": 9164506,
+  "metric": "roc_auc",
+  "value": 0.6792766941508359,
+  "score": 0.6792766941508359,
+  "meta": {
+    "git": {
+      "commit": "e57a1651ed0dfe3dcb531b316a1b9d957116003d",
+      "dirty": false
+    },
+    "device": "cuda",
+    "device_name": "AMD Radeon RX 9060 XT",
+    "cl_config": {
+      "status": "locked",
+      "dataset": "rel-trial",
+      "tasks": [
+        "study-outcome"
+      ],
+      "gnn_config": "configs/rel-trial/{task}.yaml",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cl": {
+        "strategies": "all",
+        "atomic": "off",
+        "lambda_w": 0.001,
+        "lambda_g": 0.01,
+        "lambda_h": 0.01,
+        "beta_vib": 0.001,
+        "hc_init_logit": 2.0,
+        "hc_tau_start": 2.0,
+        "hc_tau_end": 0.3,
+        "warmup_frac": 0.1,
+        "knn_k": 10,
+        "recent_k": 5,
+        "sim_threshold": 0.8,
+        "gate_thresholds": [
+          0.5,
+          0.7,
+          0.78,
+          0.82,
+          0.86,
+          0.9
+        ],
+        "weight_decay": 0.0
+      },
+      "arms": {
+        "v0": {
+          "strategies": "none",
+          "lambda_w": 0.0,
+          "lambda_g": 0.0,
+          "lambda_h": 0.0,
+          "beta_vib": 0.0,
+          "gate_thresholds": [
+            0.5
+          ]
+        },
+        "filter": {
+          "strategies": "none"
+        },
+        "atomic": {
+          "strategies": "none",
+          "lambda_w": 0.0,
+          "lambda_g": 0.0,
+          "lambda_h": 0.0,
+          "beta_vib": 0.0,
+          "gate_thresholds": [
+            0.5
+          ],
+          "atomic": "plain"
+        },
+        "cl": {},
+        "full": {
+          "atomic": "gated"
+        }
+      },
+      "stats": {
+        "alpha": 0.01,
+        "ci": 0.95,
+        "k_primary": 5,
+        "k_secondary": 25
+      },
+      "output": {
+        "root": "results/structure/rel-trial"
+      },
+      "memory": {
+        "trim_layers": true,
+        "checkpoint_encoder": true,
+        "gpu_mem_fraction": 0.85
+      },
+      "sanity": {
+        "max_identical_val_epochs": 2
+      },
+      "runtime": {
+        "run_timeout_h": 3
+      }
+    },
+    "cl_arm": {
+      "strategies": "all",
+      "atomic": "gated",
+      "lambda_w": 0.001,
+      "lambda_g": 0.01,
+      "lambda_h": 0.01,
+      "beta_vib": 0.001,
+      "hc_init_logit": 2.0,
+      "hc_tau_start": 2.0,
+      "hc_tau_end": 0.3,
+      "warmup_frac": 0.1,
+      "knn_k": 10,
+      "recent_k": 5,
+      "sim_threshold": 0.8,
+      "gate_thresholds": [
+        0.5,
+        0.7,
+        0.78,
+        0.82,
+        0.86,
+        0.9
+      ],
+      "weight_decay": 0.0
+    },
+    "gnn_config": {
+      "dataset": "rel-trial",
+      "task": "study-outcome",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.001,
+        "batch_size": 1024,
+        "epochs": 10,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 64,
+        "aggr": "mean",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 32,
+        "temporal_strategy": "uniform"
+      },
+      "data": {
+        "text_dim": 50,
+        "max_text_len": 100,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": 1.5
+      },
+      "output": {
+        "results_path": "results/v0/rel-trial/study-outcome.json",
+        "pred_dir": "results/_preds/rel-trial/study-outcome"
+      }
+    },
+    "gnn_config_sha256": "4a5e6fc290989863f67d7e5ebcf93bfab03f386c6e57b84eb97d3aff174d4d61",
+    "cl_config_sha256": "894d0b29521752330e3658d7bf1dce73727afc6469d796e78962404aaf1f505c"
+  },
+  "sanity_errors": []
+}
