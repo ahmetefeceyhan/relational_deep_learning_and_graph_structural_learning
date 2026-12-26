@@ -53,6 +53,12 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2026-12-26 · Windows zinciri: ana adımlar bitti
+
+- 1–8. adımlar `rc=0` (commit `af41705`): yapı deneyi 225/225 koşu (rel-f1 150, outcome 50, adverse 25), Aşama B
+  seed 1–5 120/120, analiz `results/structure/report.md`. Uyarı/geçersiz sonuç yok. Ayrıntı: `docs/windows_final_report.md`.
+- 9. adım (Aşama B seed 6–20) 12-26 01:02'de başladı, sürüyor (355/480 @ 20:46).
+
 ### Hafta 4 — 2026-12-23 · Windows zinciri ilk denemede düştü: GPU bellek tavanı çağrısı düzeltildi
 
 - 22:17'de başlatılan zincirin ilk ölçüm koşuları (`driver-top3` v0/full) eğitim başlamadan `ValueError` ile düştü:
