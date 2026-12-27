@@ -1,0 +1,188 @@
+{
+  "task": "driver-dnf",
+  "arm": "rest+own_b",
+  "seed": 10,
+  "best_val": 0.7604897959183674,
+  "best_epoch": 13,
+  "val_curve": [
+    0.6458956916099774,
+    0.6828662131519274,
+    0.6975238095238095,
+    0.7090430839002269,
+    0.7022947845804989,
+    0.7040544217687075,
+    0.7050521541950113,
+    0.7082630385487528,
+    0.7427482993197279,
+    0.7186757369614512,
+    0.7390476190476191,
+    0.7355102040816326,
+    0.7604897959183674
+  ],
+  "test_metrics": {
+    "roc_auc": 0.7550236666178695
+  },
+  "n_train_rows": 7969,
+  "total_steps": 416,
+  "train_seconds": 633.7603193999967,
+  "injected": {
+    "train": {
+      "edges_per_example": 9.621031497051073,
+      "max_per_example": 10
+    },
+    "val": {
+      "edges_per_example": 9.681978798586572,
+      "max_per_example": 10
+    },
+    "test": {
+      "edges_per_example": 7.150997150997151,
+      "max_per_example": 10
+    }
+  },
+  "tune_metric": "roc_auc",
+  "higher_is_better": true,
+  "gpu_mem": {
+    "epoch_peak_alloc_gb": [
+      2.910870528,
+      2.955170816,
+      2.935341568,
+      2.975421952,
+      2.92110592,
+      2.917168128,
+      2.943244288,
+      2.92056832,
+      2.939209728,
+      2.96265984,
+      2.94866688,
+      2.936711168,
+      2.9316736
+    ],
+    "epoch_peak_reserved_gb": [
+      7.065305088,
+      5.616173056,
+      5.616173056,
+      6.870269952,
+      4.36207616,
+      4.36207616,
+      4.36207616,
+      4.36207616,
+      4.36207616,
+      4.36207616,
+      4.36207616,
+      4.36207616,
+      4.36207616
+    ],
+    "device_total_gb": 8.539602944,
+    "peak_alloc_gb": 2.975421952,
+    "peak_reserved_gb": 7.065305088
+  },
+  "metric": "roc_auc",
+  "value": 0.7550236666178695,
+  "score": 0.7550236666178695,
+  "meta": {
+    "git": {
+      "commit": "0eb2285265a4b7939506c720adcd937767c0f335",
+      "dirty": false
+    },
+    "device": "cuda",
+    "device_name": "AMD Radeon RX 9060 XT",
+    "stage_b_config": {
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "gnn_config": "configs/rel-f1/{task}.yaml",
+      "s1_config": "configs/diagnostic/s1.yaml",
+      "s1b_config": "configs/diagnostic/s1b.yaml",
+      "arms": [
+        "full",
+        "rest",
+        "rest+own",
+        "rest+joint",
+        "rest+random",
+        "rest+own_b",
+        "rest+joint_b",
+        "rest+random_b"
+      ],
+      "m": 10,
+      "random_seed": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "final_seeds": 20,
+      "stats": {
+        "alpha": 0.01,
+        "bonferroni_k": 12,
+        "ci": 0.95
+      },
+      "output": {
+        "root": "results/stage_b/rel-f1"
+      },
+      "guards": {
+        "refixed_gnn_configs": true,
+        "selection_holdout": true
+      },
+      "sanity": {
+        "max_identical_val_epochs": 2
+      },
+      "memory": {
+        "trim_layers": true,
+        "checkpoint_encoder": true,
+        "gpu_mem_fraction": 0.85
+      }
+    },
+    "gnn_config": {
+      "dataset": "rel-f1",
+      "task": "driver-dnf",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.005,
+        "batch_size": 256,
+        "epochs": 13,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "sum",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "last"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-dnf.json",
+        "pred_dir": "results/_preds/rel-f1/driver-dnf"
+      }
+    },
+    "gnn_config_sha256": "65977c78ccb60dec6f28c686c6518f9a23157a4d563d138f4f61f0e66e7bb664",
+    "selection_sha256": "c389ddeb905af3ed246250cecbea4f3b709bfadc60093c3f9e8e0077e7f79911"
+  },
+  "sanity_errors": []
+}

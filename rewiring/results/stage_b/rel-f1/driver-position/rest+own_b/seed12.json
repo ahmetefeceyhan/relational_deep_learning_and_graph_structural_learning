@@ -1,0 +1,221 @@
+{
+  "task": "driver-position",
+  "arm": "rest+own_b",
+  "seed": 12,
+  "best_val": 0.45207835655082307,
+  "best_epoch": 20,
+  "val_curve": [
+    1.0376983157376736,
+    0.9532161376674099,
+    0.8734953939670065,
+    0.7972342502758138,
+    0.730396179205541,
+    0.6726838689614333,
+    0.627096721149462,
+    0.5923583906247103,
+    0.5687115325001459,
+    0.5533647131743614,
+    0.5488536716829613,
+    0.5515850436955851,
+    0.5576370618781843,
+    0.563756437996549,
+    0.5271800413204448,
+    0.4779283867483678,
+    0.47895213949361803,
+    0.46140369182419533,
+    0.45741626961747567,
+    0.45207835655082307,
+    0.4604296029706838,
+    0.4588870975930912,
+    0.45444400111142624,
+    0.46198371677147365
+  ],
+  "test_metrics": {
+    "nmae": 0.5423809817701298
+  },
+  "n_train_rows": 5195,
+  "total_steps": 504,
+  "train_seconds": 815.2889203000232,
+  "injected": {
+    "train": {
+      "edges_per_example": 9.364773820981712,
+      "max_per_example": 10
+    },
+    "val": {
+      "edges_per_example": 9.519038076152304,
+      "max_per_example": 10
+    },
+    "test": {
+      "edges_per_example": 5.697368421052632,
+      "max_per_example": 10
+    }
+  },
+  "tune_metric": "nmae",
+  "higher_is_better": false,
+  "gpu_mem": {
+    "epoch_peak_alloc_gb": [
+      2.860816384,
+      2.862235648,
+      2.860897792,
+      2.89037568,
+      2.870275072,
+      2.8517376,
+      2.85598208,
+      2.861836288,
+      2.874688512,
+      2.863699968,
+      2.847773696,
+      2.870715392,
+      2.891328512,
+      2.836804608,
+      2.90001152,
+      2.926264832,
+      2.875782144,
+      2.936074752,
+      2.873907712,
+      2.863737344,
+      2.829261312,
+      2.86746624,
+      2.901412864,
+      2.878636544
+    ],
+    "epoch_peak_reserved_gb": [
+      6.72137216,
+      4.332716032,
+      4.334813184,
+      6.161432576,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.167724032,
+      6.782189568,
+      4.34110464,
+      6.190792704,
+      6.190792704,
+      6.192889856,
+      6.192889856,
+      6.192889856,
+      6.192889856,
+      6.192889856
+    ],
+    "device_total_gb": 8.539602944,
+    "peak_alloc_gb": 2.936074752,
+    "peak_reserved_gb": 6.782189568
+  },
+  "metric": "mae",
+  "value": 3.810624451637268,
+  "score": -3.810624451637268,
+  "meta": {
+    "git": {
+      "commit": "7502a6c5d6f84054ac96aab956d5b4191f9c77f8",
+      "dirty": false
+    },
+    "device": "cuda",
+    "device_name": "AMD Radeon RX 9060 XT",
+    "stage_b_config": {
+      "dataset": "rel-f1",
+      "tasks": [
+        "driver-top3",
+        "driver-dnf",
+        "driver-position"
+      ],
+      "gnn_config": "configs/rel-f1/{task}.yaml",
+      "s1_config": "configs/diagnostic/s1.yaml",
+      "s1b_config": "configs/diagnostic/s1b.yaml",
+      "arms": [
+        "full",
+        "rest",
+        "rest+own",
+        "rest+joint",
+        "rest+random",
+        "rest+own_b",
+        "rest+joint_b",
+        "rest+random_b"
+      ],
+      "m": 10,
+      "random_seed": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "final_seeds": 20,
+      "stats": {
+        "alpha": 0.01,
+        "bonferroni_k": 12,
+        "ci": 0.95
+      },
+      "output": {
+        "root": "results/stage_b/rel-f1"
+      },
+      "guards": {
+        "refixed_gnn_configs": true,
+        "selection_holdout": true
+      },
+      "sanity": {
+        "max_identical_val_epochs": 2
+      },
+      "memory": {
+        "trim_layers": true,
+        "checkpoint_encoder": true,
+        "gpu_mem_fraction": 0.85
+      }
+    },
+    "gnn_config": {
+      "dataset": "rel-f1",
+      "task": "driver-position",
+      "pilot_sampler": "fixed",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "train": {
+        "lr": 0.0005,
+        "batch_size": 256,
+        "epochs": 24,
+        "max_steps_per_epoch": 2000
+      },
+      "model": {
+        "channels": 128,
+        "aggr": "mean",
+        "num_layers": 2,
+        "gnn": "sage",
+        "norm": "batch_norm"
+      },
+      "sampler": {
+        "num_neighbors": 64,
+        "temporal_strategy": "uniform"
+      },
+      "data": {
+        "text_dim": null,
+        "max_text_len": null,
+        "cache_dir": "../.cache/relbench_examples",
+        "missing": {
+          "strategy": "median_mode_mask"
+        }
+      },
+      "runtime": {
+        "min_free_ram_gb": null
+      },
+      "output": {
+        "results_path": "results/v0/rel-f1/driver-position.json",
+        "pred_dir": "results/_preds/rel-f1/driver-position"
+      }
+    },
+    "gnn_config_sha256": "459e3b8696fdd68186d000f33b4c84b6a0594b72678200b10e9a44061ef1c70a",
+    "selection_sha256": "8a90b57b5cc839f802f9042c46f86721cc4ce1cf85bb280803e003f2fc2c64f7"
+  },
+  "sanity_errors": []
+}
