@@ -89,3 +89,32 @@ Teslim tarihine kadar study-adverse bitmezse birleşik karar verilmez. Tamamlana
   "Fark yok", "etki yok" demek değildir.
 - rel-f1 test kümeleri küçüktür. Seed'ler arası değişim test örneklemesinden gelen belirsizliği içermez.
 - İki veri seti; sonuç diğer şemalara genellenmez.
+
+## 9. Ek — study-outcome'da uzun bütçe (keşif)
+
+**Not: ana sonuç görüldükten sonra yazıldı (2026-12-27), bu ekin koşularından önce.** §1–8'deki kurallar ve birleşik
+karar ("hipotez desteklenmiyor") değişmez. Bu ekin sonucu raporda "keşif" etiketiyle verilir.
+
+**Neden:** Ana koşuda study-outcome 120 adımdı ve seçilen modellerde bütün kapılar açıktı. Kapı logit'i 2,0'dan başlar;
+Adam bir adımda logit'i en çok yaklaşık lr kadar oynatır. Değerlendirmede bir kapının eşik 0,86'da kapanması için logit
+~0,18, eşik 0,5'te kapanması için 2,0 inmelidir. Ana koşuda lr × adım = 0,12 idi: 0,5–0,86 eşiklerinde
+hiçbir kapı kapanamazdı, 0,9'da ise hepsi baştan kapalıdır (sigmoid(2) = 0,88). Kapılar arasında seçim yoktu; bu
+görevde `filter`, `cl` ve `full`, kapıların seçim yapması sınanmadan V0'dan kötü çıktı.
+
+**Soru:** Kapılara kapanacak kadar adım verilince `full` ve `filter` hâlâ V0'dan kötü mü?
+
+**Tasarım:** Ana koşudan tek hesap farkı epoch: 10 → 240 (2880 adım, lr × adım = 2,88). Değer, kapıların ana koşuda
+gerçekten kapandığı driver-dnf'ye (2,93) eşitlendi. Beş kol, seed 1–10, aynı lr, batch size ve sampler; bütçe kollar
+arasında eşit. Sıcaklık azaltımı ve warmup toplam adıma göre ölçeklenir (kod aynı). En iyi epoch val ile seçilir, bu
+yüzden V0 da uzun eğitimden zarar görmez. Donma denetimi 2 yerine 10 aynı epoch'a izin verir: kapıların çoğu kapanınca
+AUROC birkaç epoch meşru olarak aynı kalabilir. Config: `configs/structure/rel-trial_outcome_long.yaml`.
+
+**İstatistik:** §5 ile aynı testler; birincil `full − v0` (k = 1), ikincil 5 fark (k = 5), ölçüt p × k < 0.01.
+
+**Okuma (`full − v0`):**
+1. Anlamlı ve negatif → zarar kısa eğitimle açıklanmıyor.
+2. Anlamlı değil → uzun bütçede zarar gösterilemedi. "Zarar yok" ya da "yararlı" denmez.
+3. Anlamlı ve pozitif → doğrulama gerektiren bir bulgu. Ana kararı değiştirmez; gelecek çalışmaya yazılır.
+
+Seçilen modellerde açık şablon, rota ve kanal oranı birlikte raporlanır. Hepsi hâlâ açıksa val, kapıların kapandığı
+modelleri tercih etmemiş demektir; bu da ayrıca yazılır. Başka görevde ya da bütçede ek koşu yapılırsa ayrı ek gerekir.

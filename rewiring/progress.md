@@ -53,6 +53,17 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2026-12-27 (2) · Yapı deneyi sonucu + uzun bütçe koşusu hazır (koşulmadı)
+
+- **Ana sonuç (ön-kayıtlı kural):** hipotez desteklenmiyor. `full − v0` hiçbir görevde yararlı değil, study-outcome'da
+  zararlı (−0,034 AUROC). Aşama B (20 seed): dört scorer'da da katkı yok.
+- **Sınır:** study-outcome ve driver-top3'te lr × adım (0,12 / 0,044) kapıların kapanmasına yetmiyor; seçilen modellerde
+  hepsi açık. Bu iki görevde kapıların seçimi sınanmadı.
+- **Ek koşu (kullanıcı onayı, keşif):** study-outcome, 240 epoch, 5 kol × 10 seed. Ön-kayıt eki `docs/structure_protocol.md`
+  §9, config `configs/structure/rel-trial_outcome_long.yaml`, zincir `configs/chain/long_budget.yaml`. Analiz keşif
+  koşularını ayrı etiketler; ana rapor aynı kaldı. Testler geçti (Mac); 240 epoch'luk koşu denenmedi.
+- **Sırada:** kullanıcı Windows'ta başlatır (`docs/windows_long_budget_runbook.md`, ~1,5 gün), bu sırada rapor yazımı.
+
 ### Hafta 4 — 2026-12-27 · Windows zinciri tamamlandı (ALL DONE)
 
 - 9. adım `asama-b-20-seed` 12-27 21:13'te `rc=0` bitti (44,18 sa; commit/push `470b078`): Aşama B 480/480,

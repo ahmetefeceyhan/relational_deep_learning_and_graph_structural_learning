@@ -24,10 +24,11 @@ DEFAULT = [f"configs/structure/{n}.yaml" for n in ("rel-f1", "rel-trial_outcome"
 
 
 def collect(cfg_paths: list[str]) -> dict:
-    res = {"tasks": {}, "missing": {}, "commits": [], "devices": []}
+    res = {"tasks": {}, "missing": {}, "commits": [], "devices": [], "exploratory": False}
     n_tasks, commits, devices = 0, set(), set()
     for cp in cfg_paths:
         S = Setup(REPO_DIR / cp)
+        res["exploratory"] |= bool(S.cfg.get("exploratory"))
         st, arms = S.cfg["stats"], list(S.cfg["arms"])
         for task in S.cfg["tasks"]:
             n_tasks += 1
@@ -51,13 +52,15 @@ def collect(cfg_paths: list[str]) -> dict:
                 a: {"mean": float(np.mean([r["value"] for r in rs])),
                     "std": float(np.std([r["value"] for r in rs], ddof=1)),
                     "train_seconds": float(np.mean([r["train_seconds"] for r in rs])),
+                    "best_epoch": [r["best_epoch"] for r in rs], "best_threshold": [r["best_threshold"] for r in rs],
+                    "column_open": [float(np.mean(list(r["gates_at_best"]["column_open_frac"].values() or [1.0]))) for r in rs],
                     "templates_open": [len(r["gates_at_best"]["templates_open"]) for r in rs],
                     "n_templates": rs[0]["gates_at_best"]["n_templates"],
                     "routes_open": [len(r["gates_at_best"]["routes_open"]) for r in rs],
                     "n_routes": rs[0]["gates_at_best"]["n_routes"]} for a, rs in runs.items()})
             res["tasks"][key] = T
     res["commits"], res["devices"], res["n_tasks"] = sorted(commits), sorted(devices), n_tasks
-    res["combined"] = combined([t["verdict"] for t in res["tasks"].values()], n_tasks)
+    res["combined"] = None if res["exploratory"] else combined([t["verdict"] for t in res["tasks"].values()], n_tasks)
     return res
 
 
@@ -69,7 +72,8 @@ def _f(x: dict) -> str:
 def render(res: dict) -> str:
     L = ["# Yapı deneyi — sonuç", "", "Ön-kayıt: `docs/structure_protocol.md`. Farklar pozitif = daha iyi (MAE işareti "
          "çevrildi), seed eşleştirmeli; ✓ = Bonferroni sonrası p < 0.01 (t-test).", "",
-         f"**Birleşik sonuç:** {res['combined']}", "", f"Commit: {', '.join(c[:7] for c in res['commits'])} · "
+         "**Keşif koşusu** (protokol §9): ana sonuç görüldükten sonra tasarlandı, birleşik karara girmez."
+         if res["exploratory"] else f"**Birleşik sonuç:** {res['combined']}", "", f"Commit: {', '.join(c[:7] for c in res['commits'])} · "
          f"cihaz: {', '.join(res['devices'])}", ""]
     for key, m in res["missing"].items():
         L += [f"- EKSİK {key}: {m} (rapora girmedi)"]
@@ -80,6 +84,10 @@ def render(res: dict) -> str:
             L.append(f"| {a} | {v['mean']:.4f} ± {v['std']:.4f} | {v['train_seconds']:.0f} | "
                      f"{np.mean(v['templates_open']):.1f} / {v['n_templates']} | "
                      f"{np.mean(v['routes_open']):.1f} / {v['n_routes']} |")
+        if res["exploratory"]:
+            L += ["", "| kol | en iyi epoch (medyan, aralık) | kapı eşiği (medyan) | açık kanal oranı |", "|---|---|---|---|"]
+            L += [f"| {a} | {np.median(v['best_epoch']):.0f} ({min(v['best_epoch'])}–{max(v['best_epoch'])}) | "
+                  f"{np.median(v['best_threshold']):.2f} | {np.mean(v['column_open']):.2f} |" for a, v in T["arms"].items()]
         L += ["", f"- **Birincil, full − v0:** {_f(T['primary'])} → **{T['verdict']}**"]
         L += [f"- {a} − {b}: {_f(T['secondary'][f'{a}-{b}'])}" for a, b in SECONDARY]
     return "\n".join(L) + "\n"

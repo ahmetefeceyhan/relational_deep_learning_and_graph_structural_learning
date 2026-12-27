@@ -20,7 +20,7 @@ from test_cheng_luo import CL, OFF, _graph, _mid
 
 ROOT = Path(__file__).resolve().parent.parent
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
-CONFIGS = ["rel-f1", "rel-trial_outcome", "rel-trial_adverse"]
+CONFIGS = ["rel-f1", "rel-trial_outcome", "rel-trial_adverse", "rel-trial_outcome_long"]
 
 
 def _script(name):
@@ -223,10 +223,21 @@ def test_run_child_kills_on_timeout():
     assert f([sys.executable, "-c", "raise SystemExit(3)"], 1) == 3
 
 
-def test_chain_steps_exist():
+def test_long_budget_changes_only_epochs():
+    """Uzun bütçe (protokol §9): ana koşudan tek hesap farkı epoch sayısıdır ve çıktısı ana sonuçların üstüne yazmaz."""
+    mod = _script("run_structure")
+    a, b = (mod.Setup(ROOT / f"configs/structure/{n}.yaml") for n in ("rel-trial_outcome", "rel-trial_outcome_long"))
+    ga, gb = a.gnn_cfg("study-outcome"), b.gnn_cfg("study-outcome")
+    assert gb["train"].pop("epochs") == 240 and ga["train"].pop("epochs") == 10
+    assert ga == gb and a.seeds == b.seeds and a.root != b.root
+    assert {k for k in b.cfg if a.cfg.get(k) != b.cfg[k]} == {"exploratory", "gnn_overrides", "stats", "output", "sanity"}
+
+
+@pytest.mark.parametrize("chain", ["final", "long_budget"])
+def test_chain_steps_exist(chain):
     ch = _script("run_chain")
-    cfg = yaml.safe_load((ROOT / "configs/chain/final.yaml").read_text(encoding="utf-8"))
-    steps = cfg["steps"] + cfg["extra_steps"]
+    cfg = yaml.safe_load((ROOT / f"configs/chain/{chain}.yaml").read_text(encoding="utf-8"))
+    steps = cfg["steps"] + cfg.get("extra_steps", [])
     names = [s["name"] for s in steps]
     assert len(names) == len(set(names))
     for s in steps:

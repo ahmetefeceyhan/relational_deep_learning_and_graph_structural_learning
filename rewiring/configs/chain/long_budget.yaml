@@ -1,0 +1,9 @@
+# Uzun bütçe koşusu (docs/structure_protocol.md §9). Tek komut: windows_run_all.bat --config configs/chain/long_budget.yaml
+steps:
+  - {name: olcum-outcome-uzun, script: run_structure.py, args: [--config, configs/structure/rel-trial_outcome_long.yaml, --probe]}
+  - {name: yapi-outcome-uzun,  script: run_structure.py, args: [--config, configs/structure/rel-trial_outcome_long.yaml], commit: [results/structure_long]}
+  - {name: analiz-uzun,        script: analyse_structure.py, args: [--configs, configs/structure/rel-trial_outcome_long.yaml, --out, results/structure_long], commit: [results/structure_long]}
+passes: 2
+min_free_disk_gb: 5
+preflight_tests: [tests/test_structure.py, tests/test_cheng_luo.py, tests/test_memory_efficient.py]
+log_dir: results/chain     # git'e girmez

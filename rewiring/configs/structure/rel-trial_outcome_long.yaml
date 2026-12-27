@@ -1,0 +1,43 @@
+# Yapı deneyi — rel-trial / study-outcome, UZUN BÜTÇE (keşif). Ön-kayıt eki: docs/structure_protocol.md §9.
+# KİLİTLİ (2026-12-27, bu koşulardan önce). rel-trial_outcome.yaml'dan farkı: epoch, sanity eşiği, stats, çıktı yolu.
+status: locked
+exploratory: true          # ana sonuç görüldükten sonra tasarlandı; §6'daki birleşik karara girmez
+dataset: rel-trial
+tasks: [study-outcome]
+gnn_config: configs/rel-trial/{task}.yaml   # bütün kollarda ortak: lr, bs, epoch, max_steps, channels, aggr, fanout, sampler
+gnn_overrides: {train: {epochs: 240}}   # 2880 adım; lr × adım = 2,88 (driver-dnf: 2,93). Bütün kollarda ortak
+seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+# Cheng & Luo hiperparametreleri: yayınlanan kodun varsayılanları (main.py, commit 030b07c).
+cl:
+  strategies: all            # knn, two_hop, behavioral, temporal
+  atomic: "off"              # off | plain (kapısız) | gated (rota başına Hard-Concrete kapı)
+  lambda_w: 0.001            # kanal kapıları L0
+  lambda_g: 0.01             # tablo kapıları L0
+  lambda_h: 0.01             # şablon ve rota kapıları L0
+  beta_vib: 0.001            # VIB KL
+  hc_init_logit: 2.0
+  hc_tau_start: 2.0
+  hc_tau_end: 0.3
+  warmup_frac: 0.1           # C&L: 5/50 epoch; adım bazlı (docs/cheng_luo_baseline.md §2.3)
+  knn_k: 10
+  recent_k: 5
+  sim_threshold: 0.8
+  gate_thresholds: [0.5, 0.7, 0.78, 0.82, 0.86, 0.9]   # val'de epoch ile birlikte seçilir (C&L train.py)
+  weight_decay: 0.0          # V0 ile aynı optimizer (C&L 0.005)
+
+# Kollar: ad → cl üzerine yazılan değerler. Kapısız kollarda tek eşik: seçilecek kapı yok.
+arms:
+  v0:     {strategies: none, lambda_w: 0.0, lambda_g: 0.0, lambda_h: 0.0, beta_vib: 0.0, gate_thresholds: [0.5]}
+  filter: {strategies: none}
+  atomic: {strategies: none, lambda_w: 0.0, lambda_g: 0.0, lambda_h: 0.0, beta_vib: 0.0, gate_thresholds: [0.5], atomic: plain}
+  cl:     {}
+  full:   {atomic: gated}
+
+stats: {alpha: 0.01, ci: 0.95, k_primary: 1, k_secondary: 5}   # 1 görev × 1; 1 görev × 5
+output: {root: results/structure_long/rel-trial}
+
+# Uygulama ayarları (ön-kayıt değeri değil, hesabı değiştirmez)
+memory: {trim_layers: true, checkpoint_encoder: true, gpu_mem_fraction: 0.85}
+sanity: {max_identical_val_epochs: 10}   # 240 epoch: birkaç bit aynı AUROC donma sayılmaz; donmuş hesap yine yakalanır
+runtime: {run_timeout_h: 3}      # takılan koşu öldürülür, zincir sürer
