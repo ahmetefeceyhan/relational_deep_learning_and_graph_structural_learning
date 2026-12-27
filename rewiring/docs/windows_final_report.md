@@ -52,11 +52,12 @@ Not: `results/chain/olcum-rel-f1.log` ilk denemenin üç `BAŞARISIZ` satırın�
 | 7 | yapi-adverse | 12-24 16:30:45 | 12-26 01:02:21 | 0 | 32,53 sa | tamam / tamam (`a11b411`) |
 | 8 | analiz | 12-26 01:02:27 | 12-26 01:02:35 | 0 | ~0 sa | tamam / tamam (`0eb2285`) |
 | — | `ANA ADIMLAR BİTTİ (rapor için yeterli)` | 12-26 01:02:38 | | | | |
-| 9 | asama-b-20-seed (ek) | 12-26 01:02:38 | sürüyor | | | |
+| 9 | asama-b-20-seed (ek) | 12-26 01:02:38 | 12-27 21:13:13 | 0 | 44,18 sa | tamam / tamam (`470b078`) |
+| — | `ALL DONE — hepsi başarılı` | 12-27 21:13:19 | | | | |
 
 Tekrar denemesi gerekmedi (hiçbir adım `rc≠0` vermedi).
 
-### `chain_status.py` son çıktısı (2026-12-26 20:46)
+### `chain_status.py` son çıktısı (2026-12-27 22:01)
 
 ```
 yapı deneyi:
@@ -71,7 +72,7 @@ yapı deneyi:
   rel-trial/study-adverse: 25/25, bitti, GPU tepe 2.2 GB
     v0 5/5 (48 dk) · filter 5/5 (59 dk) · atomic 5/5 (54 dk) · cl 5/5 (105 dk) · full 5/5 (114 dk)
 
-Aşama B: seed 1–5 120/120, toplam (20 seed) 355/480
+Aşama B: seed 1–5 120/120, toplam (20 seed) 480/480
 
 uyarı yok
 ```
@@ -79,12 +80,13 @@ uyarı yok
 ## Hatalar, geçersiz sonuçlar, yeniden başlatmalar
 
 - 2026-12-23 22:17: yukarıdaki `ValueError` (ilk deneme, sonuç yazılmadı) → düzeltme `af41705`, 22:22'de yeniden başlatma.
-- Sonrasında: `chain_status.py` uyarısı yok; adım log'larında (`yapi-*`, `asama-b-*`, `analiz`) `BAŞARISIZ`, `[akıl sağlığı]`, `OutOfMemoryError`, `çıkış 124` ya da `Traceback` yok. Zincir kesilmedi.
+- Sonrasında: `chain_status.py` uyarısı yok; adım log'larında (`yapi-*`, `asama-b-*` dahil `asama-b-20-seed`, `analiz`) `BAŞARISIZ`, `[akıl sağlığı]`, `OutOfMemoryError`, `çıkış 124` ya da `Traceback` yok. Zincir kesilmedi.
 - İzleme boşlukları: Claude kullanım sınırı nedeniyle 12-25 01:43–03:43 ve 11:43–17:43 arası saatlik kontroller yapılamadı; sonraki kontrollerde sorun görülmedi.
+- Aşama B JSON'larında `"dirty": true` olan 31 dosya var; hepsi Hafta 3 Colab A100 driver-position sonuçları (commit `cf8ed0a`), bu zincirde yazılmadı. Windows zincirinin yazdığı Aşama B dosyalarında `dirty: true` yok.
 - Bellek tepeleri tavanın (6,8 GB) altında; en yüksek 4,2 GB (driver-dnf).
 
 ## Analiz raporları
 
 - Yapı deneyi: `results/structure/report.md` (commit `0eb2285`)
 - Aşama B ara analiz (seed 1–5): `results/stage_b/rel-f1/report.md` (commit `23e8946`)
-- Aşama B son raporlama (seed 1–20): `results/stage_b/rel-f1/report_final.md` — 9. adım bitince
+- Aşama B son raporlama (seed 1–20): `results/stage_b/rel-f1/report_final.md`, `summary_final.json` (commit `470b078`)

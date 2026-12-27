@@ -53,6 +53,13 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2026-12-27 · Windows zinciri tamamlandı (ALL DONE)
+
+- 9. adım `asama-b-20-seed` 12-27 21:13'te `rc=0` bitti (44,18 sa; commit/push `470b078`): Aşama B 480/480,
+  son raporlama `results/stage_b/rel-f1/report_final.md` + `summary_final.json`. Uyarı yok; `ALL DONE — hepsi başarılı`.
+- Not: Aşama B'de `dirty: true` taşıyan 31 JSON Hafta 3 Colab driver-position sonuçları (`cf8ed0a`); Windows'ta yazılanlarda yok.
+- Kalan: sonuçların MacBook'ta incelenmesi. Ayrıntı: `docs/windows_final_report.md`.
+
 ### Hafta 4 — 2026-12-26 · Windows zinciri: ana adımlar bitti
 
 - 1–8. adımlar `rc=0` (commit `af41705`): yapı deneyi 225/225 koşu (rel-f1 150, outcome 50, adverse 25), Aşama B
