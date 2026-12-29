@@ -90,3 +90,25 @@ uyarı yok
 - Yapı deneyi: `results/structure/report.md` (commit `0eb2285`)
 - Aşama B ara analiz (seed 1–5): `results/stage_b/rel-f1/report.md` (commit `23e8946`)
 - Aşama B son raporlama (seed 1–20): `results/stage_b/rel-f1/report_final.md`, `summary_final.json` (commit `470b078`)
+
+## Uzun bütçe koşusu (study-outcome, 240 epoch; keşif, protokol §9)
+
+Runbook: `docs/windows_long_budget_runbook.md`. Zincir: `windows_run_all.bat --config configs/chain/long_budget.yaml --push`, koşu commit'i `49079cb`.
+Ön kontrol 12-27 23:33 (GPU tavanı çalışıyor, testler 88 passed).
+
+| Adım | Başlangıç | Bitiş | rc | Süre | commit / push |
+|---|---|---|---|---|---|
+| olcum-outcome-uzun | 12-27 23:34:15 | 12-27 23:39:01 | 0 | 0,08 sa | — |
+| yapi-outcome-uzun | 12-27 23:39:01 | 12-29 08:53:26 | 0 | 33,24 sa | tamam / tamam (`947b302`) |
+| analiz-uzun | 12-29 08:53:31 | 12-29 08:53:33 | 0 | ~0 sa | tamam / tamam (`95b86f0`) |
+| `ALL DONE — hepsi başarılı` | 12-29 08:53:36 | | | | |
+
+```
+[ölçüm] study-outcome v0: 0.44 sn/adım, koşu ~0.37 sa, GPU tepe [0.506115072, 0.58720256]
+[ölçüm] study-outcome full: 1.04 sn/adım, koşu ~0.90 sa, GPU tepe [0.63708672, 1.008730112]
+[ölçüm] study-outcome: 10 seed × 5 kol ≈ 29.0 saat (kurulum hariç)
+```
+
+Son `chain_status.py --configs configs/structure/rel-trial_outcome_long.yaml`: `rel-trial/study-outcome: 50/50, bitti, GPU tepe 1.3 GB`
+(v0 25 dk · filter 30 dk · atomic 29 dk · cl 51 dk · full 54 dk), `uyarı yok`. Adım log'unda `BAŞARISIZ`, `OutOfMemoryError`,
+`çıkış 124`, `Traceback` yok. Rapor: `results/structure_long/report.md`.

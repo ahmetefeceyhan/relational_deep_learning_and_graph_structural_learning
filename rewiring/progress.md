@@ -53,6 +53,11 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2026-12-29 · Uzun bütçe koşusu Windows'ta tamamlandı (ALL DONE)
+
+- `long_budget.yaml` zinciri `rc=0` (commit `49079cb`): study-outcome 50/50 koşu, 33,24 sa; sonuç commit'leri `947b302`, `95b86f0`.
+  Rapor `results/structure_long/report.md` (keşif, birleşik karara girmez). Uyarı/geçersiz sonuç yok. Ayrıntı: `docs/windows_final_report.md`.
+
 ### Hafta 4 — 2026-12-27 (2) · Yapı deneyi sonucu + uzun bütçe koşusu hazır (koşulmadı)
 
 - **Ana sonuç (ön-kayıtlı kural):** hipotez desteklenmiyor. `full − v0` hiçbir görevde yararlı değil, study-outcome'da
