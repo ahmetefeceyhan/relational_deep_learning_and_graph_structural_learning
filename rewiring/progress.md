@@ -53,6 +53,17 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2026-12-29 (2) · Uzun bütçe sonucu incelendi (keşif, protokol §9)
+
+- **Okuma 1 geçerli:** `full − v0` = −0,0316 AUROC [−0,0398, −0,0234], 0/10 seed pozitif. Zarar kısa eğitimle açıklanmıyor
+  (kısa bütçede −0,0337). Ana karar aynı: hipotez desteklenmiyor. JSON'lardan bağımsız hesapla doğrulandı.
+- **Kapılar bu kez seçim yaptı:** `full`'da 9/10 seed'de seçilen modelde kapıların bir kısmı kapalı (ort. 38/192 şablon,
+  4,5/10 rota). `filter`'da 7/10 seed'de seçilen modelde hâlâ bütün kapılar açık.
+- **Zarar filtre bloğuyla birlikte geliyor:** `filter − v0` −0,0292; şablon ve rota eklemek bunu ne düzeltiyor ne anlamlı
+  biçimde artırıyor. `filter` kapıları ve VIB'yi birlikte içerir; hangisinin zarar verdiği ayrılmadı.
+- **Val–test farkı:** val'de `full` ≈ `v0` (0,673 / 0,675), test'te 0,03 geride. Nedeni sınanmadı.
+- **Sırada:** rapor yazımı. Zorunlu Windows koşusu kalmadı.
+
 ### Hafta 4 — 2026-12-29 · Uzun bütçe koşusu Windows'ta tamamlandı (ALL DONE)
 
 - `long_budget.yaml` zinciri `rc=0` (commit `49079cb`): study-outcome 50/50 koşu, 33,24 sa; sonuç commit'leri `947b302`, `95b86f0`.
