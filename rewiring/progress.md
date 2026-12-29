@@ -53,6 +53,14 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2026-12-29 (3) · Final rapor taslağı
+
+- `paper/final_report/{main.tex,refs.bib,main.pdf}`: İngilizce ilk taslak, 5 sayfa. Ana deney, uzun bütçe (keşif etiketiyle), ER tanısı,
+  Aşama B, sınırlar. Sonuç tabloları ve grafik `scripts/make_report_assets.py` ile dondurulmuş JSON'lardan üretilir.
+- rel-trial V0, RelBench'in yayınladığı değerlere yakın: outcome 0,702 / 0,686; adverse 44,32 / 44,47 (arXiv 2407.20060, Tablo 3–4).
+- Derleme: `python scripts/make_report_assets.py && cd paper/final_report && tectonic main.tex`.
+- **Açık uç:** ders teslim biçimi (sayfa sınırı, şablon) bilinmiyor; taslak kullanıcı ve profesör okumasını bekliyor.
+
 ### Hafta 4 — 2026-12-29 (2) · Uzun bütçe sonucu incelendi (keşif, protokol §9)
 
 - **Okuma 1 geçerli:** `full − v0` = −0,0316 AUROC [−0,0398, −0,0234], 0/10 seed pozitif. Zarar kısa eğitimle açıklanmıyor
