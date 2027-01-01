@@ -1,0 +1,75 @@
+{
+  "dataset": "rel-trial",
+  "duckdb_version": "1.5.5",
+  "labels": {
+    "study-outcome": {
+      "train": {
+        "shipped": 11994,
+        "duckdb": 11994,
+        "identical": true
+      },
+      "val": {
+        "shipped": 960,
+        "duckdb": 960,
+        "identical": true
+      },
+      "test": {
+        "shipped": 825,
+        "duckdb": 825,
+        "identical": true
+      }
+    },
+    "study-adverse": {
+      "train": {
+        "shipped": 43335,
+        "duckdb": 43335,
+        "identical": true
+      },
+      "val": {
+        "shipped": 3596,
+        "duckdb": 3596,
+        "identical": true
+      },
+      "test": {
+        "shipped": 3098,
+        "duckdb": 3098,
+        "identical": true
+      }
+    }
+  },
+  "fk_join_rows": {
+    "conditions_studies.nct_id->studies": 408422,
+    "conditions_studies.condition_id->conditions": 408422,
+    "drop_withdrawals.nct_id->studies": 381199,
+    "outcome_analyses.nct_id->studies": 225846,
+    "outcome_analyses.outcome_id->outcomes": 225846,
+    "sponsors_studies.nct_id->studies": 391462,
+    "sponsors_studies.sponsor_id->sponsors": 391462,
+    "facilities_studies.nct_id->studies": 1798765,
+    "facilities_studies.facility_id->facilities": 1798765,
+    "eligibilities.nct_id->studies": 249730,
+    "interventions_studies.nct_id->studies": 171771,
+    "interventions_studies.intervention_id->interventions": 171771,
+    "outcomes.nct_id->studies": 411933,
+    "reported_event_totals.nct_id->studies": 383064,
+    "designs.nct_id->studies": 249093
+  },
+  "fk_edges": {
+    "conditions_studies.nct_id->studies": 408422,
+    "conditions_studies.condition_id->conditions": 408422,
+    "drop_withdrawals.nct_id->studies": 381199,
+    "outcome_analyses.nct_id->studies": 225846,
+    "outcome_analyses.outcome_id->outcomes": 225846,
+    "sponsors_studies.nct_id->studies": 391462,
+    "sponsors_studies.sponsor_id->sponsors": 391462,
+    "facilities_studies.nct_id->studies": 1798765,
+    "facilities_studies.facility_id->facilities": 1798765,
+    "eligibilities.nct_id->studies": 249730,
+    "interventions_studies.nct_id->studies": 171771,
+    "interventions_studies.intervention_id->interventions": 171771,
+    "outcomes.nct_id->studies": 411933,
+    "reported_event_totals.nct_id->studies": 383064,
+    "designs.nct_id->studies": 249093
+  },
+  "edges_equal": true
+}

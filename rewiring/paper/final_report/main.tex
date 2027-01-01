@@ -1,154 +1,290 @@
-\documentclass[10pt,twocolumn]{article}
-\usepackage[margin=0.75in]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false,printfolios=true}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{amsmath}
-\usepackage[hidelinks]{hyperref}
-\usepackage[numbers,sort&compress]{natbib}
-\setlength{\bibsep}{1pt}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
 \setlength{\tabcolsep}{4pt}
-\setlength{\belowcaptionskip}{4pt}
-% Tables and the figure in generated/ come from scripts/make_report_assets.py.
+\emergencystretch=2em
+% Every table body and figure in generated/ is written by scripts/reproduce_report.py.
 \makeatletter\newcommand{\rows}[1]{\@@input generated/#1.tex }\makeatother
-
-\title{\vspace{-1.5em}Does Learned Rewiring Help Relational Deep Learning?\\
-\large An Equal-Budget, Pre-Registered Test on Two Databases}
-\author{Ahmet Efe Ceyhan}
-\date{January 2027 (draft)}
+\newcommand{\vzero}{\texttt{v0}}
+\newcommand{\filter}{\texttt{filter}}
+\newcommand{\atomic}{\texttt{atomic}}
+\newcommand{\cl}{\texttt{cl}}
+\newcommand{\full}{\texttt{full}}
 
 \begin{document}
-\maketitle
+
+\title{Does Learned Rewiring Help Relational Deep Learning?}
+\subtitle{An Equal-Budget, Pre-Registered Test on Two Databases}
+
+\author{Ahmet Efe Ceyhan}
+\affiliation{%
+  \institution{Hacettepe University}
+  \city{Ankara}
+  \country{T\"urkiye}}
 
 \begin{abstract}
-Relational Deep Learning (RDL) turns a relational database into a graph whose edges are fixed by the schema. We test
-whether changing that graph improves prediction when every model gets the same training budget. We combine three
-components: differentiable column and table filtering, task-driven edge templates, and composite messages through
-bridge tables. We compare the combination with the standard RDL baseline on five RelBench tasks from two databases, with
-decision rules fixed before the runs. The combination does not significantly improve any task and significantly hurts
-one (study-outcome, $-0.034$ AUROC, worse in 10 of 10 seeds). A follow-up with 24 times more training steps gives the same result
-($-0.032$), so short training does not explain the loss. The ablations associate it with the filtering block. A
-separate self-supervised edge scorer also gives no significant gain on three tasks with 20 seeds. The
-results cover two databases, one backbone and untuned method hyperparameters. They do not show that rewiring
-cannot help RDL in general.
+Relational Deep Learning (RDL) turns a relational database into a graph whose edges are fixed by the schema's
+primary--foreign-key links. Recent work reports gains from changing that graph. We test whether such changes still help
+when every model gets the same training budget. We combine three components: differentiable channel and table filtering,
+task-driven edge templates, and composite messages through bridge tables. We compare the combination with the standard
+RDL baseline on five RelBench tasks from two databases, using decision rules fixed before the runs. The combination does
+not significantly improve any task and significantly hurts one (study-outcome, $-0.034$ AUROC, worse in 10 of 10 seeds).
+A follow-up with 24 times more training steps gives nearly the same loss ($-0.032$), so short training does not explain
+it. The ablations associate the loss with the filtering block. In two supporting studies, effective resistance is almost
+a function of node degree on one database, and a learned edge scorer gives no significant gain over adding no
+edges in 480 further runs. The results cover two databases, one backbone and untuned method hyperparameters. They do not
+show that rewiring cannot help RDL in general.
 \end{abstract}
+
+\ccsdesc[500]{Information systems~Relational database model}
+\ccsdesc[500]{Computing methodologies~Neural networks}
+\keywords{relational deep learning, graph rewiring, graph neural networks, RelBench, reproducibility}
+
+\maketitle
 
 \section{Introduction}
 
-Relational Deep Learning~\cite{fey2024rdl} represents every row of a database as a node and every
-primary--foreign-key link as an edge. A graph neural network then predicts a target for an entity at a given time. On
-RelBench~\cite{robinson2024relbench}, a two-layer heterogeneous GraphSAGE~\cite{hamilton2017sage} is a strong
-baseline. Its graph, however, comes from the schema and not from the task. Related entities can be more than two hops
-apart, and irrelevant columns and tables are always included.
+Most predictive questions about a business or a clinical registry are asked over a relational database. The classical
+answer is to join and aggregate tables into one feature table by hand. Relational Deep Learning
+(RDL)~\cite{fey2024rdl} removes this step. Every row becomes a node, every primary--foreign-key (PK--FK) link becomes an
+edge, and a graph neural network (GNN) predicts a target for an entity at a given time. On the RelBench
+benchmark~\cite{robinson2024relbench}, a two-layer heterogeneous GraphSAGE~\cite{hamilton2017sage} is a strong baseline.
 
-Recent work changes this graph. RelGNN~\cite{chen2025relgnn} adds composite messages through bridge tables.
-Cheng \& Luo~\cite{cheng2026desired} learn, for each task, which columns, tables and extra edges to use. Outside RDL,
-a controlled study found that many rewiring methods give no consistent gain once hyperparameters are tuned
-fairly~\cite{tortorella2025rewiring}. We ask whether the RDL gains hold under a similar control.
+The graph, however, comes from the schema and not from the task. Schemas are normalised to avoid redundancy, not to make
+message passing easy. Two drivers in the same race are connected only through rows of a results table, and every column
+and table takes part in every prediction, whether or not it is relevant.
 
-\paragraph{Hypothesis.}
-\emph{With the same training budget, differentiable filtering, task-driven edge templates and composite route messages
-together outperform HeteroGraphSAGE on the unmodified schema graph.}
+Recent work therefore changes the graph. RelGNN~\cite{chen2025relgnn} passes composite messages through bridge tables.
+Cheng and Luo~\cite{cheng2026desired} learn, for each task, which columns, tables and extra edges to use. Both report
+gains. Outside RDL, however, an independent study found that many rewiring methods give no consistent gain once
+hyperparameters are tuned fairly~\cite{tortorella2025rewiring}. We ask whether rewiring gains in RDL hold under a similar
+control.
+
+\paragraph{Research question.}
+\emph{With the same training budget, do differentiable filtering, task-driven edge templates and composite route messages
+together outperform HeteroGraphSAGE on the unmodified schema graph?}
 
 \paragraph{Contributions.}
-\begin{enumerate}
-  \item An equal-budget evaluation of learned rewiring in RDL. Arms, seeds, tests and decision rules were committed to
-    the repository before the runs.
-  \item A negative result for the combined method on five tasks, with ablations that locate the loss on study-outcome.
-  \item A follow-up that rules out one explanation for that loss, too few steps for the gates to close.
-  \item Two supporting studies: effective resistance as a rewiring signal, and a self-supervised edge scorer.
-\end{enumerate}
+\begin{itemize}
+  \item An equal-budget evaluation of learned rewiring in RDL: five arms, five tasks, 225 runs. Arms, seeds, tests and
+    decision rules were committed to the repository before the runs.
+  \item A negative result for the combined method, with ablations that locate the loss on the one task where it is
+    significant.
+  \item A follow-up of 50 runs that rules out one explanation for that loss: too few steps for the gates to close.
+  \item Two supporting studies of edge selection: effective resistance, and a learned edge scorer.
+\end{itemize}
 
-\section{Related Work}
+\section{Background}
 
-\paragraph{Relational deep learning.}
-RelBench~\cite{robinson2024relbench} provides databases, temporal splits and baselines. RelGNN~\cite{chen2025relgnn}
-derives \emph{atomic routes} from the schema and passes messages along them in one step.
-Cheng \& Luo~\cite{cheng2026desired} combine Hard-Concrete $L_0$ gates~\cite{louizos2018l0}, a variational information
-bottleneck (VIB)~\cite{alemi2017vib} and four edge templates. Our filtering and template components follow their
-method and are not our contribution.
+\paragraph{From a database to a graph.}
+Let a database have tables $T_1,\dots,T_n$. RDL builds a heterogeneous graph with one node type per table and one node
+per row. Each non-null foreign key from a row of $T_i$ to a row of $T_j$ gives an edge, and each edge type is also added
+in the reverse direction. Rows with a timestamp carry it to their node. We call a table with two foreign keys a
+\emph{bridge} and a table with more a \emph{hub}.
 
-\paragraph{Graph rewiring.}
-Rewiring is usually motivated by over-squashing. Criteria include curvature~\cite{topping2022curvature,nguyen2023borf},
-the spectral gap~\cite{karhadkar2023fosr}, effective
-resistance~\cite{black2023resistance,digiovanni2023oversquashing} and locality~\cite{barbero2024laser}. Most of these
-methods were evaluated on static graphs, not on temporal relational ones.
+\paragraph{Predictive tasks.}
+A training example is a triple $(u,t,y)$: an entity $u$, a seed time $t$ and a label $y$ computed from events after $t$.
+The model may use only rows with time at most $t$. RelBench splits examples by time into train, validation and test.
 
-\paragraph{Graph structure learning.}
-Other methods replace the graph by diffusion~\cite{klicpera2019digl}, learn it without
-labels~\cite{liu2022sublime}, transfer a structure learner across graphs~\cite{zhao2023graphglow}, or rewire through
-virtual nodes~\cite{qian2024iprmpnn}.
+\paragraph{Baseline model.}
+A tabular encoder maps each row to a vector, and a time encoder adds the age of the row relative to $t$. Two layers of
+GraphSAGE with separate weights per edge type then pass messages in a sampled neighbourhood of $u$, and an MLP head
+predicts $y$. With two layers, $u$ sees only rows at most two PK--FK links away.
 
-\section{Method}
+\paragraph{Hard-Concrete gates.}
+An $L_0$ penalty counts open gates but has no useful gradient. The Hard-Concrete
+distribution~\cite{louizos2018l0} gives a differentiable surrogate. Each gate has a learned logit $\alpha$ and a
+temperature $\tau$. In training, with $a\sim U(0,1)$,
+\begin{equation}
+  s=\sigma\!\left(\frac{\log a-\log(1-a)+\alpha}{\tau}\right),\quad
+  g=\min\bigl(1,\max(0,\,1.2\,s-0.1)\bigr),
+\end{equation}
+so $g$ can be exactly 0 or 1. At evaluation we follow Cheng and Luo: a gate is open if and only if $\sigma(\alpha)$
+exceeds a threshold $\theta$.
 
-\paragraph{Baseline (\texttt{v0}).}
-The RelBench GNN: a tabular encoder per table, a relative-time encoder, a two-layer HeteroGraphSAGE and an MLP head.
+\paragraph{Variational information bottleneck.}
+A VIB layer~\cite{alemi2017vib} replaces a representation by a noisy Gaussian code and penalises its KL divergence from
+a standard normal prior. It limits how much information about the input can pass.
 
-\paragraph{Filtering block (\texttt{filter}).}
-Each table has one Hard-Concrete gate per hidden channel and one gate for the whole table. A per-type VIB layer
-follows. The loss adds an $L_0$ penalty on the gates and a KL penalty on the VIB. Channel gates act on encoded
-channels, not on raw database columns.
+\section{Design}
+
+\subsection{Components}
+
+Figure~\ref{fig:design} shows the full model. It extends the baseline in three places.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, node distance=3.2mm,
+  box/.style={draw=black!55, rounded corners=1.5pt, align=center, minimum height=5.2mm, text width=52mm, inner sep=2pt},
+  add/.style={box, draw=blue!65!black, fill=blue!7},
+  msg/.style={box, text width=21mm, minimum height=10.5mm},
+  flow/.style={-{Stealth[length=1.6mm]}, black!65}]
+\node[box] (db) {Tables with PK--FK links; labels from SQL};
+\node[box, below=of db] (samp) {Temporal sampler: subgraph of $u$, rows $\le t$};
+\node[box, below=of samp] (enc) {Tabular encoder + time encoder};
+\node[add, below=of enc] (filt) {\textbf{Filtering}: channel gates, table gates, VIB};
+\node[msg, below=7.5mm of filt] (tmpl) {\phantom{x}};
+\node[msg, left=2.5mm of tmpl, minimum height=10.5mm] (sch) {Schema edges\\(GraphSAGE)};
+\node[add, text width=21mm, minimum height=10.5mm] at (tmpl) {\textbf{Edge templates}\\gate per template};
+\node[add, text width=21mm, minimum height=10.5mm, right=2.5mm of tmpl] (rout) {\textbf{Atomic routes}\\gate per route};
+\node[draw=black!35, dashed, rounded corners=2pt, fit=(sch)(tmpl)(rout), inner sep=1.6mm] (layer) {};
+\node[anchor=south east, font=\scriptsize, text=black!70] at (layer.north east) {summed, $\times 2$ layers};
+\node[box, below=3.2mm of layer] (head) {MLP head $\rightarrow$ prediction for $(u,t)$};
+\draw[flow] (db)--(samp); \draw[flow] (samp)--(enc); \draw[flow] (enc)--(filt);
+\draw[flow] (filt)--(layer); \draw[flow] (layer)--(head);
+\end{tikzpicture}
+\caption{The combined model (\full). Shaded blocks are added to the RelBench baseline; removing all of them gives \vzero.}
+\Description{Pipeline from database tables through temporal sampling, encoders and the filtering block to two message-passing
+layers that sum schema edges, gated edge templates and gated atomic routes, followed by a prediction head.}
+\label{fig:design}
+\end{figure}
+
+
+\paragraph{Filtering block.}
+After the encoders, each node type has one gate per hidden channel and one gate for the whole table. A VIB layer per node
+type follows. Channel gates act on \emph{encoded} channels, not on raw database columns.
 
 \paragraph{Edge templates.}
-Within each sampled subgraph, four template families propose edges: type-wise kNN, two-hop, behavioural similarity and
-temporal continuity. Each template has its own message function and one learned gate. There are 140 templates on rel-f1
-and 192 on rel-trial.
+Within each sampled subgraph, four template families propose extra edges:
+\begin{itemize}
+  \item \emph{type-wise kNN}: the 10 most similar rows of the same table;
+  \item \emph{two-hop}: rows joined by two consecutive edges;
+  \item \emph{behavioural}: rows of one table with similar neighbourhoods;
+  \item \emph{temporal}: up to 5 earlier rows that share a foreign key.
+\end{itemize}
+Each template has its own message function in each layer and one learned gate. This gives 140 templates on rel-f1 and 192
+on rel-trial. The filtering block and the templates follow Cheng and Luo~\cite{cheng2026desired} and are not our
+contribution.
 
-\paragraph{Atomic routes (\texttt{atomic}).}
-For every table with at least two foreign keys, each ordered pair of keys gives a route $src\to mid\to dst$ with the
-message $W_1 h_{mid}+W_2 h_{src}$. This gives 18 routes on rel-f1 and 10 on rel-trial. Unlike RelGNN, routes are added
-to the baseline messages instead of replacing them, and they use the baseline aggregation instead of attention. The
-\texttt{atomic} arm is therefore not a reproduction of RelGNN.
+\paragraph{Atomic routes.}
+For every bridge or hub table, each ordered pair of foreign keys defines a route $src\to mid\to dst$. In one layer, the
+route computes $W_1h_{mid}+W_2h_{src}$ and sends it to $dst$. The route catalogue is that of
+RelGNN~\cite{chen2025relgnn}: 18 routes on rel-f1 and 10 on rel-trial. Our version differs in two ways. Routes are
+\emph{added} to the baseline messages instead of replacing them, and they use the baseline aggregation instead of
+attention. Each comparison therefore changes one thing, but \atomic{} is not a reproduction of RelGNN.
 
-\paragraph{Arms.}
-We use five arms: \texttt{v0}, \texttt{filter}, \texttt{atomic}, \texttt{cl} (filtering and templates, our adaptation
-of Cheng \& Luo) and \texttt{full} (all three, with a learned gate per route). With all additions switched off, the
-model reproduces the outputs of \texttt{v0}, which is checked by a unit test.
+\subsection{Objective}
+The model minimises the task loss plus
+\begin{equation}
+  \lambda_w L_0^{chan}+\lambda_g L_0^{table}+\lambda_h\bigl(L_0^{tmpl}+L_0^{route}\bigr)+\beta\,\mathrm{KL},
+\end{equation}
+with $\lambda_w=0.001$, $\lambda_g=\lambda_h=0.01$ and $\beta=0.001$, the defaults of the released code of Cheng and Luo.
+Gate logits start at 2. The temperature falls geometrically from 2.0 to 0.3 after a warm-up of 10\% of the steps.
 
-\section{Experimental Setup}
+\subsection{Arms}
 
-\paragraph{Data.}
-We use rel-f1 (9 tables, 74k rows) and rel-trial (15 tables, 5.4M rows). The tasks are driver-top3, driver-dnf and
-study-outcome (classification, test AUROC) and driver-position and study-adverse (regression, test MAE).
+\begin{table}[t]
+\caption{The five arms. All share the encoder, sampler, optimizer and number of steps.}
+\label{tab:armdef}
+\begin{tabular}{lccc}
+\toprule
+Arm & Filtering (gates + VIB) & Templates & Routes\\
+\midrule
+\vzero & -- & -- & --\\
+\filter & \checkmark & -- & --\\
+\atomic & -- & -- & \checkmark\ (no gates)\\
+\cl & \checkmark & \checkmark & --\\
+\full & \checkmark & \checkmark & \checkmark\ (gated)\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{Equal budget.}
-Learning rate, batch size, epochs, fan-out, width and aggregation were chosen per task in a pilot of the baseline, on
-separate seeds (101--105). All arms reuse these values and take the same number of optimizer steps. This choice can
-favour \texttt{v0}. Method hyperparameters are the defaults of the released code of Cheng \& Luo, except weight decay,
-which is 0 as in \texttt{v0}. They were not tuned on our data.
+Table~\ref{tab:armdef} defines the arms. \cl{} is our adaptation of Cheng and Luo on the RelBench backbone. \full{} adds
+gated routes and is the method under test. The other arms are ablations.
 
-\paragraph{Model selection.}
-Every arm keeps its best validation epoch. Gated arms also choose one of six gate thresholds on validation data, as in
-the original method. This gives them more selection freedom than \texttt{v0}.
+\section{Implementation}
 
-\paragraph{Statistics.}
-We use 10 paired seeds per task and 5 for study-adverse, each in its own process. The primary comparison is
-\texttt{full}\,$-$\,\texttt{v0}, with a paired $t$-test, Bonferroni correction over five tasks and the threshold
-$p\times5<0.01$. The other comparisons use a correction factor of 25. The hypothesis counts as supported if
-\texttt{full} helps significantly on at least two tasks and hurts on none. It counts as not supported if
-\texttt{full} helps on no task. Positive differences always mean that the first arm is better.
+\paragraph{Data layer and DuckDB}
+RelBench ships each database as Parquet files with PK--FK metadata and defines each task by a DuckDB~\cite{raasveldt2019duckdb} SQL
+query. Training reads the exported tables and does not run inside the DBMS. We used DuckDB~1.5.5 to check this layer
+in two ways. First, we re-ran the label queries of all five tasks. The result was identical to the shipped
+labels in all 15 splits. Second, we compared the graph with the corresponding SQL joins. For each of the 28 foreign keys
+(13 in rel-f1, 15 in rel-trial), the PK--FK join returns exactly one row per non-null key. The graph builder creates one
+edge per non-null key, so the edges are exactly the join results: 169\,421 on rel-f1 and 7\,667\,551 on rel-trial
+(rows up to the test time, one direction).
+
+\paragraph{Temporal sampler.}
+The PyTorch Geometric~\cite{fey2019pyg} temporal sampler needs \texttt{pyg-lib}, which does not build on our GPU platform
+(ROCm on Windows). We wrote a replacement in PyTorch with the same semantics: a separate subgraph per example, a filter
+time $\le t$, and uniform or most-recent neighbour selection. On synthetic graphs it returns the same node and edge sets
+as the original. An early version stored edges in the wrong direction, so that two-hop information did not reach the
+entity. We fixed it, discarded all earlier GNN results and repeated the hyperparameter search.
+
+\paragraph{Model.}
+The gates, templates and routes are built on the unmodified RelBench encoder and GraphSAGE classes. A unit test confirms
+that the model with all additions switched off gives the same outputs as the RelBench model with the same weights.
+
+\paragraph{Memory.}
+Extra edges enlarge the sampled subgraphs, and the GPU has 8\,GB. Two changes reduce memory without changing the
+computation. Each layer computes only the rows that can still reach a prediction, and encoder activations are
+recomputed in the backward pass. On one large rel-f1 batch of the edge-scorer study this cut stored activations from 7.86 to
+0.24\,GB (measured on CPU). The highest GPU memory reserved in the main experiment was 4.2\,GB.
+
+\paragraph{Run control.}
+Each (task, arm, seed) runs in its own process and writes one JSON file with its configuration hash, commit, validation
+curve, gate states and test predictions. Interrupted chains resume at the first missing file. A run with a non-finite loss
+or a frozen validation curve is rejected and repeated. The repository has 212 automated tests.
 
 \paragraph{Leakage control.}
-The sampler only returns rows with time $\le t$ for an example at time $t$. The driver raises an error if a sampled
-node is newer than its seed.
+The tests check that no sampled row is newer than its example. The driver repeats this check on every batch and
+stops if it fails. Templates and routes use only nodes that the sampler has already returned.
 
-\paragraph{Implementation.}
-All runs of the main experiment and the follow-up used one workstation with an AMD Radeon RX~9060~XT (8\,GB). The
-temporal sampler is our own PyTorch implementation, because \texttt{pyg-lib} does not build on this platform. It returns
-the same node and edge sets as the PyG sampler on synthetic graphs.
+\section{Experimental Evaluation}
 
-\section{Results}
+\subsection{Setup}
+
+\begin{table}[t]
+\caption{Hyperparameters, chosen per task for \vzero{} on validation data and reused by every arm.}
+\label{tab:hparams}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrll}
+\toprule
+Task & lr & Batch & Epochs & Width & Fan-out & Aggr. & Neighbours\\
+\midrule
+\rows{hparams}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Data and tasks.}
+Up to the test time, rel-f1 (Formula~1) has 9 tables and 74 thousand rows, and rel-trial (clinical trials) has 15 tables
+and 5.4 million rows. We use three classification tasks
+(driver-top3, driver-dnf, study-outcome; test AUROC) and two regression tasks (driver-position, study-adverse; test MAE).
+
+\paragraph{Equal budget.}
+We tuned only the baseline, with a pilot that used validation data and its own seeds (101--105). The pilot searched
+learning rate and batch size jointly, and fan-out, width, aggregation and neighbour selection one at a time.
+Table~\ref{tab:hparams} shows the result. All arms of a task reuse these values and take the same number of optimizer
+steps. This can favour \vzero.
+
+\paragraph{Model selection.}
+Every arm keeps its best validation epoch. Gated arms also choose $\theta$ from six values on validation data, as in
+the original method. This gives them more freedom than \vzero.
+
+\paragraph{Statistics.}
+We use seeds 1--10 (1--5 for study-adverse, where one seed of all arms takes about six hours). Comparisons are paired by seed.
+The primary comparison is \full{}\,$-$\,\vzero{} with a two-sided paired $t$-test, Bonferroni correction over the five tasks
+and the threshold $5p<0.01$. Five secondary comparisons per task use a factor of 25. Positive differences always mean
+that the first arm is better.
+
+\paragraph{Decision rule.}
+The hypothesis is supported if \full{} helps significantly on at least two tasks and hurts on none. It is not supported
+if \full{} helps on no task. Anything else is mixed.
+
+\paragraph{Hardware.}
+All runs of the main experiment and the follow-up used one Windows~11 workstation with an AMD Ryzen~5 2600X, 16\,GB of
+RAM and an AMD Radeon RX~9060~XT (8\,GB), with PyTorch 2.9.1 on ROCm 7.2.1 and RelBench 3.0.1.
 
 \begin{table*}[t]
-\centering\small
-\caption{Test results, mean $\pm$ std over $n$ seeds. ``Published'' is the RDL result reported by
+\caption{Test results, mean $\pm$ standard deviation over $n$ seeds. ``Published'' is the RDL result reported by
 RelBench~\cite{robinson2024relbench}. The last row is the exploratory long-budget run (Section~\ref{sec:long}).}
 \label{tab:arms}
 \begin{tabular}{lrrcccccc}
 \toprule
-Task & $n$ & Steps & Published & \texttt{v0} & \texttt{filter} & \texttt{atomic} & \texttt{cl} & \texttt{full}\\
+Task & $n$ & Steps & Published & \vzero & \filter & \atomic & \cl & \full\\
 \midrule
 \rows{arms}
 \bottomrule
@@ -156,9 +292,8 @@ Task & $n$ & Steps & Published & \texttt{v0} & \texttt{filter} & \texttt{atomic}
 \end{table*}
 
 \begin{table}[t]
-\centering\small
-\caption{Primary comparison, \texttt{full}\,$-$\,\texttt{v0}. Positive = \texttt{full} is better (MAE sign flipped).
-$p$ is uncorrected, ``+'' counts seeds with a positive difference, and the verdict uses the corrected threshold.}
+\caption{Primary comparison, \full{}\,$-$\,\vzero. Positive = \full{} is better (MAE sign flipped). $p$ is uncorrected,
+``+'' counts seeds with a positive difference, and the verdict uses the corrected threshold.}
 \label{tab:effects}
 \resizebox{\columnwidth}{!}{\begin{tabular}{lccccl}
 \toprule
@@ -172,45 +307,49 @@ Task & Diff. & 95\% CI & $p$ & + & Verdict\\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{generated/effects.pdf}
-\caption{Difference of each arm from \texttt{v0}, with 95\% confidence intervals. Right of zero is better. Filled
-markers are significant after Bonferroni correction. Axes differ between panels.}
+\caption{Difference of each arm from \vzero, with 95\% confidence intervals. Right of zero is better. Filled markers are
+significant after Bonferroni correction. Axes differ between panels.}
+\Description{Six panels with the difference of four arms from the baseline. On study-outcome, in both budgets, filter, cl
+and full are significantly below zero. All other intervals are not significant.}
 \label{fig:effects}
 \end{figure*}
 
 \subsection{Baseline check}
-Table~\ref{tab:arms} shows that \texttt{v0} is close to the published RDL results on all five tasks. The comparison is
-therefore not against a weakened baseline.
+\vzero{} is within 3\% of the published RDL result on all five tasks (Table~\ref{tab:arms}). The arms are therefore not
+compared with a weakened baseline.
 
-\subsection{Main experiment}
-The hypothesis is not supported (Table~\ref{tab:effects}). \texttt{full} does not significantly improve any task and is
-significantly worse on study-outcome. On driver-dnf it is also worse on average ($-0.049$), but this does not pass the
-corrected threshold. On driver-position the average favours \texttt{full}, with an interval that includes zero.
+\subsection{Main result}
+The hypothesis is not supported (Table~\ref{tab:effects}). \full{} does not significantly improve any task and is
+significantly worse on study-outcome. On driver-dnf it is also worse on average ($-0.049$ AUROC), but this does not pass
+the corrected threshold. On driver-position the average favours \full, with an interval that includes zero.
 
-\paragraph{Where the study-outcome loss comes from.}
-On this task \texttt{filter} alone loses $0.031$ AUROC and \texttt{cl} loses $0.031$, both in all 10 seeds
-(Figure~\ref{fig:effects}). Adding templates and routes to the filtering block changes little. All gates of the
-selected \texttt{filter} models are open here, so the loss does not come from features removed at test time. \texttt{atomic} is
-indistinguishable from \texttt{v0} on every task.
+Validation scores agree with this picture. The mean best validation score of \full{} is worse than that of \vzero{} on
+all five tasks, even though \full{} has more choices on validation data.
+
+\subsection{Ablations}
+
+\paragraph{The study-outcome loss comes with the filtering block.}
+\filter{} alone loses 0.031 AUROC and \cl{} loses 0.031, both in all 10 seeds (Figure~\ref{fig:effects}). Adding templates
+and routes changes little. In the selected \filter{} models all gates are open, so the loss does not come from features
+removed at test time. It must come from training with gate noise, the penalties or the VIB layer.
 
 \paragraph{The filtering block is not harmful everywhere.}
-On driver-dnf, \texttt{filter} has a positive average effect ($+0.022$, uncorrected $p=0.03$). On study-adverse it has a
-negative one ($-1.28$ MAE, uncorrected $p=0.006$). Neither passes the corrected threshold, so we make no claim about
-them.
+On driver-dnf, \filter{} has a positive average effect ($+0.022$ AUROC, uncorrected $p=0.03$). On study-adverse it has a
+negative one ($-1.28$ MAE, uncorrected $p=0.006$). Neither passes the corrected threshold, so we make no claim about them.
 
-\subsection{Did the gates have time to close?}
+\paragraph{Atomic routes change little.}
+\atomic{} does not differ significantly from \vzero{} on any task. One possible reason is that routes carry two-hop
+information that the two-layer baseline can already reach.
+
+\paragraph{Cost.}
+Training time relative to \vzero{} is 1.15--1.23 for \filter, 1.14--1.38 for \atomic, 1.9--2.8 for \cl{} and 2.1--3.1 for
+\full. Most of the extra cost comes from the templates.
+
+\subsection{Sensitivity to the training budget}
 \label{sec:long}
 
-Gate logits start at 2.0, and Adam moves a logit by roughly at most the learning rate per step. A gate
-closes at evaluation only if its logit falls below 0 for the threshold 0.5, or below about 1.8 for the threshold 0.86.
-(The highest threshold, 0.9, closes every gate from the start.) The product of learning rate and steps therefore bounds
-what the gates can do. Table~\ref{tab:gates} shows that this product was far too small on driver-top3 and
-study-outcome, where every template and route stayed open. On these two tasks the main experiment did not test
-gate \emph{selection}.
-
 \begin{table}[t]
-\centering\small
-\caption{Learning rate $\times$ steps, and the mean number of open templates and routes in the selected \texttt{full}
-models.}
+\caption{Learning rate $\times$ steps, and the mean number of open templates and routes in the selected \full{} models.}
 \label{tab:gates}
 \begin{tabular}{lccc}
 \toprule
@@ -221,38 +360,95 @@ Task & lr $\times$ steps & Templates & Routes\\
 \end{tabular}
 \end{table}
 
-We therefore repeated study-outcome with 240 epochs instead of 10. This run was designed \emph{after} seeing the main
-result, so it is exploratory and does not change the decision above. Its reading rules were still fixed before it
-started.
+\paragraph{Could the gates close at all?}
+Gate logits start at 2, and Adam moves a logit by roughly at most the learning rate per step. A gate closes at
+evaluation only if its logit falls below 0 for $\theta=0.5$, or below about 1.8 for $\theta=0.86$. (The highest value,
+$\theta=0.9$, closes every gate from the start.) Learning rate times steps therefore bounds what the gates can do.
+Table~\ref{tab:gates} shows that this product was far too small on driver-top3 and study-outcome, where every template
+and route stayed open. On these two tasks the main experiment did not test gate \emph{selection}.
 
-With 24 times more steps, \texttt{full} remains worse than \texttt{v0} by $0.032$ AUROC in all 10 seeds, and
-\texttt{filter} by $0.029$. Some gates are now closed in 9 of 10 selected \texttt{full} models. Short training
-therefore does not explain the loss. The extra budget did not help \texttt{v0} either: its median best epoch is still 10.
+\paragraph{Long-budget run.}
+We therefore repeated study-outcome with 240 epochs instead of 10. The value matches the learning rate $\times$ steps of
+driver-dnf, where gates did close. This run was designed \emph{after} we saw the main result, so it is exploratory and
+does not change the decision above. Its reading rules were still fixed before it started.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/curves.pdf}
+\caption{Long-budget run on study-outcome, mean over 10 seeds. Each model is evaluated at its own best validation
+epoch.}
+\Description{Two line charts over 240 epochs. Validation AUROC of v0 peaks near epoch 10 and then falls to about 0.60. The
+filter and full arms peak later, at similar or lower values, and also fall. Training loss falls fastest for v0.}
+\label{fig:curves}
+\end{figure}
+
+\full{} remains worse than \vzero{} by 0.032 AUROC in all 10 seeds, and \filter{} by 0.029. Some templates or routes are
+now closed in 9 of 10 selected \full{} models. Short training therefore does not explain the loss.
+Figure~\ref{fig:curves} shows why more steps do not help: \vzero{} peaks at a median epoch of 10 and then overfits. The
+filtering block slows overfitting, and \full{} peaks at a median epoch of 42, but its peak is not higher.
 
 \paragraph{Validation and test disagree.}
-In the long run, \texttt{full} and \texttt{v0} have almost the same mean validation AUROC ($0.673$ and $0.675$), but
-\texttt{full} is $0.032$ lower on test. Possible reasons are temporal shift between the splits and the larger selection
-space of the gated arms. We did not test either.
+In this run \full{} and \vzero{} have almost the same mean best validation AUROC (0.673 and 0.675), but \full{} is 0.032
+lower on test. Possible reasons are temporal shift between the splits and the larger selection space of the gated arms.
+We did not test either.
 
-\section{Supporting Studies}
-
-\subsection{Effective resistance follows degree}
-Before the main experiment, we asked whether effective resistance (ER) could select useful edges. On rel-f1, ER is
-almost a function of node degree: its Spearman correlation with $1/d_u+1/d_v$ is $0.997$ for two-hop pairs and $0.966$
-for three-hop pairs. On rel-stack the correlation is weaker ($0.83$ and $0.75$). Across both databases, pairs with high
-and low ER did not differ detectably in task relevance in 18 of 20 comparisons. In the other two, high-ER pairs were
-\emph{less} relevant. We therefore did not use ER as a selection rule.
-
-\subsection{A self-supervised edge scorer}
-We also trained a small scorer on 18 structural, behavioural and text features to select edges. It uses the
-earliest 30\% of the training period, and the GNN trains on the rest. We compare the selected edges with no
-added edges and with the same number of random candidates, on rel-f1 with 20 seeds. Significance here requires both
-a $t$-test and a Wilcoxon test to pass a correction factor of 12.
+\subsection{Sensitivity to the gate threshold}
 
 \begin{table}[t]
-\centering\small
-\caption{Edge scorer on rel-f1, 20 seeds. Differences from random edges, from no added edges, and from \texttt{v0}
-trained on all data. Positive = better. $^{*}$ = significant after correction.}
+\caption{Validation score of \full{} when $\theta$ is fixed for all seeds, with the best epoch per seed. AUROC
+($\uparrow$) or normalised MAE ($\downarrow$). The last column is \vzero.}
+\label{tab:thresholds}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lccccccc}
+\toprule
+& \multicolumn{6}{c}{Threshold $\theta$} & \\
+\cmidrule(lr){2-7}
+Task & 0.5 & 0.7 & 0.78 & 0.82 & 0.86 & 0.9 & \vzero\\
+\midrule
+\rows{thresholds}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:thresholds} fixes $\theta$ instead of selecting it. Between 0.5 and 0.86 the validation score of \full{}
+changes by at most 0.006, and at no threshold does \full{} beat \vzero. On validation data, the comparison does not depend
+on how $\theta$ is chosen. The value 0.9 is clearly worse on most tasks because it starts with all gates closed.
+
+\subsection{Sensitivity of the baseline}
+
+\begin{table}[t]
+\caption{Pilot of \vzero: best minus worst mean validation score over the candidate values of each hyperparameter (5 seeds
+each). AUROC for top3, dnf and outcome; normalised MAE for position and adverse.}
+\label{tab:pilot}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lccccc}
+\toprule
+Task & lr, batch & Fan-out & Width & Aggr. & Neighbours\\
+\midrule
+\rows{pilot}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:pilot} shows how much the baseline itself moves with its hyperparameters. On the three classification tasks,
+the choice of learning rate and batch size, or of width, moves validation AUROC by 0.014--0.042. This is as large as the
+differences between our arms. Comparing a tuned method with an untuned baseline could therefore produce, or hide, an
+effect of this size.
+
+\subsection{Supporting study 1: effective resistance}
+Effective resistance (ER) is a common rewiring signal~\cite{black2023resistance}. Before the main experiment we asked
+whether it could select useful edges. We computed exact ER for sampled two- and three-hop pairs on rel-f1 and on a larger
+RelBench database, rel-stack. No GNN was trained.
+
+On rel-f1, ER is almost a function of node degree: its Spearman correlation with $1/d_u+1/d_v$ is 0.997 for two-hop and
+0.966 for three-hop pairs. On rel-stack the correlation is weaker (0.83 and 0.75). We then compared the task relevance of
+the highest and lowest ER quintiles, measured as the correlation between a candidate's columns and the training label.
+In 18 of 20 comparisons the quintiles were indistinguishable. In the other two, high-ER pairs were \emph{less}
+relevant. We therefore did not use ER to select edges.
+
+\subsection{Supporting study 2: a learned edge scorer}
+
+\begin{table}[t]
+\caption{Edge scorer on rel-f1, 20 seeds. Differences from random edges, from no added edges, and from \vzero{} trained on
+all data. Positive = better. $^{*}$ = significant after correction.}
 \label{tab:stageb}
 \resizebox{\columnwidth}{!}{\begin{tabular}{llccc}
 \toprule
@@ -263,56 +459,113 @@ Task & Scorer & $-$ random & $-$ no edges & $-$ all data\\
 \end{tabular}}
 \end{table}
 
-No scorer variant improves significantly on adding no edges (Table~\ref{tab:stageb}). The two significant values compare
-with the baseline trained on all data, on driver-position. They do not come from the edges: dropping the earliest 30\%
-of the training period \emph{without} adding edges already lowers MAE by $0.159$. This suggests that old
-training data can hurt on this task. The two settings also differ in the number of optimizer steps, so this needs its
-own controlled test.
+Templates add edges by type. We also tried to select individual edges. A small network scores candidate rows for each
+example from structural, behavioural and text features. It is trained with the task labels of the earliest 30\%
+of the training period, either per task or jointly for the three rel-f1 tasks, and is then frozen. Its top 10 candidates
+are added to the sampled subgraph, and the GNN is trained on the remaining data only. Candidates are entities exactly two
+steps apart in the entity graph, or at most two steps apart in a second variant. An offline probe had already suggested
+little benefit; we ran the GNN test because a probe is not a GNN.
 
-\section{Discussion}
+Each scorer is compared with no added edges and with the same number of random candidates. Significance requires both a
+$t$-test and a Wilcoxon test to pass a correction factor of 12. No variant is significantly better than adding no edges
+(Table~\ref{tab:stageb}).
+
+The two significant values compare with the baseline trained on all data, on driver-position. The added edges do not
+explain them: dropping the earliest 30\% of the training period \emph{without} adding edges already lowers MAE by 0.159, more than any scorer. Old
+training data may therefore hurt on this task. The two settings also differ in the number of optimizer steps, so this
+needs its own controlled test.
+
+\section{Discussion and Threats to Validity}
 
 \paragraph{What the results support.}
-On these five tasks, at a budget chosen for the baseline, the combined method gives no measurable benefit, and its
-filtering block goes with a clear loss on study-outcome. The \texttt{cl} and \texttt{full} arms also take about 2 to 3
-times longer to train than \texttt{v0}.
+On these five tasks, at a budget chosen for the baseline, the combined method gives no measurable benefit at two to three
+times the training cost. Its filtering block goes with a clear loss on study-outcome.
 
 \paragraph{A possible explanation.}
-RelBench reports that study-outcome has a very feature-rich target table, and that a single-table LightGBM model matches
-RDL on it~\cite{robinson2024relbench}. If most of the signal is in the entity's own features, a bottleneck on those
-features can only lose information. This is a hypothesis. Our \texttt{filter} arm contains both the $L_0$ gates and the
-VIB, so we cannot say which of them causes the loss.
+RelBench reports that the target table of study-outcome is very rich in features, and that a single-table LightGBM model
+does about as well as RDL on it~\cite{robinson2024relbench}. If most of the signal is in the entity's own features,
+compressing those features can lose information that extra edges cannot replace. This is a hypothesis; we did not test it.
 
-\paragraph{What the results do not support.}
-``No significant difference'' is not evidence of no effect. With 10 seeds, the primary test needs a mean difference of
-about 1.4 standard deviations of the paired differences, and with 5 seeds about 3.2. The results also do not refute the
-findings of Cheng \& Luo. We use a different backbone and budget, their default hyperparameters, and our own extension to
-regression.
-
-\paragraph{Limitations.}
+\subsection{Internal validity}
 \begin{itemize}
-  \item Two databases and one backbone. We did not test RelGT or other graph transformers.
-  \item Hyperparameters were tuned for \texttt{v0} only.
-  \item The rel-f1 test sets are small (702--760 rows). Seed variation does not include test sampling error.
-  \item For the edge scorer, 31 of the 480 runs (all on driver-position) used a different GPU (NVIDIA A100).
+  \item \emph{Tuning.} Hyperparameters were tuned for \vzero{} only. A search of equal size for \full{} could improve it.
+  \item \emph{Bundled ablation.} \filter{} contains both the gates and the VIB, so we cannot say which causes the loss.
+  \item \emph{Gate selection.} On driver-top3 the gates could not close, and we did not repeat that task with a longer
+    budget.
+  \item \emph{Order of decisions.} The protocol of the main experiment was fixed before its runs, but after the first
+    results of the edge scorer. The long-budget run was designed after the main result.
 \end{itemize}
 
-\section{Conclusion and Future Work}
+\subsection{Statistical conclusion validity}
+\begin{itemize}
+  \item \emph{Power.} With 10 seeds the primary test needs a mean difference of about 1.4 standard deviations of the
+    paired differences; with 5 seeds, about 3.2. ``No difference'' is not evidence of no effect.
+  \item \emph{Test sets.} Those of rel-f1 have only 702--760 rows. Our intervals cover variation between
+    seeds, not test sampling error.
+\end{itemize}
 
-Under an equal training budget, learned filtering, edge templates and atomic routes together did not outperform the
-schema graph on five RelBench tasks. On study-outcome they were reliably worse, even with 24 times more training. Three
-steps would make the conclusion more general:
-\begin{enumerate}
-  \item separate the $L_0$ gates from the VIB;
-  \item tune the method and the baseline with the same search budget;
-  \item repeat the test on more databases and on a second backbone.
-\end{enumerate}
+\subsection{External validity}
+\begin{itemize}
+  \item \emph{Scope.} We tested two databases and one backbone. Other schemas, or graph transformers such as
+    RelGT~\cite{dwivedi2026relgt}, may behave differently.
+  \item \emph{Relation to prior work.} The results do not refute Cheng and Luo or RelGNN. We use a different backbone and
+    budget than the former, our own extension to regression, and a simplified form of the latter's routes.
+\end{itemize}
 
-\paragraph{Reproducibility.}
-The repository contains the protocols, locked configurations, per-seed results and the script that generates every
-result table and the figure in this report.
+\subsection{Construct validity}
+\begin{itemize}
+  \item \emph{Budget.} We equalise optimizer steps, not time. At equal time \vzero{} could train longer, but on
+    study-outcome this would not help it (Figure~\ref{fig:curves}).
+  \item \emph{Hardware.} 31 of the 480 edge-scorer runs, all on driver-position, used a different GPU (NVIDIA A100).
+\end{itemize}
 
-\small
-\bibliographystyle{abbrvnat}
+\section{Related Work}
+
+\paragraph{Relational deep learning.}
+Fey et al.~\cite{fey2024rdl} define RDL, and RelBench~\cite{robinson2024relbench} provides databases, temporal splits and
+baselines. RelGNN~\cite{chen2025relgnn} derives atomic routes from the schema. RelGT~\cite{dwivedi2026relgt} replaces
+message passing by a graph transformer. Cheng and Luo~\cite{cheng2026desired} are closest to our work: they optimise the
+graph for each task with gates, a VIB and edge templates. We reuse their components and add routes, a shared
+backbone, regression tasks and an equal-budget protocol.
+
+\paragraph{Graph rewiring.}
+Rewiring is usually motivated by over-squashing, the loss of information when many distant nodes must pass through a few
+edges~\cite{alon2021bottleneck}. Criteria include curvature~\cite{topping2022curvature,nguyen2023borf}, the spectral
+gap~\cite{karhadkar2023fosr}, and effective resistance~\cite{black2023resistance,digiovanni2023oversquashing}, which also
+underlies spectral sparsification~\cite{spielman2011sparsification} and has local estimators~\cite{peng2021localer}.
+LASER~\cite{barbero2024laser} adds locality constraints. These criteria ignore node types and time, which are central
+in a relational graph. Micheli and Tortorella~\cite{tortorella2025rewiring} evaluate rewiring methods under a common
+protocol and find no consistent gains. Our result points the same way in a relational setting.
+
+\paragraph{Graph structure learning.}
+Diffusion can replace the input graph~\cite{klicpera2019digl}. SUBLIME~\cite{liu2022sublime} learns structure without
+labels, GraphGLOW~\cite{zhao2023graphglow} transfers a structure learner across graphs, and
+IPR-MPNN~\cite{qian2024iprmpnn} rewires through virtual nodes. They target general graphs, not databases.
+
+\paragraph{Gap.}
+To our knowledge, learned filtering, edge templates and atomic routes have not been tested together in RDL under an equal,
+pre-registered training budget. This paper does so for two databases.
+
+\section{Conclusion}
+
+Under an equal training budget, learned filtering, edge templates and atomic routes together did not outperform the schema
+graph on five RelBench tasks. On study-outcome they were reliably worse, even with 24 times more training. For
+practitioners, this suggests tuning the plain schema-graph baseline before adding learned rewiring. Three steps would make
+the conclusion more general: separating the gates from the VIB, giving the method and the baseline the same search
+budget, and repeating the test on more databases and a second backbone.
+
+\section*{Artifact Availability}
+The repository is \url{https://github.com/ahmetefeceyhan/relational_deep_learning_and_graph_structural_learning}. It
+contains the protocols, locked configurations, per-seed results and tests. \texttt{python scripts/reproduce\_report.py}
+recomputes the statistics from the per-seed files and regenerates every result table and plot without a GPU. The README
+also gives the command that repeats the training runs.
+
+\begin{acks}
+Claude (Anthropic) was used as an assistant for writing code, running analyses and drafting this report. The author is
+responsible for the content.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 
 \end{document}

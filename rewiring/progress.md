@@ -53,6 +53,22 @@ Gösterim: `[ ]` yapılmadı · `[~]` kısmen · `[x]` bitti.
 
 ## Kayıtlar (en yeni üstte)
 
+### Hafta 4 — 2027-01-01 · Final rapor ders belgesine göre yeniden yazıldı
+
+**Yapılan:**
+- `paper/final_report/main.tex`: ACM sigconf, 6 sayfa + kaynakça; ders belgesinin istediği bütün bölümler (design,
+  implementation, threats to validity dahil). Duyarlılık analizleri eklendi: eğitim bütçesi, kapı eşiği, baseline
+  hiperparametreleri (hepsi mevcut sonuç dosyalarından, yeni koşu yok).
+- Düzeltme: önceki taslak edge scorer'a yanlışlıkla "self-supervised" diyordu; scorer task label'larıyla eğitilir.
+- `scripts/reproduce_report.py`: tek komutla istatistikler seed dosyalarından yeniden hesaplanır, dondurulmuş raporlarla
+  karşılaştırılır (üçü de eşleşti), tablolar, grafikler ve PDF üretilir. Kök `README.md` yazıldı.
+- `scripts/verify_duckdb.py`: 5 görevin label'ları DuckDB'de SQL ile yeniden üretildi, 15 bölmenin hepsi birebir aynı;
+  28 FK'nin join satır sayısı grafın kenar sayısına eşit (rel-f1 169.421, rel-trial 7.667.551).
+- Testler: 212 geçti.
+
+**Açık uçlar (kullanıcı kararı):** commit'lerin push edilmesi, reponun public yapılması, yazar/kurum bilgisi ve yapay zekâ
+kullanım notu, sunum + canlı demo.
+
 ### Hafta 4 — 2026-12-29 (3) · Final rapor taslağı
 
 - `paper/final_report/{main.tex,refs.bib,main.pdf}`: İngilizce ilk taslak, 5 sayfa. Ana deney, uzun bütçe (keşif etiketiyle), ER tanısı,

@@ -1,0 +1,88 @@
+{
+  "dataset": "rel-f1",
+  "duckdb_version": "1.5.5",
+  "labels": {
+    "driver-top3": {
+      "train": {
+        "shipped": 1353,
+        "duckdb": 1353,
+        "identical": true
+      },
+      "val": {
+        "shipped": 588,
+        "duckdb": 588,
+        "identical": true
+      },
+      "test": {
+        "shipped": 726,
+        "duckdb": 726,
+        "identical": true
+      }
+    },
+    "driver-dnf": {
+      "train": {
+        "shipped": 11411,
+        "duckdb": 11411,
+        "identical": true
+      },
+      "val": {
+        "shipped": 566,
+        "duckdb": 566,
+        "identical": true
+      },
+      "test": {
+        "shipped": 702,
+        "duckdb": 702,
+        "identical": true
+      }
+    },
+    "driver-position": {
+      "train": {
+        "shipped": 7453,
+        "duckdb": 7453,
+        "identical": true
+      },
+      "val": {
+        "shipped": 499,
+        "duckdb": 499,
+        "identical": true
+      },
+      "test": {
+        "shipped": 760,
+        "duckdb": 760,
+        "identical": true
+      }
+    }
+  },
+  "fk_join_rows": {
+    "races.circuitId->circuits": 820,
+    "qualifying.raceId->races": 4082,
+    "qualifying.driverId->drivers": 4082,
+    "qualifying.constructorId->constructors": 4082,
+    "constructor_standings.raceId->races": 10170,
+    "constructor_standings.constructorId->constructors": 10170,
+    "standings.raceId->races": 28115,
+    "standings.driverId->drivers": 28115,
+    "constructor_results.raceId->races": 9408,
+    "constructor_results.constructorId->constructors": 9408,
+    "results.raceId->races": 20323,
+    "results.driverId->drivers": 20323,
+    "results.constructorId->constructors": 20323
+  },
+  "fk_edges": {
+    "races.circuitId->circuits": 820,
+    "qualifying.raceId->races": 4082,
+    "qualifying.driverId->drivers": 4082,
+    "qualifying.constructorId->constructors": 4082,
+    "constructor_standings.raceId->races": 10170,
+    "constructor_standings.constructorId->constructors": 10170,
+    "standings.raceId->races": 28115,
+    "standings.driverId->drivers": 28115,
+    "constructor_results.raceId->races": 9408,
+    "constructor_results.constructorId->constructors": 9408,
+    "results.raceId->races": 20323,
+    "results.driverId->drivers": 20323,
+    "results.constructorId->constructors": 20323
+  },
+  "edges_equal": true
+}
